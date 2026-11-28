@@ -111,7 +111,7 @@ jobs:
       - name: Build release APK
         run: |
           set -euo pipefail
-          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --build-name=0.4.7.9 --build-number=32
+          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --build-name=0.4.7.9 --build-number=33
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
