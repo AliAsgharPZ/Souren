@@ -11,6 +11,27 @@ class GanjoorMetadata {
   static const _base =
       'https://cdn.jsdelivr.net/gh/ganjoor/ganjoor-data@main/';
   static final Map<String, Future<List<Map<String, dynamic>>>> _cache = {};
+  static Future<Map<String, dynamic>>? _poemContext;
+
+  static Future<Map<String, dynamic>> contextForCouplet(
+    int poemId,
+    int coupletIndex,
+  ) {
+    _poemContext ??= () async {
+      final value = await GanjoorPack.readValue('catalog/poem-context.json');
+      return value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+    }();
+    return _poemContext!.then((catalog) {
+      final whole = catalog['$poemId:-1'];
+      final exact = catalog['$poemId:$coupletIndex'];
+      final wholeMap = whole is Map ? Map<String, dynamic>.from(whole) : <String, dynamic>{};
+      final exactMap = exact is Map ? Map<String, dynamic>.from(exact) : <String, dynamic>{};
+      return <String, dynamic>{
+        'people': [...(wholeMap['people'] as List? ?? const []), ...(exactMap['people'] as List? ?? const [])],
+        'places': [...(wholeMap['places'] as List? ?? const []), ...(exactMap['places'] as List? ?? const [])],
+      };
+    });
+  }
 
   static Future<List<Map<String, dynamic>>> _load(String path) {
     return _cache.putIfAbsent(path, () async {
@@ -87,9 +108,6 @@ class GanjoorCoupletAnnotations extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (literaryTags.isEmpty && contextTags.isEmpty) {
-      return const SizedBox.shrink();
-    }
     final colors = Theme.of(context).colorScheme;
     return FutureBuilder<List<List<Map<String, dynamic>>>>(
       future: Future.wait([
@@ -100,6 +118,7 @@ class GanjoorCoupletAnnotations extends StatelessWidget {
         GanjoorMetadata.sources(),
         GanjoorMetadata.relations(),
         GanjoorMetadata.affiliations(),
+        GanjoorMetadata.contextForCouplet(poemId, coupletIndex),
       ]),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
@@ -211,11 +230,33 @@ class GanjoorCoupletAnnotations extends StatelessWidget {
         }
 
         final contextLabels = <String>[];
-        for (final tag in contextTags) {
+        final indexed = snapshot.data![7];
+        final indexedPeople = (indexed['people'] as List? ?? const [])
+            .whereType<Map>().map((row) => Map<String, dynamic>.from(row));
+        final indexedPlaces = (indexed['places'] as List? ?? const [])
+            .whereType<Map>().map((row) => Map<String, dynamic>.from(row));
+        final allContextTags = [
+          ...contextTags,
+          ...indexedPeople.map((row) => <String, dynamic>{
+            'PersonId': row['PersonId'],
+            'PersonMention': row['PersonMention'],
+          }),
+          ...indexedPlaces.map((row) => <String, dynamic>{
+            ...row,
+            'LocationId': row['LocationId'],
+          }),
+        ];
+        final seenContext = <String>{};
+        for (final tag in allContextTags) {
+          final key = '${tag['PersonId'] ?? ''}:${tag['LocationId'] ?? ''}:${tag['Date'] ?? tag['LunarYear'] ?? ''}';
+          if (!seenContext.add(key)) continue;
           final person = people[_id(tag['PersonId'])];
           final location = locations[_id(tag['LocationId'])];
           if (person != null) {
-            contextLabels.add('شخص: ${person['Name'] ?? 'نامشخص'}');
+            final mention = tag['PersonMention']?.toString();
+            final mentionLabel = mention == 'Participant' ? ' (شخصیتِ حاضر در روایت)' :
+                mention == 'Allusion' ? ' (اشاره)' : '';
+            contextLabels.add('شخص: ${person['Name'] ?? 'نامشخص'}$mentionLabel');
             final description = person['Description']?.toString();
             if (description != null && description.trim().isNotEmpty) {
               contextLabels.add(description.trim());
@@ -263,6 +304,15 @@ class GanjoorCoupletAnnotations extends StatelessWidget {
             if (value != null && value.trim().isNotEmpty) {
               contextLabels.add('تاریخ: $value');
             }
+          }
+          final lunarYear = tag['LunarYear'];
+          final lunarMonth = tag['LunarMonth'];
+          final solarYear = tag['SolarYear'];
+          if (lunarYear is num && lunarYear != 0) {
+            contextLabels.add('تاریخ قمری: ${lunarYear.toInt()}${lunarMonth is num && lunarMonth != 0 ? '/${lunarMonth.toInt()}' : ''}');
+          }
+          if (solarYear is num && solarYear != 0) {
+            contextLabels.add('تاریخ خورشیدی: ${solarYear.toInt()}');
           }
         }
         if (sections.isEmpty && contextLabels.isEmpty) {
