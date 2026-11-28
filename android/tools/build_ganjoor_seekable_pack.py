@@ -41,17 +41,37 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
         raise RuntimeError("The complete Ganjoor export and manifest.json are required")
     manifest = json.loads(manifest_path.read_bytes())
     schema_version = int(manifest.get("SchemaVersion") or 0)
-    if schema_version >= 4:
-        required_v4 = {
-            "literary-devices.json", "literary-concepts.json",
-            "literary-sources.json", "people.json", "locations.json",
-            "person-relations.json", "person-affiliations.json",
-            "geotags.json",
-        }
-        present = {path.relative_to(source).as_posix() for path in files}
-        missing = sorted(required_v4 - present)
-        if missing:
-            raise RuntimeError("Ganjoor schema-v4 export is incomplete: " + ", ".join(missing))
+    if schema_version < 4:
+        raise RuntimeError(f"Ganjoor schema v4 or newer is required; found {schema_version}")
+
+    present = {path.relative_to(source).as_posix() for path in files}
+    required_v4 = {
+        "literary-devices.json", "literary-concepts.json",
+        "literary-sources.json", "people.json", "locations.json",
+        "person-relations.json", "person-affiliations.json",
+        "geotags.json", "index/poets-by-id.json",
+    }
+    missing = sorted(required_v4 - present)
+    if missing:
+        raise RuntimeError("Ganjoor schema-v4 export is incomplete: " + ", ".join(missing))
+
+    people = json.loads((source / "people.json").read_bytes())
+    devices = json.loads((source / "literary-devices.json").read_bytes())
+    person_shard_size = int(manifest.get("PersonIndexShardSize") or 500)
+    max_person_id = max((int(row.get("Id") or 0) for row in people), default=0)
+    required_person_shards = {
+        f"index/person-tags/{bucket}.json"
+        for bucket in range(max_person_id // person_shard_size + 1)
+    }
+    required_literary_indexes = {
+        f"index/literary-tags/{int(row['Id'])}.json"
+        for row in devices if row.get("Id") is not None
+    }
+    missing_indexes = sorted((required_person_shards | required_literary_indexes) - present)
+    if missing_indexes:
+        raise RuntimeError(
+            "Ganjoor schema-v4 tag indexes are incomplete: " + ", ".join(missing_indexes)
+        )
 
     books = []
     for path in files:
