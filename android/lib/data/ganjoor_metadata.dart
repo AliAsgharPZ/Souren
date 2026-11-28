@@ -109,7 +109,7 @@ class GanjoorCoupletAnnotations extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return FutureBuilder<List<List<Map<String, dynamic>>>>(
+    return FutureBuilder<List<dynamic>>(
       future: Future.wait([
         GanjoorMetadata.devices(),
         GanjoorMetadata.concepts(),
