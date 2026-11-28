@@ -13,6 +13,9 @@ class GanjoorMetadata {
   static final Map<String, Future<List<Map<String, dynamic>>>> _cache = {};
   static Future<Map<String, dynamic>>? _poemContext;
 
+  static int _id(dynamic value) =>
+      value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? -1;
+
   static Future<dynamic> _fetchJson(String path) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 12);
