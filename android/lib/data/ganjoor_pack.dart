@@ -87,8 +87,13 @@ class GanjoorPack {
         throw const FormatException('Downloaded Ganjoor index is corrupt');
       }
       final index = jsonDecode(utf8.decode(decodedIndex)) as Map<String, dynamic>;
-      if (index['format'] != 1 || index['pack_bytes'] is! num) {
-        throw const FormatException('Unsupported Ganjoor pack index');
+      if (index['format'] != 1 ||
+          index['schema_version'] is! num ||
+          (index['schema_version'] as num).toInt() < 4 ||
+          index['pack_bytes'] is! num ||
+          index['files'] is! Map ||
+          index['chunks'] is! List) {
+        throw const FormatException('Unsupported or incomplete Ganjoor schema-v4 pack index');
       }
       final expectedBytes = (index['pack_bytes'] as num).toInt();
 
@@ -98,10 +103,6 @@ class GanjoorPack {
       final indexTemp = File('${indexFile.path}.download');
       if (await packTemp.exists()) await packTemp.delete();
       if (await indexTemp.exists()) await indexTemp.delete();
-      // Keep peak persistent storage below one pack: an update replaces the
-      // old archive before the new one is streamed to its temporary path.
-      if (await packFile.exists()) await packFile.delete();
-
       final packRequest = await client.getUrl(Uri.parse(_packUrl));
       final packResponse = await packRequest.close().timeout(
         const Duration(seconds: 60),
@@ -134,10 +135,33 @@ class GanjoorPack {
       }
 
       await indexTemp.writeAsBytes(indexBytes, flush: true);
-      if (await packFile.exists()) await packFile.delete();
-      await packTemp.rename(packFile.path);
-      if (await indexFile.exists()) await indexFile.delete();
-      await indexTemp.rename(indexFile.path);
+
+      // Keep the previous working corpus until the new one is fully received.
+      // Roll back both files if either rename fails during the pair swap.
+      final packBackup = File('${packFile.path}.previous');
+      final indexBackup = File('${indexFile.path}.previous');
+      if (await packBackup.exists()) await packBackup.delete();
+      if (await indexBackup.exists()) await indexBackup.delete();
+      final hadPack = await packFile.exists();
+      final hadIndex = await indexFile.exists();
+      if (hadPack) await packFile.rename(packBackup.path);
+      if (hadIndex) await indexFile.rename(indexBackup.path);
+      try {
+        await packTemp.rename(packFile.path);
+        await indexTemp.rename(indexFile.path);
+      } catch (_) {
+        if (await packFile.exists()) await packFile.delete();
+        if (await indexFile.exists()) await indexFile.delete();
+        if (hadPack && await packBackup.exists()) {
+          await packBackup.rename(packFile.path);
+        }
+        if (hadIndex && await indexBackup.exists()) {
+          await indexBackup.rename(indexFile.path);
+        }
+        rethrow;
+      }
+      if (await packBackup.exists()) await packBackup.delete();
+      if (await indexBackup.exists()) await indexBackup.delete();
       _index = index;
       _cachedChunkId = null;
       _cachedChunk = null;
