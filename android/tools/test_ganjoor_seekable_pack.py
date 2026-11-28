@@ -49,7 +49,7 @@ class SeekablePackTests(unittest.TestCase):
             )
             (source / "index" / "person-tags").mkdir(parents=True)
             (source / "index" / "literary-tags").mkdir(parents=True)
-            (source / "index" / "poets-by-id.json").parent.mkdir(parents=True)
+            (source / "index" / "poets-by-id.json").parent.mkdir(parents=True, exist_ok=True)
             (source / "index" / "poets-by-id.json").write_text('{"1":"/test-poet"}', encoding="utf-8")
             (source / "index" / "person-tags" / "0.json").write_text(
                 json.dumps({"1": [{"PoemId": 3, "CoupletIndex": 0, "PersonMention": "Participant"}]}),
