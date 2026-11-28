@@ -66,6 +66,35 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
                 "BookName": obj.get("BookName"),
             })
     books.sort(key=lambda row: (str(row.get("PoetId") or ""), str(row.get("Title") or "")))
+
+    # Invert Ganjoor's person-to-poem shards and merge geotags into a compact
+    # poem/couplet lookup. This lets the Android reader show historical people,
+    # places, and dated references beside the exact couplet while offline.
+    poem_context: dict[str, dict[str, list[dict]]] = {}
+    def context_bucket(poem_id: object, couplet_index: object) -> dict:
+        key = f"{int(poem_id)}:{int(couplet_index)}"
+        return poem_context.setdefault(key, {"people": [], "places": []})
+
+    for rel in sorted(present):
+        if rel.startswith("index/person-tags/") and rel.endswith(".json"):
+            shard = json.loads((source / rel).read_bytes())
+            for person_id, mentions in shard.items():
+                for mention in mentions:
+                    context_bucket(mention["PoemId"], mention["CoupletIndex"])["people"].append({
+                        "PersonId": int(person_id),
+                        "PersonMention": mention.get("PersonMention"),
+                    })
+        elif rel == "geotags.json":
+            for tag in json.loads((source / rel).read_bytes()):
+                place = {key: value for key, value in tag.items()
+                         if key not in ("PoemId", "CoupletIndex")}
+                context_bucket(tag["PoemId"], tag["CoupletIndex"])["places"].append(place)
+
+    context_bytes = json.dumps(
+        poem_context, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    synthetic = json.dumps({"Books": books}, ensure_ascii=False,
+                           separators=(",", ":")).encode("utf-8")
     synthetic = json.dumps({"Books": books}, ensure_ascii=False,
                            separators=(",", ":")).encode("utf-8")
 
@@ -139,6 +168,7 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
                 print(f"[pack] indexed {number:,}/{len(files):,} files", flush=True)
 
         add_file("catalog/books.json", synthetic)
+        add_file("catalog/poem-context.json", context_bytes)
         flush_chunk()
         raw_stream.close()
 
