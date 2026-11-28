@@ -13,14 +13,80 @@ class GanjoorMetadata {
   static final Map<String, Future<List<Map<String, dynamic>>>> _cache = {};
   static Future<Map<String, dynamic>>? _poemContext;
 
+  static Future<dynamic> _fetchJson(String path) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 12);
+    try {
+      final request = await client.getUrl(Uri.parse('$_base$path'));
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      final response = await request.close().timeout(const Duration(seconds: 25));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw HttpException('Ganjoor metadata HTTP ${response.statusCode}');
+      }
+      return jsonDecode(await utf8.decoder.bind(response).join());
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static Future<Map<String, dynamic>> _loadPoemContextCatalog() async {
+    try {
+      final packed = await GanjoorPack.readValue('catalog/poem-context.json');
+      if (packed is Map) return Map<String, dynamic>.from(packed);
+    } catch (_) {
+      // The app may be using the online corpus before the offline pack is installed.
+    }
+
+    final manifest = await _fetchJson('manifest.json') as Map<String, dynamic>;
+    final shardSize = (manifest['PersonIndexShardSize'] as num?)?.toInt() ?? 500;
+    final personRows = await people();
+    final maxPersonId = personRows.fold<int>(
+      0,
+      (maxId, row) => _id(row['Id']) > maxId ? _id(row['Id']) : maxId,
+    );
+    final shardCount = maxPersonId ~/ shardSize + 1;
+    final shards = await Future.wait(
+      List.generate(shardCount, (bucket) => _fetchJson('index/person-tags/$bucket.json')),
+    );
+    final geoTags = await _fetchJson('geotags.json');
+    final catalog = <String, Map<String, List<Map<String, dynamic>>>>{};
+
+    Map<String, List<Map<String, dynamic>>> bucketFor(dynamic poemId, dynamic index) {
+      final key = '${_id(poemId)}:${_id(index)}';
+      return catalog.putIfAbsent(key, () => {'people': [], 'places': []});
+    }
+
+    for (var bucket = 0; bucket < shards.length; bucket++) {
+      final shard = shards[bucket];
+      if (shard is! Map) continue;
+      for (final entry in shard.entries) {
+        final personId = int.tryParse(entry.key.toString());
+        if (personId == null || entry.value is! List) continue;
+        for (final mention in entry.value as List) {
+          if (mention is! Map) continue;
+          bucketFor(mention['PoemId'], mention['CoupletIndex'])['people']!.add({
+            'PersonId': personId,
+            'PersonMention': mention['PersonMention'],
+          });
+        }
+      }
+    }
+    if (geoTags is List) {
+      for (final tag in geoTags.whereType<Map>()) {
+        final place = Map<String, dynamic>.from(tag)
+          ..remove('PoemId')
+          ..remove('CoupletIndex');
+        bucketFor(tag['PoemId'], tag['CoupletIndex'])['places']!.add(place);
+      }
+    }
+    return catalog.map((key, value) => MapEntry(key, value));
+  }
+
   static Future<Map<String, dynamic>> contextForCouplet(
     int poemId,
     int coupletIndex,
   ) {
-    _poemContext ??= () async {
-      final value = await GanjoorPack.readValue('catalog/poem-context.json');
-      return value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
-    }();
+    _poemContext ??= _loadPoemContextCatalog();
     return _poemContext!.then((catalog) {
       final whole = catalog['$poemId:-1'];
       final exact = catalog['$poemId:$coupletIndex'];
