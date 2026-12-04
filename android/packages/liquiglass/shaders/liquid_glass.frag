@@ -1122,16 +1122,9 @@ vec4 glassMain(vec2 coord) {
         bg = mix(soft, sharp, float(rimSharp));
     }
 
-    if (measured < 0.5) {
-        // The mirrored edge band of the legacy profile: a broad, soft, upside-down echo of
-        // nearby content over roughly the outer third of the surface. The measured profile
-        // needs none: its fold IS the mirror.
-        float mirrorWidth = max(14.0, min(halfSize.x, halfSize.y) * 0.7);
-        float mirrorBand = 1.0 - clamp(depth / mirrorWidth, 0.0, 1.0);
-        float mirrorMask = mirrorBand * mirrorBand * axisFade * smoothstep(0.0, 1.5, depth);
-        vec3 echo = backdropAt(base - nRefract * (mirrorMask * lens * 3.0));
-        bg = mix(bg, echo, float(clamp(mirrorMask * uMirror * mat, 0.0, 1.0)));
-    }
+    // Do not composite a second, mirrored backdrop copy here. The Snell displacement above
+    // is the glass refraction; a second offset sample creates duplicate silhouettes under
+    // softening and is not part of the Clear optical profile used by Souren.
 
     // The measured material (#199, #200; tools/glass_model.py), fitted on lossless iOS 27 stills at
     // Tint 50: a wide Gaussian B sets the tone, a sharp copy of the backdrop D is laid over it at the
