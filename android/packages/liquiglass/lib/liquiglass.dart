@@ -327,8 +327,13 @@ class _RenderGlassSurface extends RenderProxyBox {
       _backdrop.layer ??= BackdropFilterLayer();
       _backdrop.layer!.filter = ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12);
       context.pushLayer(_backdrop.layer!, (context, offset) {}, Offset.zero);
-      context.canvas.drawRRect(rrect,
-          Paint()..color = _material.dark ? const Color(0x66202020) : const Color(0x88F2F2F2));
+      final fallbackTint = _material.tint ??
+          (_material.clear
+              ? const Color(0x0AFFFFFF)
+              : _material.dark
+                  ? const Color(0x66202020)
+                  : const Color(0x88F2F2F2));
+      context.canvas.drawRRect(rrect, Paint()..color = fallbackTint);
     }, oldLayer: _clip.layer);
     context.canvas.drawRRect(
         rrect.deflate(0.5),
