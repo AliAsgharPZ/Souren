@@ -2954,7 +2954,7 @@ class _ShellState extends State<Shell> {
                         clear: true,
                         radius: capR(42),
                         dark: settings.dark,
-                        tint: selSoft.withValues(alpha: 0.44),
+                        tint: selSoft.withValues(alpha: 0.28),
                         liquidIntensity: settings.liquidIntensity,
                         innerSoftness: settings.innerSoftness,
                         edgeRefraction: settings.edgeRefraction,
@@ -5259,14 +5259,107 @@ class _ShellState extends State<Shell> {
           ),
           const SizedBox(height: 2),
           Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12.5)),
-          Slider(
-            value: value.clamp(0.0, 200.0).toDouble(),
-            min: 0,
-            max: 200,
-            divisions: 40,
-            activeColor: pal.sel,
-            onChanged: enabled ? onChanged : null,
-            onChangeEnd: enabled ? onChangeEnd : null,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              final current = value.clamp(0.0, 200.0).toDouble();
+              double xFor(double v) {
+                final f = v / 200.0;
+                return constraints.maxWidth * (rtl ? 1 - f : f);
+              }
+              double valueAt(double x) {
+                final f = (x / constraints.maxWidth).clamp(0.0, 1.0);
+                return ((rtl ? 1 - f : f) * 200).clamp(0.0, 200);
+              }
+              void update(Offset local) {
+                if (enabled) onChanged(valueAt(local.dx));
+              }
+              final thumbX = xFor(current);
+              final fillLeft = rtl ? thumbX : 0.0;
+              final fillWidth = rtl
+                  ? constraints.maxWidth - thumbX
+                  : thumbX;
+              return Opacity(
+                opacity: enabled ? 1 : 0.42,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (d) {
+                    if (!enabled) return;
+                    update(d.localPosition);
+                    onChangeEnd(valueAt(d.localPosition.dx));
+                  },
+                  onHorizontalDragStart: (d) => update(d.localPosition),
+                  onHorizontalDragUpdate: (d) => update(d.localPosition),
+                  onHorizontalDragEnd: (_) {
+                    if (enabled) onChangeEnd(current);
+                  },
+                  child: SizedBox(
+                    height: 34,
+                    width: double.infinity,
+                    child: Stack(
+                      alignment: Alignment.centerLeft,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          child: Container(
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: pal.div.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: fillLeft,
+                          width: fillWidth.clamp(0.0, constraints.maxWidth),
+                          child: Container(
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: pal.sel.withValues(alpha: 0.82),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: (thumbX - 10).clamp(-1.0, constraints.maxWidth - 19),
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: pal.bg,
+                              border: Border.all(
+                                color: enabled ? pal.sel : pal.muted,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.10),
+                                  blurRadius: 5,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: enabled ? pal.sel : pal.muted,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
