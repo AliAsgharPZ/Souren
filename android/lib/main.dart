@@ -2893,7 +2893,7 @@ class _ShellState extends State<Shell> {
                   fill: tab == i ? 1 : 0,
                   weight: tab == i ? 600 : 400,
                   color: tab == i
-                      ? pal.ink
+                      ? pal.bg
                       : pal.ink.withValues(alpha: .72),
                 ),
               ),
@@ -2910,7 +2910,7 @@ class _ShellState extends State<Shell> {
                       Text(
                         items[i].$2,
                         style: TextStyle(
-                          color: pal.ink,
+                          color: pal.bg,
                           fontWeight: FontWeight.w700,
                           fontSize: 14.5,
                         ),
@@ -2925,6 +2925,7 @@ class _ShellState extends State<Shell> {
     );
 
     _measureIndicator();
+    final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
     return Container(
       margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
       child: GlassSurface(
@@ -2961,9 +2962,10 @@ class _ShellState extends State<Shell> {
                     height: 44,
                     width: double.infinity,
                     child: GlassSurface(
+                      clear: true,
                       radius: capR(42),
                       dark: settings.dark,
-                      tint: pal.bg.withValues(alpha: 0.48),
+                      tint: selSoft.withValues(alpha: 0.60),
                       liquidIntensity: settings.liquidIntensity,
                       innerSoftness: settings.innerSoftness,
                       edgeRefraction: settings.edgeRefraction,
