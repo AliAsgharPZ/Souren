@@ -5269,7 +5269,7 @@ class _ShellState extends State<Shell> {
               }
               double valueAt(double x) {
                 final f = (x / constraints.maxWidth).clamp(0.0, 1.0);
-                return ((rtl ? 1 - f : f) * 200).clamp(0.0, 200);
+                return ((rtl ? 1 - f : f) * 200).clamp(0.0, 200).toDouble();
               }
               void update(Offset local) {
                 if (enabled) onChanged(valueAt(local.dx));
@@ -5313,7 +5313,7 @@ class _ShellState extends State<Shell> {
                         ),
                         Positioned(
                           left: fillLeft,
-                          width: fillWidth.clamp(0.0, constraints.maxWidth),
+                          width: fillWidth.clamp(0.0, constraints.maxWidth).toDouble(),
                           child: Container(
                             height: 5,
                             decoration: BoxDecoration(
@@ -5323,7 +5323,7 @@ class _ShellState extends State<Shell> {
                           ),
                         ),
                         Positioned(
-                          left: (thumbX - 10).clamp(-1.0, constraints.maxWidth - 19),
+                          left: (thumbX - 10).clamp(-1.0, constraints.maxWidth - 19).toDouble(),
                           child: Container(
                             width: 20,
                             height: 20,
