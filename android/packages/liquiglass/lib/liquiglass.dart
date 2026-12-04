@@ -111,7 +111,7 @@ class _GlassSurfaceState extends State<GlassSurface>
     if (_touch.value > 0) setState(() => _touchPoint = event.localPosition);
   }
 
-  void _pointerUp(PointerEvent event) {
+  void _pointerUp(PointerEvent _) {
     _touch.reverse();
   }
 
