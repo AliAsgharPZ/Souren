@@ -228,5 +228,10 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   // Flutter reads the wide tone from the backdrop directly (see generate_shader.mjs): switch it on
   // only for the measured in-app material. The Clear profile intentionally has no wide tone kernel.
   if (!m.clear) set('uWideStrip', [1]);
+
+  // Pointer coordinates are logical pixels; the shader's touch field is in device pixels.
+  final touch = m.touch ?? Offset(width / (2 * density), height / (2 * density));
+  set('uTouch', [touch.dx * density, touch.dy * density]);
+  set('uTouchAmt', [m.touchAmount.clamp(0.0, 1.0).toDouble()]);
   return values;
 }
