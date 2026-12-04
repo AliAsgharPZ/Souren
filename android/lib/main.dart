@@ -2926,78 +2926,82 @@ class _ShellState extends State<Shell> {
 
     _measureIndicator();
     final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-      child: GlassSurface(
-        clear: true,
-        radius: capR(63),
-        liquidIntensity: settings.liquidIntensity,
-        innerSoftness: settings.innerSoftness,
-        edgeRefraction: settings.edgeRefraction,
-        highlights: settings.highlights,
-        liquidIntensityEnabled: settings.liquidIntensityEnabled,
-        innerSoftnessEnabled: settings.innerSoftnessEnabled,
-        edgeRefractionEnabled: settings.edgeRefractionEnabled,
-        highlightsEnabled: settings.highlightsEnabled,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(capR(63)),
-            border: Border.all(color: pal.div.withValues(alpha: 0.6)),
+
+    Widget navContent({required bool glass}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: glass ? Colors.transparent : pal.cardC,
+        borderRadius: BorderRadius.circular(capR(63)),
+        border: Border.all(color: pal.div.withValues(alpha: 0.6)),
+      ),
+      child: Stack(
+        key: _navStackKey,
+        clipBehavior: Clip.hardEdge,
+        children: [
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            left: _indLeft,
+            top: 0,
+            bottom: 0,
+            width: _indWidth,
+            child: Center(
+              child: SizedBox(
+                height: 44,
+                width: double.infinity,
+                child: glass
+                    ? GlassSurface(
+                        clear: true,
+                        radius: capR(42),
+                        dark: settings.dark,
+                        tint: selSoft.withValues(alpha: 0.44),
+                        liquidIntensity: settings.liquidIntensity,
+                        innerSoftness: settings.innerSoftness,
+                        edgeRefraction: settings.edgeRefraction,
+                        highlights: settings.highlights,
+                        child: const SizedBox.expand(),
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(capR(42)),
+                        child: ColoredBox(color: selSoft),
+                      ),
+              ),
+            ),
           ),
-          child: Stack(
-            key: _navStackKey,
-            clipBehavior: Clip.hardEdge,
+          Row(
             children: [
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                left: _indLeft,
-                top: 0,
-                bottom: 0,
-                width: _indWidth,
-                child: Center(
-                  child: SizedBox(
-                    height: 44,
-                    width: double.infinity,
-                    child: GlassSurface(
-                      clear: true,
-                      radius: capR(42),
-                      dark: settings.dark,
-                      tint: selSoft.withValues(alpha: 0.60),
-                      liquidIntensity: settings.liquidIntensity,
-                      innerSoftness: settings.innerSoftness,
-                      edgeRefraction: settings.edgeRefraction,
-                      highlights: settings.highlights,
-                      liquidIntensityEnabled: settings.liquidIntensityEnabled,
-                      innerSoftnessEnabled: settings.innerSoftnessEnabled,
-                      edgeRefractionEnabled: settings.edgeRefractionEnabled,
-                      highlightsEnabled: settings.highlightsEnabled,
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
+              navItem(0),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: arioMode
+                      ? [navItem(1), navItem(2), navItem(3)]
+                      : [navItem(1), navItem(2), navItem(3), navItem(4)],
                 ),
               ),
-              Row(
-                children: [
-                  // Edge actions stay anchored; only the middle four redistribute.
-                  navItem(0),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: arioMode
-                          ? [navItem(1), navItem(2), navItem(3)]
-                          : [navItem(1), navItem(2), navItem(3), navItem(4)],
-                    ),
-                  ),
-                  navItem(arioMode ? 4 : 5),
-                ],
-              ),
+              navItem(arioMode ? 4 : 5),
             ],
           ),
-        ),
+        ],
       ),
+    );
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
+      child: settings.liquidGlassEnabled
+          ? GlassSurface(
+              clear: true,
+              radius: capR(63),
+              liquidIntensity: settings.liquidIntensity,
+              innerSoftness: settings.innerSoftness,
+              edgeRefraction: settings.edgeRefraction,
+              highlights: settings.highlights,
+              child: navContent(glass: true),
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(capR(63)),
+              child: navContent(glass: false),
+            ),
     );
   }
 
@@ -5369,70 +5373,43 @@ class _ShellState extends State<Shell> {
             ),
             const SizedBox(height: 8),
             _toggleRow(
-              title: 'Liquid intensity',
-              subtitle: 'شدت کلی حضور و نمایان‌بودن شیشه',
-              value: settings.liquidIntensityEnabled,
+              title: 'Liquid Glass',
+              subtitle: 'روشن: نوار با شیشهٔ مایع؛ خاموش: طراحی اصلی سورن',
+              value: settings.liquidGlassEnabled,
               onChanged: (v) async {
-                setState(() => settings.liquidIntensityEnabled = v);
+                setState(() => settings.liquidGlassEnabled = v);
                 await _persistSettings();
               },
             ),
             _glassSliderRow(
               title: 'Liquid intensity',
-              subtitle: 'مقدار شدت افکت',
+              subtitle: 'شدت کلی حضور و نمایان‌بودن شیشه',
               value: settings.liquidIntensity,
-              enabled: settings.liquidIntensityEnabled,
+              enabled: settings.liquidGlassEnabled,
               onChanged: (v) => setState(() => settings.liquidIntensity = v),
               onChangeEnd: (_) => _persistSettings(),
             ),
-            _toggleRow(
-              title: 'Inner softness',
-              subtitle: 'نرمی و پراکندگی سطح داخلی شیشه',
-              value: settings.innerSoftnessEnabled,
-              onChanged: (v) async {
-                setState(() => settings.innerSoftnessEnabled = v);
-                await _persistSettings();
-              },
-            ),
             _glassSliderRow(
               title: 'Inner softness',
-              subtitle: 'مقدار نرمی داخلی',
+              subtitle: 'بلور واقعی و پراکندگی داخل شیشه',
               value: settings.innerSoftness,
-              enabled: settings.innerSoftnessEnabled,
+              enabled: settings.liquidGlassEnabled,
               onChanged: (v) => setState(() => settings.innerSoftness = v),
               onChangeEnd: (_) => _persistSettings(),
             ),
-            _toggleRow(
-              title: 'Edge refraction',
-              subtitle: 'شدت شکست نور در لبه‌های کپسول',
-              value: settings.edgeRefractionEnabled,
-              onChanged: (v) async {
-                setState(() => settings.edgeRefractionEnabled = v);
-                await _persistSettings();
-              },
-            ),
             _glassSliderRow(
               title: 'Edge refraction',
-              subtitle: 'مقدار شکست نور',
+              subtitle: 'اعوجاج و شکست تصویر در لبه‌ها',
               value: settings.edgeRefraction,
-              enabled: settings.edgeRefractionEnabled,
+              enabled: settings.liquidGlassEnabled,
               onChanged: (v) => setState(() => settings.edgeRefraction = v),
               onChangeEnd: (_) => _persistSettings(),
             ),
-            _toggleRow(
-              title: 'Highlights',
-              subtitle: 'درخشندگی و نور لبه‌های شیشه',
-              value: settings.highlightsEnabled,
-              onChanged: (v) async {
-                setState(() => settings.highlightsEnabled = v);
-                await _persistSettings();
-              },
-            ),
             _glassSliderRow(
               title: 'Highlights',
-              subtitle: 'مقدار بازتاب و هایلایت',
+              subtitle: 'شدت بازتاب‌های نوری شیشه',
               value: settings.highlights,
-              enabled: settings.highlightsEnabled,
+              enabled: settings.liquidGlassEnabled,
               onChanged: (v) => setState(() => settings.highlights = v),
               onChangeEnd: (_) => _persistSettings(),
             ),
