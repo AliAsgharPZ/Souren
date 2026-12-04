@@ -97,7 +97,9 @@ class _GlassSurfaceState extends State<GlassSurface>
       vsync: this,
       duration: const Duration(milliseconds: 110),
       reverseDuration: const Duration(milliseconds: 210),
-    );
+    )..addListener(() {
+        if (mounted) setState(() {});
+      });
   }
 
   void _pointerDown(PointerDownEvent event) {
