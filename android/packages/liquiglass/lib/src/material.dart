@@ -154,14 +154,14 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
     // surface in the owned LiquidGlass browser demo (material.mjs clearStyle).
     final radius = math.min(m.radius * density, limit).toDouble();
     set('uRadii', [radius, radius, radius, radius]);
-    set('uRefractBand', [34 * density]);
-    set('uRefractDepth', [32 * density]);
+    set('uRefractBand', [38 * density]);
+    set('uRefractDepth', [38 * density]);
     set('uIor', [1.5]);
     set('uBevelPower', [2]);
     set('uCornerPower', [2]);
     set('uShapeKind', [0]);
     set('uAberration', [.085]);
-    set('uMirror', [.58]);
+    set('uMirror', [0]);
     set('uBlur', [6.0 * density]);
     set('uProfile', [0]);
     set('uFormation', [0]);
