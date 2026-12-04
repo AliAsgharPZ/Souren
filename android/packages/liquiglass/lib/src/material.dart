@@ -90,9 +90,9 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   set('uBevel', [2]);
   set('uSpecularPow', [4]);
   set('uCounterLight', [1]);
-  set('uEdgeLight', [1]);
+  set('uEdgeLight', [.10]);
   set('uTint', [1, 1, 1, 0]);
-  set('uFineShare', [1]);
+  set('uFineShare', [.42]);
   set('uWideScale', [.25]);
   set('uTouch', [width / 2, height / 2]);
   set('uPoseA', [1, 0, 0, 1]);
@@ -122,7 +122,7 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   set('uBevel', [1.33 * density]);
   set('uBevelPeak', [.25]);
   set('uSpecular', [.25]);
-  set('uSpecularPow', [6]);
+  set('uSpecularPow', [4.5]);
   set('uCounterLight', [1]);
   set('uEdgeLight', [0]);
   set('uLight', [m.light.dx, m.light.dy]);
@@ -154,34 +154,34 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
     // surface in the owned LiquidGlass browser demo (material.mjs clearStyle).
     final radius = math.min(m.radius * density, limit).toDouble();
     set('uRadii', [radius, radius, radius, radius]);
-    set('uRefractBand', [28 * density]);
-    set('uRefractDepth', [16 * density]);
+    set('uRefractBand', [34 * density]);
+    set('uRefractDepth', [32 * density]);
     set('uIor', [1.5]);
     set('uBevelPower', [2]);
     set('uCornerPower', [2]);
     set('uShapeKind', [0]);
-    set('uAberration', [.030]);
-    set('uMirror', [.22]);
-    set('uBlur', [2.4 * density]);
+    set('uAberration', [.085]);
+    set('uMirror', [.58]);
+    set('uBlur', [6.0 * density]);
     set('uProfile', [0]);
     set('uFormation', [0]);
     set('uHeldLens', [0]);
     set('uHeldMagnification', [0]);
     set('uHeldGlow', [1]);
-    set('uWideKernel', [0]);
+    set('uWideKernel', [8.0 * density]);
     set('uFineShare', [1]);
-    set('uTint', [1, 1, 1, _q8(.04)]);
+    set('uTint', [1, 1, 1, _q8(.09)]);
     set('uLift', [0]);
-    set('uBevel', [4 * density]);
+    set('uBevel', [1.5 * density]);
     set('uBevelPeak', [0]);
-    set('uSpecular', [.70]);
+    set('uSpecular', [.18]);
     set('uSpecularPow', [6]);
-    set('uCounterLight', [.35]);
+    set('uCounterLight', [.08]);
     set('uEdgeLight', [1]);
     set('uLight', [m.light.dx, m.light.dy]);
-    set('uFresnel', [.14]);
-    set('uInnerShadow', [.05]);
-    set('uHiChroma', [.7]);
+    set('uFresnel', [.035]);
+    set('uInnerShadow', [.012]);
+    set('uHiChroma', [.45]);
     set('uLegibility', [0]);
     set('uAdaptive', [0]);
     set('uTintAbsorb', [0]);
@@ -225,9 +225,9 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   values['uEdgeLight']![0] *= highlight;
   values['uHiChroma']![0] *= highlight;
 
-  // Flutter reads the wide tone from the backdrop directly (see generate_shader.mjs): switch it on
-  // only for the measured in-app material. The Clear profile intentionally has no wide tone kernel.
-  if (!m.clear) set('uWideStrip', [1]);
+  // Enable the live wide backdrop kernel for both profiles: on Clear it supplies the
+  // adjustable interior softness rather than the old pseudo-soft edge treatment.
+  set('uWideStrip', [1]);
 
   // Pointer coordinates are logical pixels; the shader's touch field is in device pixels.
   final touch = m.touch ?? Offset(width / (2 * density), height / (2 * density));
