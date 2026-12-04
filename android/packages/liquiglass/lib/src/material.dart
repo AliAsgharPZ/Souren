@@ -149,12 +149,84 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   set('uChromaGain', chroma.sublist(0, 3));
   set('uChromaSlope', chroma.sublist(3, 6));
   set('uChromaWeight', [chroma[6]]);
+  if (m.clear) {
+    // The Clear capsule uses the same legacy/Snell optical profile as the Clear
+    // surface in the owned LiquidGlass browser demo (material.mjs clearStyle).
+    final radius = math.min(m.radius * density, limit);
+    set('uRadii', [radius, radius, radius, radius]);
+    set('uRefractBand', [28 * density]);
+    set('uRefractDepth', [16 * density]);
+    set('uIor', [1.5]);
+    set('uBevelPower', [2]);
+    set('uCornerPower', [2]);
+    set('uShapeKind', [0]);
+    set('uAberration', [.030]);
+    set('uMirror', [.22]);
+    set('uBlur', [2.4 * density]);
+    set('uProfile', [0]);
+    set('uFormation', [0]);
+    set('uHeldLens', [0]);
+    set('uHeldMagnification', [0]);
+    set('uHeldGlow', [1]);
+    set('uWideKernel', [0]);
+    set('uFineShare', [1]);
+    set('uTint', [1, 1, 1, _q8(.04)]);
+    set('uLift', [0]);
+    set('uBevel', [4 * density]);
+    set('uBevelPeak', [0]);
+    set('uSpecular', [.70]);
+    set('uSpecularPow', [6]);
+    set('uCounterLight', [.35]);
+    set('uEdgeLight', [1]);
+    set('uLight', [m.light.dx, m.light.dy]);
+    set('uFresnel', [.14]);
+    set('uInnerShadow', [.05]);
+    set('uHiChroma', [.7]);
+    set('uLegibility', [0]);
+    set('uAdaptive', [0]);
+    set('uTintAbsorb', [0]);
+    set('uRestMap', [0]);
+    set('uWideStrip', [0]);
+    set('uSoftDetail', [1]);
+    set('uScale', [((math.min(width, height) / density - 56) / 264).clamp(0.0, 1.0)]);
+    set('uTouch', [width / 2, height / 2]);
+    set('uTouchAmt', [0]);
+    set('uMaterialize', [m.materialize.clamp(0.0, 1.0)]);
+    set('uFrost', [m.reducedTransparency.clamp(0.0, 1.0)]);
+    set('uContrast', [m.increasedContrast.clamp(0.0, 1.0)]);
+  }
+
   final tint = m.tint;
   if (tint != null) {
     double q(double c) => (c * 255).roundToDouble() / 255;
     set('uTint', [q(tint.r), q(tint.g), q(tint.b), q(tint.a)]);
   }
-  // Flutter reads the wide tone from the backdrop directly (see generate_shader.mjs): switch it on.
-  set('uWideStrip', [1]);
+
+  // The four controls exposed in Souren settings are multipliers on the source
+  // material uniforms. Their defaults (200/60/140/200) are neutral.
+  final intensity = m.liquidIntensityEnabled
+      ? m.liquidIntensity.clamp(0.0, 200.0) / 200.0
+      : 0.0;
+  final softness = m.innerSoftnessEnabled
+      ? m.innerSoftness.clamp(0.0, 200.0) / 60.0
+      : 0.0;
+  final refraction = m.edgeRefractionEnabled
+      ? m.edgeRefraction.clamp(0.0, 200.0) / 140.0
+      : 0.0;
+  final highlight = m.highlightsEnabled
+      ? m.highlights.clamp(0.0, 200.0) / 200.0
+      : 0.0;
+  values['uMaterialize']![0] *= intensity;
+  values['uBlur']![0] *= softness;
+  values['uWideKernel']![0] *= softness;
+  values['uRefractDepth']![0] *= refraction;
+  values['uSpecular']![0] *= highlight;
+  values['uFresnel']![0] *= highlight;
+  values['uEdgeLight']![0] *= highlight;
+  values['uHiChroma']![0] *= highlight;
+
+  // Flutter reads the wide tone from the backdrop directly (see generate_shader.mjs): switch it on
+  // only for the measured in-app material. The Clear profile intentionally has no wide tone kernel.
+  if (!m.clear) set('uWideStrip', [1]);
   return values;
 }
