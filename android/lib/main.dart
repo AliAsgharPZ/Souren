@@ -1495,7 +1495,7 @@ String faNum(Object n) {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  LiquidGlass.ensureInitialized();
+  unawaited(LiquidGlass.ensureInitialized());
   runApp(const SourenApp());
 }
 
@@ -1504,7 +1504,7 @@ void main() {
 @pragma('vm:entry-point')
 void arioMain() {
   WidgetsFlutterBinding.ensureInitialized();
-  LiquidGlass.ensureInitialized();
+  unawaited(LiquidGlass.ensureInitialized());
   SettingsStore.fileName = 'ario_settings.json';
   AccountApi.identityScope = true;
   runApp(const SourenApp(initialArioMode: true));
@@ -2910,7 +2910,7 @@ class _ShellState extends State<Shell> {
                       Text(
                         items[i].$2,
                         style: TextStyle(
-                          color: pal.bg,
+                          color: pal.ink,
                           fontWeight: FontWeight.w700,
                           fontSize: 14.5,
                         ),
