@@ -18,7 +18,7 @@ part 'src/material.dart';
 ///
 /// It refracts what is painted behind it, live: lists scrolling under it, images, video. Put it in a
 /// [Stack] over the content, as iOS puts a tab bar or a toolbar.
-class GlassSurface extends StatelessWidget {
+class GlassSurface extends StatefulWidget {
   const GlassSurface({
     super.key,
     this.child,
@@ -82,31 +82,78 @@ class GlassSurface extends StatelessWidget {
   final bool highlightsEnabled;
 
   @override
+  State<GlassSurface> createState() => _GlassSurfaceState();
+}
+
+class _GlassSurfaceState extends State<GlassSurface>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _touch;
+  Offset _touchPoint = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _touch = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 110),
+      reverseDuration: const Duration(milliseconds: 210),
+    );
+  }
+
+  void _pointerDown(PointerDownEvent event) {
+    _touchPoint = event.localPosition;
+    _touch.forward(from: 0);
+  }
+
+  void _pointerMove(PointerMoveEvent event) {
+    if (_touch.value > 0) setState(() => _touchPoint = event.localPosition);
+  }
+
+  void _pointerUp(PointerEvent event) {
+    _touch.reverse();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final material = GlassMaterial(
-      radius: radius,
-      dark: dark,
-      tintAmount: tintAmount,
-      tint: tint,
-      light: light,
-      materialize: materialize,
-      reducedTransparency: reducedTransparency,
-      increasedContrast: increasedContrast,
-      clear: clear,
-      liquidIntensity: liquidIntensity,
-      innerSoftness: innerSoftness,
-      edgeRefraction: edgeRefraction,
-      highlights: highlights,
-      liquidIntensityEnabled: liquidIntensityEnabled,
-      innerSoftnessEnabled: innerSoftnessEnabled,
-      edgeRefractionEnabled: edgeRefractionEnabled,
-      highlightsEnabled: highlightsEnabled,
+      radius: widget.radius,
+      dark: widget.dark,
+      tintAmount: widget.tintAmount,
+      tint: widget.tint,
+      light: widget.light,
+      materialize: widget.materialize,
+      reducedTransparency: widget.reducedTransparency,
+      increasedContrast: widget.increasedContrast,
+      clear: widget.clear,
+      liquidIntensity: widget.liquidIntensity,
+      innerSoftness: widget.innerSoftness,
+      edgeRefraction: widget.edgeRefraction,
+      highlights: widget.highlights,
+      liquidIntensityEnabled: widget.liquidIntensityEnabled,
+      innerSoftnessEnabled: widget.innerSoftnessEnabled,
+      edgeRefractionEnabled: widget.edgeRefractionEnabled,
+      highlightsEnabled: widget.highlightsEnabled,
+      touch: _touchPoint,
+      touchAmount: _touch.value,
     );
-    return _GlassSurface(
-      material: material,
-      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-      child: child,
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _pointerDown,
+      onPointerMove: _pointerMove,
+      onPointerUp: _pointerUp,
+      onPointerCancel: _pointerUp,
+      child: _GlassSurface(
+        material: material,
+        devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+        child: widget.child,
+      ),
     );
+  }
+
+  @override
+  void dispose() {
+    _touch.dispose();
+    super.dispose();
   }
 }
 
@@ -131,6 +178,8 @@ class GlassMaterial {
     this.innerSoftnessEnabled = true,
     this.edgeRefractionEnabled = true,
     this.highlightsEnabled = true,
+    this.touch,
+    this.touchAmount = 0,
   });
   final double radius;
   final bool dark;
@@ -149,6 +198,8 @@ class GlassMaterial {
   final bool innerSoftnessEnabled;
   final bool edgeRefractionEnabled;
   final bool highlightsEnabled;
+  final Offset? touch;
+  final double touchAmount;
 
   @override
   bool operator ==(Object other) =>
@@ -169,14 +220,16 @@ class GlassMaterial {
       other.liquidIntensityEnabled == liquidIntensityEnabled &&
       other.innerSoftnessEnabled == innerSoftnessEnabled &&
       other.edgeRefractionEnabled == edgeRefractionEnabled &&
-      other.highlightsEnabled == highlightsEnabled;
+      other.highlightsEnabled == highlightsEnabled &&
+      other.touch == touch &&
+      other.touchAmount == touchAmount;
 
   @override
   int get hashCode => Object.hash(
         radius, dark, tintAmount, tint, light, materialize, reducedTransparency,
         increasedContrast, clear, liquidIntensity, innerSoftness, edgeRefraction,
         highlights, liquidIntensityEnabled, innerSoftnessEnabled,
-        edgeRefractionEnabled, highlightsEnabled,
+        edgeRefractionEnabled, highlightsEnabled, touch, touchAmount,
       );
 }
 
