@@ -225,6 +225,17 @@ class Settings {
 
   /// Layout direction: 'rtl' | 'ltr'
   String direction;
+
+  /// Liquid Glass tuning values (0..200).
+  double liquidIntensity;
+  double innerSoftness;
+  double edgeRefraction;
+  double highlights;
+  bool liquidIntensityEnabled;
+  bool innerSoftnessEnabled;
+  bool edgeRefractionEnabled;
+  bool highlightsEnabled;
+
   Settings({
     this.replaceArabic = true,
     this.autoCorrect = true,
@@ -232,6 +243,14 @@ class Settings {
     this.theme = 'light',
     this.textSize = 'normal',
     this.direction = 'rtl',
+    this.liquidIntensity = 200,
+    this.innerSoftness = 60,
+    this.edgeRefraction = 140,
+    this.highlights = 200,
+    this.liquidIntensityEnabled = true,
+    this.innerSoftnessEnabled = true,
+    this.edgeRefractionEnabled = true,
+    this.highlightsEnabled = true,
   });
 
   bool get dark => theme == 'dark';
@@ -248,6 +267,14 @@ class Settings {
       theme: (j['theme'] as String?) ?? 'light',
       textSize: (j['textSize'] as String?) ?? 'normal',
       direction: (j['direction'] as String?) ?? 'rtl',
+      liquidIntensity: ((j['liquidIntensity'] as num?) ?? 200).toDouble().clamp(0, 200),
+      innerSoftness: ((j['innerSoftness'] as num?) ?? 60).toDouble().clamp(0, 200),
+      edgeRefraction: ((j['edgeRefraction'] as num?) ?? 140).toDouble().clamp(0, 200),
+      highlights: ((j['highlights'] as num?) ?? 200).toDouble().clamp(0, 200),
+      liquidIntensityEnabled: j['liquidIntensityEnabled'] != false,
+      innerSoftnessEnabled: j['innerSoftnessEnabled'] != false,
+      edgeRefractionEnabled: j['edgeRefractionEnabled'] != false,
+      highlightsEnabled: j['highlightsEnabled'] != false,
     );
   }
 
@@ -258,6 +285,14 @@ class Settings {
         'theme': theme,
         'textSize': textSize,
         'direction': direction,
+        'liquidIntensity': liquidIntensity,
+        'innerSoftness': innerSoftness,
+        'edgeRefraction': edgeRefraction,
+        'highlights': highlights,
+        'liquidIntensityEnabled': liquidIntensityEnabled,
+        'innerSoftnessEnabled': innerSoftnessEnabled,
+        'edgeRefractionEnabled': edgeRefractionEnabled,
+        'highlightsEnabled': highlightsEnabled,
       });
 }
 
