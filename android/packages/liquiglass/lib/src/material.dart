@@ -127,10 +127,10 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   set('uEdgeLight', [0]);
   set('uLight', [m.light.dx, m.light.dy]);
   set('uLegibility', [.6]);
-  set('uScale', [((math.min(width, height) / density - 56) / 264).clamp(0.0, 1.0)]);
-  set('uMaterialize', [m.materialize.clamp(0.0, 1.0)]);
-  set('uFrost', [m.reducedTransparency.clamp(0.0, 1.0)]);
-  set('uContrast', [m.increasedContrast.clamp(0.0, 1.0)]);
+  set('uScale', [((math.min(width, height) / density - 56) / 264).clamp(0.0, 1.0).toDouble()]);
+  set('uMaterialize', [m.materialize.clamp(0.0, 1.0).toDouble()]);
+  set('uFrost', [m.reducedTransparency.clamp(0.0, 1.0).toDouble()]);
+  set('uContrast', [m.increasedContrast.clamp(0.0, 1.0).toDouble()]);
   // The lab fit (GlassStyle.towardLab). The detail reach is the lab's at every tint, which selects the four-tap
   // detail kernel (uDetailCross: 0 < blurRadius <= 1/3 dp, decided in dp).
   // Everything the lab material sets is replaced outright, not blended with the earlier fit (towardLab, #208).
@@ -152,7 +152,7 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   if (m.clear) {
     // The Clear capsule uses the same legacy/Snell optical profile as the Clear
     // surface in the owned LiquidGlass browser demo (material.mjs clearStyle).
-    final radius = math.min(m.radius * density, limit);
+    final radius = math.min(m.radius * density, limit).toDouble();
     set('uRadii', [radius, radius, radius, radius]);
     set('uRefractBand', [28 * density]);
     set('uRefractDepth', [16 * density]);
@@ -205,16 +205,16 @@ Map<String, List<double>> glassMaterialUniforms(GlassMaterial m, Size size, doub
   // The four controls exposed in Souren settings are multipliers on the source
   // material uniforms. Their defaults (200/60/140/200) are neutral.
   final intensity = m.liquidIntensityEnabled
-      ? m.liquidIntensity.clamp(0.0, 200.0) / 200.0
+      ? m.liquidIntensity.clamp(0.0, 200.0).toDouble() / 200.0
       : 0.0;
   final softness = m.innerSoftnessEnabled
-      ? m.innerSoftness.clamp(0.0, 200.0) / 60.0
+      ? m.innerSoftness.clamp(0.0, 200.0).toDouble() / 60.0
       : 0.0;
   final refraction = m.edgeRefractionEnabled
-      ? m.edgeRefraction.clamp(0.0, 200.0) / 140.0
+      ? m.edgeRefraction.clamp(0.0, 200.0).toDouble() / 140.0
       : 0.0;
   final highlight = m.highlightsEnabled
-      ? m.highlights.clamp(0.0, 200.0) / 200.0
+      ? m.highlights.clamp(0.0, 200.0).toDouble() / 200.0
       : 0.0;
   values['uMaterialize']![0] *= intensity;
   values['uBlur']![0] *= softness;
