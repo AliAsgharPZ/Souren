@@ -30,6 +30,15 @@ class GlassSurface extends StatelessWidget {
     this.materialize = 1,
     this.reducedTransparency = 0,
     this.increasedContrast = 0,
+    this.clear = false,
+    this.liquidIntensity = 200,
+    this.innerSoftness = 60,
+    this.edgeRefraction = 140,
+    this.highlights = 200,
+    this.liquidIntensityEnabled = true,
+    this.innerSoftnessEnabled = true,
+    this.edgeRefractionEnabled = true,
+    this.highlightsEnabled = true,
   });
 
   /// What sits on the glass: labels and icons, drawn sharp above it.
@@ -59,6 +68,19 @@ class GlassSurface extends StatelessWidget {
   /// Increase Contrast, 0 to 1.
   final double increasedContrast;
 
+  /// Use the clear optical profile rather than the measured in-app material.
+  final bool clear;
+
+  /// User-facing material controls. Values are 0..200; defaults preserve the tuned material.
+  final double liquidIntensity;
+  final double innerSoftness;
+  final double edgeRefraction;
+  final double highlights;
+  final bool liquidIntensityEnabled;
+  final bool innerSoftnessEnabled;
+  final bool edgeRefractionEnabled;
+  final bool highlightsEnabled;
+
   @override
   Widget build(BuildContext context) {
     final material = GlassMaterial(
@@ -70,6 +92,15 @@ class GlassSurface extends StatelessWidget {
       materialize: materialize,
       reducedTransparency: reducedTransparency,
       increasedContrast: increasedContrast,
+      clear: clear,
+      liquidIntensity: liquidIntensity,
+      innerSoftness: innerSoftness,
+      edgeRefraction: edgeRefraction,
+      highlights: highlights,
+      liquidIntensityEnabled: liquidIntensityEnabled,
+      innerSoftnessEnabled: innerSoftnessEnabled,
+      edgeRefractionEnabled: edgeRefractionEnabled,
+      highlightsEnabled: highlightsEnabled,
     );
     return _GlassSurface(
       material: material,
@@ -91,6 +122,15 @@ class GlassMaterial {
     this.materialize = 1,
     this.reducedTransparency = 0,
     this.increasedContrast = 0,
+    this.clear = false,
+    this.liquidIntensity = 200,
+    this.innerSoftness = 60,
+    this.edgeRefraction = 140,
+    this.highlights = 200,
+    this.liquidIntensityEnabled = true,
+    this.innerSoftnessEnabled = true,
+    this.edgeRefractionEnabled = true,
+    this.highlightsEnabled = true,
   });
   final double radius;
   final bool dark;
@@ -100,6 +140,15 @@ class GlassMaterial {
   final double materialize;
   final double reducedTransparency;
   final double increasedContrast;
+  final bool clear;
+  final double liquidIntensity;
+  final double innerSoftness;
+  final double edgeRefraction;
+  final double highlights;
+  final bool liquidIntensityEnabled;
+  final bool innerSoftnessEnabled;
+  final bool edgeRefractionEnabled;
+  final bool highlightsEnabled;
 
   @override
   bool operator ==(Object other) =>
@@ -111,10 +160,24 @@ class GlassMaterial {
       other.light == light &&
       other.materialize == materialize &&
       other.reducedTransparency == reducedTransparency &&
-      other.increasedContrast == increasedContrast;
+      other.increasedContrast == increasedContrast &&
+      other.clear == clear &&
+      other.liquidIntensity == liquidIntensity &&
+      other.innerSoftness == innerSoftness &&
+      other.edgeRefraction == edgeRefraction &&
+      other.highlights == highlights &&
+      other.liquidIntensityEnabled == liquidIntensityEnabled &&
+      other.innerSoftnessEnabled == innerSoftnessEnabled &&
+      other.edgeRefractionEnabled == edgeRefractionEnabled &&
+      other.highlightsEnabled == highlightsEnabled;
 
   @override
-  int get hashCode => Object.hash(radius, dark, tintAmount, tint, light, materialize, reducedTransparency, increasedContrast);
+  int get hashCode => Object.hash(
+        radius, dark, tintAmount, tint, light, materialize, reducedTransparency,
+        increasedContrast, clear, liquidIntensity, innerSoftness, edgeRefraction,
+        highlights, liquidIntensityEnabled, innerSoftnessEnabled,
+        edgeRefractionEnabled, highlightsEnabled,
+      );
 }
 
 /// Loads the compiled shader once. [GlassSurface] draws a stand-in until it is ready.
