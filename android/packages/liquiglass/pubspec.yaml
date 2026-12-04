@@ -14,9 +14,6 @@ topics:
   - shader
   - blur
   - ui
-screenshots:
-  - description: A light glass card and a dark glass bar refracting a scrolling list on a Pixel 7 (Impeller, Vulkan).
-    path: doc/pixel7.png
 
 environment:
   sdk: ^3.9.0
