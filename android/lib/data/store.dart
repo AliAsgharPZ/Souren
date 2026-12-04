@@ -225,6 +225,16 @@ class Settings {
 
   /// Layout direction: 'rtl' | 'ltr'
   String direction;
+
+  /// One master switch for the complete navigation Liquid Glass treatment.
+  bool liquidGlassEnabled;
+
+  /// Liquid Glass tuning values (0..200).
+  double liquidIntensity;
+  double innerSoftness;
+  double edgeRefraction;
+  double highlights;
+
   Settings({
     this.replaceArabic = true,
     this.autoCorrect = true,
@@ -232,6 +242,11 @@ class Settings {
     this.theme = 'light',
     this.textSize = 'normal',
     this.direction = 'rtl',
+    this.liquidGlassEnabled = true,
+    this.liquidIntensity = 200,
+    this.innerSoftness = 60,
+    this.edgeRefraction = 140,
+    this.highlights = 200,
   });
 
   bool get dark => theme == 'dark';
@@ -248,6 +263,11 @@ class Settings {
       theme: (j['theme'] as String?) ?? 'light',
       textSize: (j['textSize'] as String?) ?? 'normal',
       direction: (j['direction'] as String?) ?? 'rtl',
+      liquidGlassEnabled: j['liquidGlassEnabled'] != false,
+      liquidIntensity: ((j['liquidIntensity'] as num?) ?? 200).toDouble().clamp(0, 200).toDouble(),
+      innerSoftness: ((j['innerSoftness'] as num?) ?? 60).toDouble().clamp(0, 200).toDouble(),
+      edgeRefraction: ((j['edgeRefraction'] as num?) ?? 140).toDouble().clamp(0, 200).toDouble(),
+      highlights: ((j['highlights'] as num?) ?? 200).toDouble().clamp(0, 200).toDouble(),
     );
   }
 
@@ -258,6 +278,11 @@ class Settings {
         'theme': theme,
         'textSize': textSize,
         'direction': direction,
+        'liquidGlassEnabled': liquidGlassEnabled,
+        'liquidIntensity': liquidIntensity,
+        'innerSoftness': innerSoftness,
+        'edgeRefraction': edgeRefraction,
+        'highlights': highlights,
       });
 }
 

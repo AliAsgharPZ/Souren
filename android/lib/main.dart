@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:path_drawing/path_drawing.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:liquiglass/liquiglass.dart';
 
 import 'lucide.dart';
 import 'share.dart';
@@ -1492,12 +1493,18 @@ String faNum(Object n) {
   }).join();
 }
 
-void main() => runApp(const SourenApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(LiquidGlass.ensureInitialized());
+  runApp(const SourenApp());
+}
 
 /// Independent Ario application entrypoint. Android launches this in a
 /// dedicated FlutterActivity/FlutterEngine and task, not inside Souren.
 @pragma('vm:entry-point')
 void arioMain() {
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(LiquidGlass.ensureInitialized());
   SettingsStore.fileName = 'ario_settings.json';
   AccountApi.identityScope = true;
   runApp(const SourenApp(initialArioMode: true));
@@ -2919,58 +2926,82 @@ class _ShellState extends State<Shell> {
 
     _measureIndicator();
     final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-      child: ClipRRect(
+
+    Widget navContent({required bool glass}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: glass ? Colors.transparent : pal.cardC,
         borderRadius: BorderRadius.circular(capR(63)),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: pal.cardC,
-            borderRadius: BorderRadius.circular(capR(63)),
-            border: Border.all(color: pal.div.withValues(alpha: 0.6)),
+        border: Border.all(color: pal.div.withValues(alpha: 0.6)),
+      ),
+      child: Stack(
+        key: _navStackKey,
+        clipBehavior: Clip.hardEdge,
+        children: [
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            left: _indLeft,
+            top: 0,
+            bottom: 0,
+            width: _indWidth,
+            child: Center(
+              child: SizedBox(
+                height: 44,
+                width: double.infinity,
+                child: glass
+                    ? GlassSurface(
+                        clear: true,
+                        radius: capR(42),
+                        dark: settings.dark,
+                        tint: selSoft.withValues(alpha: 0.28),
+                        liquidIntensity: settings.liquidIntensity,
+                        innerSoftness: settings.innerSoftness,
+                        edgeRefraction: settings.edgeRefraction,
+                        highlights: settings.highlights,
+                        child: const SizedBox.expand(),
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(capR(42)),
+                        child: ColoredBox(color: selSoft),
+                      ),
+              ),
+            ),
           ),
-          child: Stack(
-            key: _navStackKey,
-            clipBehavior: Clip.hardEdge,
+          Row(
             children: [
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                left: _indLeft,
-                top: 0,
-                bottom: 0,
-                width: _indWidth,
-                child: Center(
-                  child: SizedBox(
-                    height: 44,
-                    width: double.infinity,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(capR(42)),
-                      child: ColoredBox(color: selSoft),
-                    ),
-                  ),
+              navItem(0),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: arioMode
+                      ? [navItem(1), navItem(2), navItem(3)]
+                      : [navItem(1), navItem(2), navItem(3), navItem(4)],
                 ),
               ),
-              Row(
-                children: [
-                  // Edge actions stay anchored; only the middle four redistribute.
-                  navItem(0),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: arioMode
-                          ? [navItem(1), navItem(2), navItem(3)]
-                          : [navItem(1), navItem(2), navItem(3), navItem(4)],
-                    ),
-                  ),
-                  navItem(arioMode ? 4 : 5),
-                ],
-              ),
+              navItem(arioMode ? 4 : 5),
             ],
           ),
-        ),
+        ],
       ),
+    );
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
+      child: settings.liquidGlassEnabled
+          ? GlassSurface(
+              clear: true,
+              radius: capR(63),
+              liquidIntensity: settings.liquidIntensity,
+              innerSoftness: settings.innerSoftness,
+              edgeRefraction: settings.edgeRefraction,
+              highlights: settings.highlights,
+              child: navContent(glass: true),
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(capR(63)),
+              child: navContent(glass: false),
+            ),
     );
   }
 
@@ -5191,6 +5222,150 @@ class _ShellState extends State<Shell> {
     );
   }
 
+  Widget _glassSliderRow({
+    required String title,
+    required String subtitle,
+    required double value,
+    required bool enabled,
+    required ValueChanged<double> onChanged,
+    required ValueChanged<double> onChangeEnd,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: enabled ? pal.ink : pal.muted,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                value.round().toString(),
+                style: TextStyle(
+                  color: enabled ? pal.sel : pal.muted,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [ui.FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12.5)),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              final current = value.clamp(0.0, 200.0).toDouble();
+              double xFor(double v) {
+                final f = v / 200.0;
+                return constraints.maxWidth * (rtl ? 1 - f : f);
+              }
+              double valueAt(double x) {
+                final f = (x / constraints.maxWidth).clamp(0.0, 1.0);
+                return ((rtl ? 1 - f : f) * 200).clamp(0.0, 200).toDouble();
+              }
+              void update(Offset local) {
+                if (enabled) onChanged(valueAt(local.dx));
+              }
+              final thumbX = xFor(current);
+              final fillLeft = rtl ? thumbX : 0.0;
+              final fillWidth = rtl
+                  ? constraints.maxWidth - thumbX
+                  : thumbX;
+              return Opacity(
+                opacity: enabled ? 1 : 0.42,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (d) {
+                    if (!enabled) return;
+                    update(d.localPosition);
+                    onChangeEnd(valueAt(d.localPosition.dx));
+                  },
+                  onHorizontalDragStart: (d) => update(d.localPosition),
+                  onHorizontalDragUpdate: (d) => update(d.localPosition),
+                  onHorizontalDragEnd: (_) {
+                    if (enabled) onChangeEnd(current);
+                  },
+                  child: SizedBox(
+                    height: 34,
+                    width: double.infinity,
+                    child: Stack(
+                      alignment: Alignment.centerLeft,
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          child: Container(
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: pal.div.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: fillLeft,
+                          width: fillWidth.clamp(0.0, constraints.maxWidth).toDouble(),
+                          child: Container(
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: pal.sel.withValues(alpha: 0.82),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: (thumbX - 10).clamp(-1.0, constraints.maxWidth - 19).toDouble(),
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: pal.bg,
+                              border: Border.all(
+                                color: enabled ? pal.sel : pal.muted,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.10),
+                                  blurRadius: 5,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: enabled ? pal.sel : pal.muted,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   // ---------- تنظیمات ----------
   Widget _settingsPage(Dictionary d) {
     return _pageShell(
@@ -5280,6 +5455,56 @@ class _ShellState extends State<Shell> {
                   await _persistSettings();
                 },
               ),
+            ),
+            const Divider(height: 32),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'Liquid Glass',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _toggleRow(
+              title: 'Liquid Glass',
+              subtitle: 'روشن: نوار با شیشهٔ مایع؛ خاموش: طراحی اصلی سورن',
+              value: settings.liquidGlassEnabled,
+              onChanged: (v) async {
+                setState(() => settings.liquidGlassEnabled = v);
+                await _persistSettings();
+              },
+            ),
+            _glassSliderRow(
+              title: 'Liquid intensity',
+              subtitle: 'شدت کلی حضور و نمایان‌بودن شیشه',
+              value: settings.liquidIntensity,
+              enabled: settings.liquidGlassEnabled,
+              onChanged: (v) => setState(() => settings.liquidIntensity = v),
+              onChangeEnd: (_) => _persistSettings(),
+            ),
+            _glassSliderRow(
+              title: 'Inner softness',
+              subtitle: 'بلور واقعی و پراکندگی داخل شیشه',
+              value: settings.innerSoftness,
+              enabled: settings.liquidGlassEnabled,
+              onChanged: (v) => setState(() => settings.innerSoftness = v),
+              onChangeEnd: (_) => _persistSettings(),
+            ),
+            _glassSliderRow(
+              title: 'Edge refraction',
+              subtitle: 'اعوجاج و شکست تصویر در لبه‌ها',
+              value: settings.edgeRefraction,
+              enabled: settings.liquidGlassEnabled,
+              onChanged: (v) => setState(() => settings.edgeRefraction = v),
+              onChangeEnd: (_) => _persistSettings(),
+            ),
+            _glassSliderRow(
+              title: 'Highlights',
+              subtitle: 'شدت بازتاب‌های نوری شیشه',
+              value: settings.highlights,
+              enabled: settings.liquidGlassEnabled,
+              onChanged: (v) => setState(() => settings.highlights = v),
+              onChangeEnd: (_) => _persistSettings(),
             ),
             const SizedBox(height: 20),
             const Padding(

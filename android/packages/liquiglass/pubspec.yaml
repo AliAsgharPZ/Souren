@@ -1,0 +1,40 @@
+name: liquiglass
+description: >-
+  Liquid Glass for Flutter, measured against iOS recordings: refraction, dispersion and the iOS
+  material over the live backdrop, on Impeller. iOS is not a target.
+# Written by .github/scripts/set_version.py from gradle.properties VERSION_NAME (-SNAPSHOT becomes -dev).
+version: 1.1.0-dev
+homepage: https://liquidglass.shayxo.dev/flutter/
+repository: https://github.com/shayann07/liquidglass/tree/main/ports/flutter
+issue_tracker: https://github.com/shayann07/liquidglass/issues
+documentation: https://liquidglass.shayxo.dev/flutter/
+topics:
+  - liquid-glass
+  - glassmorphism
+  - shader
+  - blur
+  - ui
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+# iOS is deliberately absent: on iOS 26 the system's own glass is the native choice.
+platforms:
+  android:
+  linux:
+  macos:
+  web:
+  windows:
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  shaders:
+    - shaders/liquid_glass.frag
