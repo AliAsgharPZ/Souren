@@ -43,6 +43,15 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Regenerate the corrupted Android launcher PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert --width=1024 --height=1024 assets/branding/souren-logo.svg \
+            --output=android/app/src/main/res/mipmap-nodpi/ic_launcher.png
+          file android/app/src/main/res/mipmap-nodpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-nodpi/ic_launcher.png
+
       - name: Build universal release APK
         run: flutter build apk --release --target-platform android-arm,android-arm64,android-x64
 
