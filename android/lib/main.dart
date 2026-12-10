@@ -5029,7 +5029,18 @@ class _ShellState extends State<Shell> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                icon: const Icon(Symbols.share_rounded, size: 19),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 64),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  backgroundColor: pal.cardC,
+                  foregroundColor: pal.ink,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(capR(64)),
+                    side: BorderSide(color: pal.div),
+                  ),
+                ),
+                icon: Icon(Symbols.share_rounded, size: 19, color: pal.accent),
                 label: const Text('ساخت کارت نمایه'),
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
