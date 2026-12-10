@@ -9405,7 +9405,7 @@ class KeyboardGuidePage extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(LucideIcons.keyboard, size: 18, color: pal.accent),
+                    Icon(LucideIcons.keyboard, size: 18, color: pal.accent),
                     const SizedBox(width: 10),
                     Text(
                       'بازکردن تنظیمات کیبورد اندروید',
@@ -9433,7 +9433,7 @@ class KeyboardGuidePage extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(LucideIcons.repeat, size: 18, color: pal.ink),
+                    Icon(LucideIcons.repeat, size: 18, color: pal.ink),
                     const SizedBox(width: 10),
                     Text(
                       'برگزیدن کیبورد کنونی',
