@@ -8930,6 +8930,7 @@ class _GanjoorNodePageState extends State<GanjoorNodePage> {
                               favorites: widget.favorites,
                               onToggleLike: widget.onToggleLike,
                               onToggleBookmark: widget.onToggleBookmark,
+                              onOpenEntry: widget.onOpenEntry,
                             ),
                           ),
                         ),
