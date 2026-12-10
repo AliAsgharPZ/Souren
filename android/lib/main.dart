@@ -4748,6 +4748,7 @@ class _ShellState extends State<Shell> {
     ),
     'hundred': (LucideIcons.star, 'باشگاه صدتایی‌ها', 'به ۱۰۰ امتیاز برسید'),
     'collector': (LucideIcons.archive, 'گنجینه‌دار', '۲۵ واژه نشان کنید'),
+    'fiftyBookmarks': (LucideIcons.archive, 'گنجینه‌دار بزرگ', '۵۰ واژه را نشان کنید'),
   };
 
   /// One badge tile: full-width row cell, earned = filled with a
