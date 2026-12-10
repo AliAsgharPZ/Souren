@@ -4431,7 +4431,7 @@ class _ShellState extends State<Shell> {
         () => _open(const AboutSourenPage()),
       ),
       (
-        LucideIcons.bookOpen,
+        LucideIcons.circleHelp,
         'راهنمای استفاده',
         () => _open(const UsageGuidePage()),
       ),
@@ -9493,7 +9493,7 @@ class AboutSourenPage extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _sourenInfoCard(
-              LucideIcons.bookText,
+              LucideIcons.fileText,
               'واژه‌نامه',
               'برای جست‌وجوی واژه‌ها و دیدن معنی‌ها، ریشه‌ها و محتوای واژگانی.',
             ),
@@ -9503,7 +9503,7 @@ class AboutSourenPage extends StatelessWidget {
               'برای تایپ فارسی با رعایت نیم‌فاصله، نشانه‌گذاری و اصلاح‌های نوشتاری.',
             ),
             _sourenInfoCard(
-              LucideIcons.wifiOff,
+              LucideIcons.database,
               'همراهِ روزمره',
               'بخش‌های اصلی برنامه روی دستگاه در دسترس‌اند و برای استفادهٔ معمول به حساب کاربری نیاز ندارند.',
             ),
