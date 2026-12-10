@@ -2990,11 +2990,11 @@ class _ShellState extends State<Shell> {
 
   Widget _home(Dictionary d) {
     final sections = <(IconData, String, String, int?)>[
-      (LucideIcons.bookOpen, 'واژه‌ها', 'دیکشنری عربی به فارسی', 0),
-      (LucideIcons.quote, 'پندواژه‌ها', 'ضرب‌المثل‌ها و پندهای فارسی', 1),
+      (LucideIcons.fileText, 'واژه‌ها', 'دیکشنری عربی به فارسی', 0),
+      (LucideIcons.fileText, 'پندواژه‌ها', 'ضرب‌المثل‌ها و پندهای فارسی', 1),
       (LucideIcons.users, 'شاعران', 'زندگی و آثار شاعران', 2),
-      (LucideIcons.library, 'کتاب‌ها', 'کتابخانهٔ آثار ادبی', 3),
-      (LucideIcons.feather, 'شعرها', 'جست‌وجو و خواندن شعر', 4),
+      (LucideIcons.archive, 'کتاب‌ها', 'کتابخانهٔ آثار ادبی', 3),
+      (LucideIcons.pencil, 'شعرها', 'جست‌وجو و خواندن شعر', 4),
       (LucideIcons.grid3x3, 'دسته‌بندی واژگان', 'واژه‌ها بر پایهٔ زمینه و موضوع', null),
       (LucideIcons.type, 'ابزارهای زبان', 'درست‌نویسی، ریشه‌شناسی و ابزارها', null),
     ];
@@ -3503,7 +3503,8 @@ class _ShellState extends State<Shell> {
             'پندواژه‌ای را جستجو کنید',
             'نام شاعری را جستجو کنید',
             'نام کتابی را جستجو کنید',
-          ][ _homeCollection.clamp(0, 3).toInt()],
+            'عنوان شعر یا نام شاعر را جستجو کنید',
+          ][_homeCollection.clamp(0, 4).toInt()],
           hintStyle: TextStyle(color: pal.muted, fontSize: 14.5),
           prefixIcon: Transform.translate(
             offset: const Offset(-4, 0),
