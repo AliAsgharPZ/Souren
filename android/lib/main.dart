@@ -4948,7 +4948,7 @@ class _ShellState extends State<Shell> {
             const SizedBox(height: 9),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 7),
-              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
+              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(180))),
               child: Column(children: [
                 _statRow('بهترین استریک آریو', arioGame.bestStreak),
                 _statRow('رکورد زنجیرهٔ پاسخ درست', arioBestStreak),
