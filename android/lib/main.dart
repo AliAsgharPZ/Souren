@@ -4384,14 +4384,13 @@ class _ShellState extends State<Shell> {
   );
 
   Widget _sectionsPage(Dictionary d) {
-    final tiles = <(IconData, String, VoidCallback)>[
+    final interactiveTiles = <(IconData, String, VoidCallback)>[
       (
         LucideIcons.notebookPen,
         'گنجینهٔ واژه‌ها',
         () => _open(LexiconPage(dict: d, onTapEntry: _showEntry)),
       ),
       (LucideIcons.type, 'درست‌نویسی', () => _open(CorrectorPage(dict: d))),
-      (LucideIcons.alignLeft, 'نیم‌فاصله', () => _open(const NimeFaselePage())),
       (LucideIcons.fileText, 'پندواژه', () => _open(_pandvazhePage(d))),
       (
         LucideIcons.gitBranch,
@@ -4414,12 +4413,74 @@ class _ShellState extends State<Shell> {
         () => _open(_ganjoorPage(d)),
       ),
       (LucideIcons.award, 'یادگیری من', () => _pushPage(_learningPage())),
+    ];
+    final utilityTiles = <(IconData, String, VoidCallback)>[
+      (
+        LucideIcons.alignLeft,
+        'نیم‌فاصله',
+        () => _open(const NimeFaselePage()),
+      ),
       (
         LucideIcons.keyboard,
         'کیبورد سورن',
         () => _open(const KeyboardGuidePage()),
       ),
+      (
+        LucideIcons.info,
+        'دربارهٔ سورن',
+        () => _open(const AboutSourenPage()),
+      ),
+      (
+        LucideIcons.bookOpen,
+        'راهنمای استفاده',
+        () => _open(const UsageGuidePage()),
+      ),
     ];
+
+    Widget tile(
+      (IconData, String, VoidCallback) item,
+      double width,
+      double height,
+      int index, {
+      bool compact = false,
+    }) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: Enter(
+          index: index,
+          child: Pressable(
+            onTap: item.$3,
+            child: Container(
+              decoration: BoxDecoration(
+                color: pal.pillC,
+                borderRadius: BorderRadius.circular(capR(height)),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 8, vertical: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(item.$1, size: compact ? 21 : 32, color: pal.ink),
+                  SizedBox(height: compact ? 5 : 11),
+                  Text(
+                    item.$2,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: compact ? 10.5 : 15,
+                      height: 1.25,
+                      color: pal.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return _pageShell(
       'بخش‌ها',
       edgeFade(
@@ -4428,29 +4489,24 @@ class _ShellState extends State<Shell> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
-                child: Enter(
-                  index: 0,
-                  child: Pressable(
-                    onTap: () => _pushPage(_categoriesPage(d)),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Same height as the grid tiles: tile width is
-                        // (row - 14 spacing) / 2, height = width / 1.25.
-                        final tileH = ((constraints.maxWidth - 14) / 2) / 1.25;
-                        return Container(
-                          height: tileH,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tileWidth = (constraints.maxWidth - 14) / 2;
+                    final tileHeight = tileWidth / 1.25;
+                    return Enter(
+                      index: 0,
+                      child: Pressable(
+                        onTap: () => _pushPage(_categoriesPage(d)),
+                        child: Container(
+                          height: tileHeight,
                           decoration: BoxDecoration(
                             color: pal.pillC,
-                            borderRadius: BorderRadius.circular(capR(54)),
+                            borderRadius: BorderRadius.circular(capR(tileHeight)),
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 22),
                           child: Row(
                             children: [
-                              Icon(
-                                LucideIcons.grid3x3,
-                                size: 36,
-                                color: pal.ink,
-                              ),
+                              Icon(LucideIcons.grid3x3, size: 36, color: pal.ink),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
@@ -4468,61 +4524,64 @@ class _ShellState extends State<Shell> {
                                     const SizedBox(height: 5),
                                     Text(
                                       'واژه‌ها بر پایهٔ زمینه و پیشه — ${faNum(catOrder.length)} دسته',
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: pal.muted,
-                                      ),
+                                      style: TextStyle(fontSize: 12.5, color: pal.muted),
                                     ),
                                   ],
                                 ),
                               ),
-                              Icon(
-                                LucideIcons.chevronLeft,
-                                size: 17,
-                                color: pal.muted,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24 + kNavClearance),
-              sliver: SliverGrid.count(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 1.25,
-                children: [
-                  for (var i = 0; i < tiles.length; i++)
-                    Enter(
-                      index: i + 1,
-                      child: Pressable(
-                        onTap: tiles[i].$3,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: pal.pillC,
-                            borderRadius: BorderRadius.circular(capR(54)),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(tiles[i].$1, size: 32, color: pal.ink),
-                              const SizedBox(height: 11),
-                              Text(
-                                tiles[i].$2,
-                                style: const TextStyle(fontSize: 15),
-                              ),
+                              Icon(LucideIcons.chevronLeft, size: 17, color: pal.muted),
                             ],
                           ),
                         ),
                       ),
-                    ),
-                ],
+                    );
+                  },
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = (constraints.maxWidth - 14) / 2;
+                    final height = width / 1.25;
+                    return Wrap(
+                      spacing: 14,
+                      runSpacing: 14,
+                      children: [
+                        for (var i = 0; i < interactiveTiles.length; i++)
+                          tile(interactiveTiles[i], width, height, i + 1),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24 + kNavClearance),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 8.0;
+                    final width = (constraints.maxWidth - spacing * 3) / 4;
+                    final height = width * 1.12;
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: [
+                        for (var i = 0; i < utilityTiles.length; i++)
+                          tile(
+                            utilityTiles[i],
+                            width,
+                            height,
+                            interactiveTiles.length + i + 1,
+                            compact: true,
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -9412,3 +9471,140 @@ class KeyboardGuidePage extends StatelessWidget {
     );
   }
 }
+
+/// Short product overview for Souren, presented in the app's native page style.
+class AboutSourenPage extends StatelessWidget {
+  const AboutSourenPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return subScaffold(
+      'دربارهٔ سورن',
+      edgeFade(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'سورن یک ابزار فارسی برای واژه‌یابی، درست‌نویسی و نوشتن روان‌تر است؛ '
+              'واژه‌نامهٔ عربی به فارسی و کیبورد فارسیِ آن در کنار هم قرار گرفته‌اند '
+              'تا هنگام خواندن و نوشتن، کمتر بین ابزارهای مختلف جابه‌جا شوید.',
+              style: TextStyle(color: pal.ink, height: 1.95, fontSize: 15),
+              textAlign: TextAlign.right,
+            ),
+            const SizedBox(height: 18),
+            _sourenInfoCard(
+              LucideIcons.bookText,
+              'واژه‌نامه',
+              'برای جست‌وجوی واژه‌ها و دیدن معنی‌ها، ریشه‌ها و محتوای واژگانی.',
+            ),
+            _sourenInfoCard(
+              LucideIcons.keyboard,
+              'کیبورد فارسی',
+              'برای تایپ فارسی با رعایت نیم‌فاصله، نشانه‌گذاری و اصلاح‌های نوشتاری.',
+            ),
+            _sourenInfoCard(
+              LucideIcons.wifiOff,
+              'همراهِ روزمره',
+              'بخش‌های اصلی برنامه روی دستگاه در دسترس‌اند و برای استفادهٔ معمول به حساب کاربری نیاز ندارند.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// In-app overview of the main Souren workflows.
+class UsageGuidePage extends StatelessWidget {
+  const UsageGuidePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const steps = <(String, String)>[
+      (
+        'پیدا کردن معنی واژه',
+        'از صفحهٔ اصلی وارد جست‌وجو شوید، واژهٔ موردنظر را بنویسید و نتیجه را باز کنید تا معنی و اطلاعات واژه را ببینید.',
+      ),
+      (
+        'مرور بخش‌ها',
+        'در بخش‌ها می‌توانید گنجینهٔ واژه‌ها، درست‌نویسی، پندواژه‌ها، ریشه‌شناسی، واژه‌های تازه و کتابخانهٔ شعر را باز کنید.',
+      ),
+      (
+        'استفاده از کیبورد سورن',
+        'از بخش «کیبورد سورن» راهنمای چیدمان را بخوانید؛ سپس تنظیمات کیبورد اندروید را باز کنید، سورن را فعال کنید و آن را به‌عنوان کیبورد جاری برگزینید.',
+      ),
+      (
+        'تنظیم تجربهٔ نوشتن',
+        'در پیکربندی می‌توانید قابلیت‌های نوشتاری و رفتار کیبورد را مطابق نیازتان تنظیم کنید.',
+      ),
+      (
+        'ذخیره و بازگشت',
+        'واژه‌ها و محتواهای دلخواه را با نشانک یا پسندیدن نگه دارید و بعداً از بخش‌های مربوط به آن‌ها دوباره باز کنید.',
+      ),
+    ];
+
+    return subScaffold(
+      'راهنمای استفاده',
+      edgeFade(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'برای شروع، یکی از مسیرهای زیر را دنبال کنید. هر بخش از صفحهٔ اصلی قابل دسترسی است.',
+              style: TextStyle(color: pal.muted, height: 1.8),
+            ),
+            const SizedBox(height: 14),
+            for (var i = 0; i < steps.length; i++)
+              Enter(
+                index: i,
+                child: _sourenInfoCard(
+                  LucideIcons.circleHelp,
+                  steps[i].$1,
+                  steps[i].$2,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget _sourenInfoCard(IconData icon, String title, String description) {
+  return Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: pal.pillC,
+      borderRadius: BorderRadius.circular(capR(54)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 23, color: pal.ink),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: pal.ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                description,
+                style: TextStyle(color: pal.muted, height: 1.8, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
