@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-
-double _radius90(double maximumRadius) => maximumRadius * 0.9;
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
+
+double _radius90(double maximumRadius) => maximumRadius * 0.9;
 
 typedef ArioLabRatedCallback = Future<void> Function(String wordId, ArioReviewRating rating);
 
