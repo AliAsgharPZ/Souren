@@ -9086,14 +9086,17 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: pal.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(28))),
       ),
-      builder: (sheetContext) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
-        ),
-        child: SingleChildScrollView(
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .9,
+        minChildSize: .55,
+        maxChildSize: .96,
+        builder: (context, scrollController) => SingleChildScrollView(
+          controller: scrollController,
+          physics: const ClampingScrollPhysics(),
           child: DetailSheet(
             card: card,
             initialLiked: widget.liked?.contains(key) ?? false,
