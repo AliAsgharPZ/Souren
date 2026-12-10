@@ -277,7 +277,7 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
       body: SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
         Row(children: [Expanded(child: Text('تمرین ${_index + 1} از ${widget.exercises.length}', style: TextStyle(color: widget.mutedColor)))]),
         const SizedBox(height: 8),
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / widget.exercises.length, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
+        ClipRRect(borderRadius: BorderRadius.circular(_radius90(2)), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / widget.exercises.length, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
         const SizedBox(height: 18),
         Expanded(child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(24.5))),
