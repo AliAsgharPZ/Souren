@@ -7419,53 +7419,48 @@ class _PandvazhePageState extends State<PandvazhePage> {
                       widget.proverbs[i].$1,
                       widget.proverbs[i].$2,
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(capR(54)),
-                      child: BackdropFilter(
-                        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-                          decoration: BoxDecoration(
-                            color: pal.pillC.withValues(alpha: 0.55),
-                            borderRadius: BorderRadius.circular(capR(54)),
-                            border: Border.all(
-                              color: pal.div.withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+                      decoration: BoxDecoration(
+                        color: pal.cardC,
+                        borderRadius: BorderRadius.circular(capR(80)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Row(
+                            textDirection: TextDirection.rtl,
                             children: [
-                              Row(
-                                textDirection: TextDirection.rtl,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      widget.proverbs[i].$1,
-                                      textAlign: TextAlign.right,
-                                      textDirection: TextDirection.rtl,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 19,
-                                      ),
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  widget.proverbs[i].$1,
+                                  textAlign: TextAlign.right,
+                                  textDirection: TextDirection.rtl,
+                                  style: TextStyle(
+                                    color: pal.ink,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 19,
                                   ),
-                                  _actions(widget.proverbs[i].$1),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                widget.proverbs[i].$2,
-                                textAlign: TextAlign.right,
-                                textDirection: TextDirection.rtl,
-                                style: const TextStyle(
-                                  color: Color(0xFF5C5546),
-                                  height: 1.9,
-                                  fontSize: 15,
                                 ),
                               ),
+                              _actions(widget.proverbs[i].$1),
                             ],
                           ),
-                        ),
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              widget.proverbs[i].$2,
+                              textAlign: TextAlign.start,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                color: pal.muted,
+                                height: 1.9,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
