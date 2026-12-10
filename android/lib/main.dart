@@ -980,7 +980,7 @@ class _DetailSheetState extends State<DetailSheet> {
                     showModalBottomSheet<void>(
                       context: context,
                       backgroundColor: pal.bg,
-                      shape: const RoundedRectangleBorder(
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(capR(58)),
                         ),
@@ -3878,7 +3878,7 @@ class _ShellState extends State<Shell> {
       backgroundColor: pal.bg,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
@@ -3916,7 +3916,7 @@ class _ShellState extends State<Shell> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: pal.bg,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(62))),
       ),
       builder: (sheetContext) => ConstrainedBox(
@@ -3957,7 +3957,7 @@ class _ShellState extends State<Shell> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: pal.bg,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
@@ -7372,7 +7372,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: pal.bg,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
@@ -7752,7 +7752,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: pal.bg,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(62))),
       ),
       builder: (sheetContext) => ConstrainedBox(
@@ -9085,7 +9085,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: pal.bg,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
