@@ -1609,7 +1609,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
           Text(phase == 0 ? 'آموزش' : phase == 1 ? 'یادآوری' : 'تمرین', style: TextStyle(color: pal.muted, fontSize: 12)),
         ]),
         const SizedBox(height: 14),
-        ClipRRect(borderRadius: BorderRadius.circular(capR(18)), child: LinearProgressIndicator(value: progress.clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
+        ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: progress.clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
         const SizedBox(height: 12),
         Expanded(child: SingleChildScrollView(child: Column(children: [
           if (phase == 0)
@@ -4910,7 +4910,7 @@ class _ShellState extends State<Shell> {
                 ),
                 const SizedBox(height: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(capR(18)),
+                  borderRadius: BorderRadius.circular(capR(8)),
                   child: AnimatedValue(
                     value: progress,
                     builder: (v) => LinearProgressIndicator(
@@ -5387,7 +5387,7 @@ class _ShellState extends State<Shell> {
                 child: LinearProgressIndicator(
                   value: ganjoorPackTotal > 0 ? ganjoorPackReceived / ganjoorPackTotal : null,
                   minHeight: 6,
-                  borderRadius: BorderRadius.circular(capR(12)),
+                  borderRadius: BorderRadius.circular(capR(6)),
                 ),
               ),
             ListTile(
