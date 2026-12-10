@@ -8193,6 +8193,13 @@ class _GanjoorPageState extends State<GanjoorPage> {
   String _query = '';
   int _filter = 0; // poets, books
   int _view = 0; // list, two columns, cards
+  late final PageController _collectionPager = PageController(initialPage: _filter);
+
+  @override
+  void dispose() {
+    _collectionPager.dispose();
+    super.dispose();
+  }
 
   String _value(Map<String, dynamic> row, List<String> keys) {
     for (final key in keys) {
@@ -8488,6 +8495,41 @@ class _GanjoorPageState extends State<GanjoorPage> {
     );
   }
 
+  Widget _collectionPage({
+    required String title,
+    required List<Map<String, dynamic>> rows,
+    required String emptyLabel,
+    required IconData icon,
+    required String Function(Map<String, dynamic>) titleOf,
+    required String Function(Map<String, dynamic>) subtitleOf,
+    required void Function(Map<String, dynamic>) onOpen,
+  }) {
+    if (rows.isEmpty) {
+      return Center(
+        child: Text(
+          emptyLabel,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: pal.muted),
+        ),
+      );
+    }
+    return edgeFade(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 30),
+        children: [
+          _section(
+            title,
+            rows,
+            icon,
+            titleOf,
+            subtitleOf,
+            onOpen,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -8553,7 +8595,14 @@ class _GanjoorPageState extends State<GanjoorPage> {
                     for (var i = 0; i < 2; i++)
                       Expanded(
                         child: Pressable(
-                          onTap: () => setState(() => _filter = i),
+                          onTap: () {
+                            if (_filter == i) return;
+                            _collectionPager.animateToPage(
+                              i,
+                              duration: Motion.base,
+                              curve: Motion.spring,
+                            );
+                          },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 11),
                             child: Text(
@@ -8634,49 +8683,39 @@ class _GanjoorPageState extends State<GanjoorPage> {
                                 const <Map<String, dynamic>>[])
                             .where((b) => _matches(b, _query))
                             .toList();
-                        final showingPoets = _filter == 0;
-                        final visibleCount = showingPoets ? poets.length : books.length;
-                        if (visibleCount == 0) {
-                          return Center(
-                            child: Text(
-                              showingPoets ? 'شاعری پیدا نشد' : 'کتابی پیدا نشد',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: pal.muted),
+                        return PageView(
+                          controller: _collectionPager,
+                          onPageChanged: (page) {
+                            if (_filter != page) setState(() => _filter = page);
+                          },
+                          children: [
+                            _collectionPage(
+                              title: 'شاعران',
+                              rows: poets,
+                              emptyLabel: 'شاعری پیدا نشد',
+                              icon: LucideIcons.user,
+                              titleOf: (row) => _value(row, [
+                                'Nickname', 'nickname', 'Name', 'name',
+                              ]),
+                              subtitleOf: (row) => _value(row, [
+                                'Bio', 'bio', 'Period', 'period',
+                              ]),
+                              onOpen: _openPoet,
                             ),
-                          );
-                        }
-                        return edgeFade(
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(18, 0, 18, 30),
-                            children: [
-                              if (showingPoets)
-                                _section(
-                                  'شاعران',
-                                  poets,
-                                  LucideIcons.user,
-                                  (p) => _value(p, [
-                                    'Nickname', 'nickname', 'Name', 'name',
-                                  ]),
-                                  (p) => _value(p, [
-                                    'Bio', 'bio', 'Period', 'period',
-                                  ]),
-                                  _openPoet,
-                                )
-                              else
-                                _section(
-                                  'کتاب‌ها و مجموعه‌ها',
-                                  books,
-                                  LucideIcons.notebookPen,
-                                  (b) => _value(b, [
-                                    'Title', 'title', 'Name', 'name',
-                                  ]),
-                                  (b) => _value(b, [
-                                    'PoetName', 'PoetNickname', 'poetName',
-                                  ]),
-                                  _openBook,
-                                ),
-                            ],
-                          ),
+                            _collectionPage(
+                              title: 'کتاب‌ها و مجموعه‌ها',
+                              rows: books,
+                              emptyLabel: 'کتابی پیدا نشد',
+                              icon: LucideIcons.notebookPen,
+                              titleOf: (row) => _value(row, [
+                                'Title', 'title', 'Name', 'name',
+                              ]),
+                              subtitleOf: (row) => _value(row, [
+                                'PoetName', 'PoetNickname', 'poetName',
+                              ]),
+                              onOpen: _openBook,
+                            ),
+                          ],
                         );
                       },
                     );
