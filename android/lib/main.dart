@@ -4454,7 +4454,7 @@ class _ShellState extends State<Shell> {
             child: Container(
               decoration: BoxDecoration(
                 color: pal.pillC,
-                borderRadius: BorderRadius.circular(capR(height)),
+                borderRadius: BorderRadius.circular(capR(compact ? width : height)),
               ),
               padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 8, vertical: 6),
               child: Column(
