@@ -1468,7 +1468,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       onTap: _busy ? null : () => setState(() => _format = format),
       child: AnimatedContainer(
         duration: Motion.pressUp,
-        curve: Curves.easeOutBack,
+        curve: Motion.spring,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
         decoration: BoxDecoration(
           color: selected ? pal.cardC : pal.pillC,
@@ -1483,11 +1483,16 @@ class _ShareSheetState extends State<_ShareSheet> {
             AnimatedScale(
               scale: selected ? 1.12 : 1,
               duration: Motion.pressUp,
-              curve: Curves.easeOutBack,
-              child: Icon(
+              curve: Motion.spring,
+              child: AnimatedSlide(
+                offset: selected ? const Offset(0, -0.06) : Offset.zero,
+                duration: Motion.pressUp,
+                curve: Motion.spring,
+                child: Icon(
                 icon,
                 size: 21,
                 color: selected ? pal.accent : pal.muted,
+                ),
               ),
             ),
             const SizedBox(height: 5),
@@ -1516,7 +1521,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       onTap: _busy ? null : () => _run(action),
       child: AnimatedContainer(
         duration: Motion.pressUp,
-        curve: Curves.easeOutBack,
+        curve: Motion.spring,
         padding: const EdgeInsets.symmetric(vertical: 11),
         decoration: BoxDecoration(
           color: filled ? pal.accent : pal.cardC,
