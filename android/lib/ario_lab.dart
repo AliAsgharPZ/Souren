@@ -483,7 +483,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: widget.backgroundColor,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(_radius90(26.7)))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(_radius90(26.7)))),
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
