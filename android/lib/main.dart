@@ -412,61 +412,68 @@ class _LevelProgressionStripState extends State<_LevelProgressionStrip> {
           ],
           stops: [0, .13, .87, 1],
         ).createShader(rect),
-        child: ListView.separated(
+        child: SingleChildScrollView(
           controller: _controller,
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
-          itemCount: widget.levels.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 9),
-          itemBuilder: (context, index) {
-            final level = widget.levels[index];
-            final active = index == widget.currentIndex;
-            return Container(
-              key: active ? _currentCardKey : null,
-              width: 132,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: active ? pal.pillC : pal.cardC,
-                borderRadius: BorderRadius.circular(capR(82)),
-                border: Border.all(
-                  color: active ? pal.accent : pal.div.withValues(alpha: .7),
-                  width: active ? 1.6 : 1,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var index = 0; index < widget.levels.length; index++)
+                Padding(
+                  padding: EdgeInsets.only(left: index == 0 ? 0 : 9),
+                  child: Builder(builder: (context) {
+                    final level = widget.levels[index];
+                    final active = index == widget.currentIndex;
+                    return Container(
+                      key: active ? _currentCardKey : null,
+                      width: 132,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: active ? pal.pillC : pal.cardC,
+                        borderRadius: BorderRadius.circular(capR(82)),
+                        border: Border.all(
+                          color: active ? pal.accent : pal.div.withValues(alpha: .7),
+                          width: active ? 1.6 : 1,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            active ? 'سطح فعلی' : 'سطح ${faNum(index + 1)}',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: active ? pal.accent : pal.muted,
+                              fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            level.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: pal.ink,
+                              fontWeight: active ? FontWeight.w900 : FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${faNum(level.$1)} امتیاز',
+                            style: TextStyle(fontSize: 9.5, color: pal.faint),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                 ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    active ? 'سطح فعلی' : 'سطح ${faNum(index + 1)}',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      color: active ? pal.accent : pal.muted,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    level.$2,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: pal.ink,
-                      fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${faNum(level.$1)} امتیاز',
-                    style: TextStyle(fontSize: 9.5, color: pal.faint),
-                  ),
-                ],
-              ),
-            );
-          },
+            ],
+          ),
         ),
       ),
     );
