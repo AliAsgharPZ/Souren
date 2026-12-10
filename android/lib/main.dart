@@ -4938,12 +4938,6 @@ class _ShellState extends State<Shell> {
               _levelInfoTile('سطح بعدی', followingLevel),
             ]),
             const SizedBox(height: 18),
-            Row(children: [
-              Expanded(child: _profileMetric('نشان‌های سورن', earnedBadges, badgeIds.length)),
-              const SizedBox(width: 10),
-              Expanded(child: _profileMetric('دستاوردهای آریو', earnedArioAchievements, ArioGamificationState.achievements.length)),
-            ]),
-            const SizedBox(height: 18),
             Text('رکوردهای شخصی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: pal.ink)),
             const SizedBox(height: 9),
             Container(
@@ -5046,20 +5040,6 @@ class _ShellState extends State<Shell> {
       ),
     );
   }
-
-  Widget _profileMetric(String label, int value, int total) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-    decoration: BoxDecoration(
-      color: pal.cardC,
-      borderRadius: BorderRadius.circular(capR(34)),
-      border: Border.all(color: pal.div),
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(faNum(value), style: TextStyle(color: pal.ink, fontSize: 23, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 2),
-      Text('$label · ${faNum(total)}', style: TextStyle(color: pal.muted, fontSize: 10.5)),
-    ]),
-  );
 
   Widget _levelInfoTile(
     String label,
