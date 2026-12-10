@@ -92,10 +92,9 @@ class Motion {
 PageRoute<T> _softRoute<T>(Widget page) =>
     MaterialPageRoute<T>(builder: (_) => page);
 
-/// Capsule roundness (round 3): 90% of the maximum — the radius is
-/// 45% of the capsule's height, so a capsule is almost a pill but
-/// keeps a whisper of its corners.
-double capR(double height) => height * 0.45;
+/// Radius at 90% of the maximum possible roundness for a supplied
+/// diameter (half the diameter is the maximum radius).
+double capR(double maximumDiameter) => maximumDiameter * 0.45;
 
 /// Return a deterministic daily word, or null when no translated entries exist.
 Entry? dailyWordFor(Iterable<Entry> entries, DateTime date) {
@@ -983,7 +982,7 @@ class _DetailSheetState extends State<DetailSheet> {
                       backgroundColor: pal.bg,
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(26),
+                          top: Radius.circular(capR(58)),
                         ),
                       ),
                       builder: (_) => _ShareSheet(card: widget.card),
@@ -1948,7 +1947,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           ]),
                         ],
                         const SizedBox(height: 12),
-                        ClipRRect(borderRadius: BorderRadius.circular(12), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
+                        ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
                         const SizedBox(height: 16),
                         Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
                           Text(isGhost ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
@@ -3880,7 +3879,7 @@ class _ShellState extends State<Shell> {
       isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
         constraints: BoxConstraints(
@@ -3918,7 +3917,7 @@ class _ShellState extends State<Shell> {
       useSafeArea: true,
       backgroundColor: pal.bg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(62))),
       ),
       builder: (sheetContext) => ConstrainedBox(
         constraints: BoxConstraints(
@@ -3959,7 +3958,7 @@ class _ShellState extends State<Shell> {
       useSafeArea: true,
       backgroundColor: pal.bg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
         constraints: BoxConstraints(
@@ -5766,7 +5765,7 @@ class _ShellState extends State<Shell> {
                 Text('${faNum((progress * 100).round())}٪', style: TextStyle(color: pal.bg, fontSize: 17, fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 9),
-              ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.bg.withValues(alpha: .22), color: pal.bg)),
+              ClipRRect(borderRadius: BorderRadius.circular(capR(8)), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.bg.withValues(alpha: .22), color: pal.bg)),
               const SizedBox(height: 8),
               Text('${faNum(completed)} از ${faNum(lessonCount)} درس تکمیل شده', style: TextStyle(color: pal.bg.withValues(alpha: .82), fontSize: 11.5)),
               const SizedBox(height: 15),
@@ -5886,7 +5885,7 @@ class _ShellState extends State<Shell> {
             Text('${faNum(arioCompletedLessons.length)} / ${faNum(count)}', style: TextStyle(color: pal.muted, fontSize: 12)),
           ]),
           const SizedBox(height: 9),
-          ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
+          ClipRRect(borderRadius: BorderRadius.circular(capR(8)), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: FilledButton(
             onPressed: count == 0 ? null : () => _openArioLesson(d, current),
@@ -6170,7 +6169,7 @@ class _ShellState extends State<Shell> {
       const SizedBox(height: 4),
       Text(mission.description, style: TextStyle(color: pal.muted, fontSize: 11, height: 1.55)),
       const SizedBox(height: 8),
-      ClipRRect(borderRadius: BorderRadius.circular(16), child: LinearProgressIndicator(
+      ClipRRect(borderRadius: BorderRadius.circular(capR(6)), child: LinearProgressIndicator(
         value: mission.fraction,
         minHeight: 6,
         backgroundColor: pal.div,
@@ -6539,7 +6538,7 @@ class _ShellState extends State<Shell> {
               Text('${faNum(event.progress)} / ${faNum(event.target)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w800)),
             ]),
             const SizedBox(height: 8),
-            ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
+            ClipRRect(borderRadius: BorderRadius.circular(capR(8)), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
             const SizedBox(height: 8),
             Text(event.complete ? 'این رویداد را کامل کردی.' : 'پیشرفت رویداد با فعالیت‌های آموزشی همین هفته ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.7)),
           ]),
@@ -7374,7 +7373,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
       useSafeArea: true,
       backgroundColor: pal.bg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
         constraints: BoxConstraints(
@@ -7754,7 +7753,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
       useSafeArea: true,
       backgroundColor: pal.bg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(62))),
       ),
       builder: (sheetContext) => ConstrainedBox(
         constraints: BoxConstraints(
@@ -9087,7 +9086,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       useSafeArea: true,
       backgroundColor: pal.bg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
       builder: (sheetContext) => ConstrainedBox(
         constraints: BoxConstraints(
