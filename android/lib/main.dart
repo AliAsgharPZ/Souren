@@ -8376,20 +8376,29 @@ class _GanjoorPageState extends State<GanjoorPage> {
             borderRadius: BorderRadius.circular(capR(52)),
             border: Border.all(color: pal.div.withValues(alpha: .7)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Row(
+            textDirection: TextDirection.rtl,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(icon, color: pal.sel, size: 20),
-              const SizedBox(height: 8),
-              Text(title, textAlign: TextAlign.right, maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-              if (subtitle.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(subtitle, textAlign: TextAlign.right, maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: pal.muted, fontSize: 11.5)),
-              ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(title, textAlign: TextAlign.right, maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(subtitle, textAlign: TextAlign.right, maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: pal.muted, fontSize: 11.5)),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
