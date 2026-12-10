@@ -4713,16 +4713,39 @@ class _ShellState extends State<Shell> {
                     ),
                   ),
                 const SizedBox(height: 18),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: pal.div),
-                  ),
-                  onPressed: () async {
+                Pressable(
+                  onTap: () async {
                     final f = await SharedFiles.file('learned.json');
                     if (await f.exists()) await f.delete();
                     setState(() {});
                   },
-                  child: const Text('پاک‌کردن آموخته‌ها'),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: pal.pillC,
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      border: Border.all(color: pal.div.withValues(alpha: .7)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(LucideIcons.trash2, size: 17, color: pal.accent),
+                        const SizedBox(width: 9),
+                        Text(
+                          'پاک‌کردن آموخته‌ها',
+                          style: TextStyle(
+                            color: pal.ink,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
