@@ -1156,7 +1156,7 @@ class ShareCardImage extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Icon(LucideIcons.trophy, color: pal.accent, size: 19),
+                      Icon(LucideIcons.award, color: pal.accent, size: 19),
                       const SizedBox(width: 8),
                       Text(
                         faNum(card.profileScore ?? 0),
