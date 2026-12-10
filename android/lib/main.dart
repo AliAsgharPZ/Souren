@@ -8468,6 +8468,9 @@ class _GanjoorPageState extends State<GanjoorPage> {
               crossAxisCount: _view == 1 ? 2 : 4,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
+              // The list-style two-column mode keeps its original fixed height;
+              // square cells apply to the four-column tile mode.
+              mainAxisExtent: _view == 1 ? 82 : null,
               childAspectRatio: 1,
             ),
             itemBuilder: (_, i) => _resultTile(
