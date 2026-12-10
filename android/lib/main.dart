@@ -1219,7 +1219,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   Future<Uint8List?> _capturePng() async {
     final boundary =
         _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null) return null;
+    if (boundary == null || !boundary.attached || !boundary.hasSize) return null;
     final image = await boundary.toImage(pixelRatio: 3);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     return data?.buffer.asUint8List();
@@ -1228,7 +1228,9 @@ class _ShareSheetState extends State<_ShareSheet> {
   String _doneMessage(ShareAction action) => switch (action) {
     ShareAction.share => 'فرستاده شد',
     ShareAction.save => 'در گوشی ذخیره شد',
-    ShareAction.copy => 'کپی شد',
+    ShareAction.copy => _format == ShareFormat.image
+        ? 'در گوشی ذخیره شد'
+        : 'کپی شد',
   };
 
   Future<void> _run(ShareAction action) async {
@@ -1238,8 +1240,8 @@ class _ShareSheetState extends State<_ShareSheet> {
       final text = buildShareText(widget.card);
       Uint8List? png;
       if (_format != ShareFormat.text) {
-        // Let the preview paint once before capturing it.
-        await Future.delayed(const Duration(milliseconds: 60));
+        // The scrollable preview is laid out before capture.
+        await WidgetsBinding.instance.endOfFrame;
         png = await _capturePng();
       }
       final name = 'souren-${DateTime.now().millisecondsSinceEpoch}.png';
@@ -1260,7 +1262,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         case (ShareFormat.image, ShareAction.save):
           ok = png != null && await ShareService.saveImage(png, name);
         case (ShareFormat.image, ShareAction.copy):
-          // Images cannot go on the clipboard: save to the gallery.
+          // The platform clipboard does not accept image data; save the PNG.
           ok = png != null && await ShareService.saveImage(png, name);
         case (ShareFormat.textAndImage, ShareAction.share):
           ok =
@@ -1280,7 +1282,12 @@ class _ShareSheetState extends State<_ShareSheet> {
           ),
         ),
       );
-      if (ok) Navigator.pop(context);
+      if (ok) Navigator.of(context).pop();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انجام نشد؛ دوباره تلاش کنید')),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1288,86 +1295,107 @@ class _ShareSheetState extends State<_ShareSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 12, 26, 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 44,
-            height: 5,
-            decoration: BoxDecoration(
-              color: pal.muted.withValues(alpha: .35),
-              borderRadius: BorderRadius.circular(capR(7)),
-            ),
+    final maxSheetHeight = MediaQuery.sizeOf(context).height * .9;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxSheetHeight),
+      child: Material(
+        color: pal.bg,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(capR(56)),
+        ),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
-          const SizedBox(height: 18),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              'اشتراک‌گذاری',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: pal.ink,
-              ),
-            ),
+          padding: EdgeInsets.fromLTRB(
+            26,
+            12,
+            26,
+            24 + MediaQuery.viewInsetsOf(context).bottom,
           ),
-          const SizedBox(height: 14),
-          capsuleGroup<ShareFormat>(
-            options: const [
-              (ShareFormat.text, 'متن'),
-              (ShareFormat.image, 'عکس'),
-              (ShareFormat.textAndImage, 'متن و عکس'),
-            ],
-            value: _format,
-            onChanged: (v) => setState(() => _format = v),
-          ),
-          if (_format != ShareFormat.text) ...[
-            const SizedBox(height: 16),
-            RepaintBoundary(
-              key: _cardKey,
-              child: ShareCardImage(card: widget.card),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: _shareActionButton(
+              Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: pal.muted.withValues(alpha: .35),
+                  borderRadius: BorderRadius.circular(capR(7)),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
                   'اشتراک‌گذاری',
-                  LucideIcons.share2,
-                  filled: true,
-                  onTap: () => _run(ShareAction.share),
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: pal.ink,
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _shareActionButton(
-                  'ذخیره در گوشی',
-                  LucideIcons.download,
-                  onTap: () => _run(ShareAction.save),
-                ),
+              const SizedBox(height: 14),
+              capsuleGroup<ShareFormat>(
+                options: const [
+                  (ShareFormat.text, 'متن'),
+                  (ShareFormat.image, 'عکس'),
+                  (ShareFormat.textAndImage, 'متن و عکس'),
+                ],
+                value: _format,
+                onChanged: (v) {
+                  if (!_busy) setState(() => _format = v);
+                },
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _shareActionButton(
-                  'کپی',
-                  LucideIcons.copy,
-                  onTap: () => _run(ShareAction.copy),
+              if (_format != ShareFormat.text) ...[
+                const SizedBox(height: 16),
+                RepaintBoundary(
+                  key: _cardKey,
+                  child: ShareCardImage(card: widget.card),
                 ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _shareActionButton(
+                      'اشتراک‌گذاری',
+                      LucideIcons.share2,
+                      filled: true,
+                      onTap: () => _run(ShareAction.share),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _shareActionButton(
+                      'ذخیره در گوشی',
+                      LucideIcons.download,
+                      onTap: () => _run(ShareAction.save),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _shareActionButton(
+                      'کپی',
+                      LucideIcons.copy,
+                      onTap: () => _run(ShareAction.copy),
+                    ),
+                  ),
+                ],
               ),
+              if (_busy) ...[
+                const SizedBox(height: 14),
+                const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ],
             ],
           ),
-          if (_busy) ...[
-            const SizedBox(height: 14),
-            const SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -1378,32 +1406,34 @@ class _ShareSheetState extends State<_ShareSheet> {
     bool filled = false,
     required VoidCallback onTap,
   }) {
+    final foreground = filled ? pal.bg : pal.ink;
     return Pressable(
       onTap: _busy ? null : onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          color: filled ? pal.sel : pal.pillC,
+      child: Material(
+        color: filled ? pal.accent : pal.pillC,
+        borderRadius: BorderRadius.circular(capR(46)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _busy ? null : onTap,
           borderRadius: BorderRadius.circular(capR(46)),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: 19, color: filled ? pal.bg : pal.ink),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: filled ? pal.bg : pal.ink,
-              ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: Column(
+              children: [
+                Icon(icon, size: 19, color: foreground),
+                const SizedBox(height: 5),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 12.5, color: foreground),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
-
 /// Custom capsule segmented control (replaces Material SegmentedButton):
 /// one pill container; the selected option is a capsule of its own.
 /// Used by the settings page and the share sheet.
@@ -5034,7 +5064,14 @@ class _ShellState extends State<Shell> {
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
                   isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
+                  useSafeArea: true,
+                  backgroundColor: pal.bg,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(capR(56)),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   builder: (_) => _ShareSheet(card: profileCard),
                 ),
               ),
