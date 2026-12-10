@@ -4868,9 +4868,14 @@ class _ShellState extends State<Shell> {
               child: Row(children: [
                 Pressable(
                   onTap: () => _open(_arioAvatarPicker()),
-                  child: CircleAvatar(
-                    radius: 34,
-                    backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: _arioAvatarColor(arioGame.avatarTone),
+                      borderRadius: BorderRadius.circular(capR(68)),
+                    ),
+                    alignment: Alignment.center,
                     child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
                   ),
                 ),
