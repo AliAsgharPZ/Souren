@@ -7030,7 +7030,7 @@ class _LexiconPageState extends State<LexiconPage> {
                                 ),
                                 const SizedBox(width: 8),
                                 Icon(
-                                  LucideIcons.chevronLeft,
+                                  LucideIcons.chevronRight,
                                   size: 13,
                                   color: pal.muted,
                                 ),
