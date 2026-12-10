@@ -377,9 +377,10 @@ class _LevelProgressionStripState extends State<_LevelProgressionStrip> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_currentCardKey.currentContext case final context?) return;
+      final currentContext = _currentCardKey.currentContext;
+      if (!mounted || currentContext == null) return;
       Scrollable.ensureVisible(
-        context,
+        currentContext,
         alignment: .5,
         duration: const Duration(milliseconds: 520),
         curve: Curves.easeOutBack,
