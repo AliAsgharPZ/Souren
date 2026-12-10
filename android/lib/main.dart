@@ -7790,57 +7790,73 @@ class _EtymologyPageState extends State<EtymologyPage> {
       'ریشه‌شناسی فارسی',
       Directionality(
         textDirection: TextDirection.rtl,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: _ctrl,
-                onChanged: (value) => setState(
-                  () => _query = PersianRoots.normalize(value),
-                ),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                decoration: InputDecoration(
-                  hintText: 'یک واژهٔ فارسی جست‌وجو کنید',
-                  prefixIcon: Icon(LucideIcons.search, color: pal.muted, size: 22),
-                  filled: true,
-                  fillColor: pal.cardC,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(capR(54)),
-                    borderSide: BorderSide.none,
+        child: edgeFade(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: TextField(
+                    controller: _ctrl,
+                    onChanged: (value) => setState(
+                      () => _query = PersianRoots.normalize(value),
+                    ),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    decoration: InputDecoration(
+                      hintText: 'یک واژهٔ فارسی جست‌وجو کنید',
+                      prefixIcon: Icon(
+                        LucideIcons.search,
+                        color: pal.muted,
+                        size: 22,
+                      ),
+                      filled: true,
+                      fillColor: pal.cardC,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(capR(54)),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${faNum(matches.length)} واژهٔ فارسی',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(color: pal.muted, fontSize: 12),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${faNum(matches.length)} واژهٔ فارسی',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: pal.muted, fontSize: 12),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Expanded(
-                child: matches.isEmpty
-                    ? Center(
-                        child: Text(
-                          'واژه‌ای در برابرهای فارسی پیدا نشد.',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(color: pal.muted, height: 1.8),
-                        ),
-                      )
-                    : edgeFade(
-                        child: ListView.separated(
-                          padding: const EdgeInsets.only(top: 4, bottom: 24),
-                          itemCount: matches.length,
-                          separatorBuilder: (_, __) =>
-                              Divider(height: 1, color: pal.div),
-                          itemBuilder: (_, i) {
-                            final row = matches[i];
-                            return Enter(
+              if (matches.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        'واژه‌ای در برابرهای فارسی پیدا نشد.',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(color: pal.muted, height: 1.8),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) {
+                        final row = matches[i];
+                        return Column(
+                          children: [
+                            Enter(
                               index: i,
                               child: Pressable(
                                 onTap: () => _showLexeme(row),
@@ -7850,7 +7866,8 @@ class _EtymologyPageState extends State<EtymologyPage> {
                                     horizontal: 4,
                                   ),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
                                         row.word,
@@ -7877,11 +7894,16 @@ class _EtymologyPageState extends State<EtymologyPage> {
                                   ),
                                 ),
                               ),
-                            );
-                          },
-                        ),
-                      ),
-              ),
+                            ),
+                            if (i < matches.length - 1)
+                              Divider(height: 1, color: pal.div),
+                          ],
+                        );
+                      },
+                      childCount: matches.length,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -8888,51 +8910,59 @@ class _GanjoorNodePageState extends State<GanjoorNodePage> {
               .whereType<Map>()
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: _ganjoorBreadcrumb(
-                          context,
-                          fullTitle: fullTitle,
-                          path: widget.path,
-                          dictionary: widget.dictionary,
-                          liked: widget.liked,
-                          favorites: widget.favorites,
-                          onToggleLike: widget.onToggleLike,
-                          onToggleBookmark: widget.onToggleBookmark,
-                          onOpenEntry: widget.onOpenEntry,
+          return edgeFade(
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: _ganjoorBreadcrumb(
+                              context,
+                              fullTitle: fullTitle,
+                              path: widget.path,
+                              dictionary: widget.dictionary,
+                              liked: widget.liked,
+                              favorites: widget.favorites,
+                              onToggleLike: widget.onToggleLike,
+                              onToggleBookmark: widget.onToggleBookmark,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (widget.depth == 1) ...[
+                          const SizedBox(width: 8),
+                          LikeBookmarkButtons(
+                            liked: _bookLiked,
+                            bookmarked: _bookmarked,
+                            onToggleLike: () async {
+                              setState(() => _bookLiked = !_bookLiked);
+                              await widget.onToggleLike
+                                  ?.call('book:${widget.path}');
+                            },
+                            onToggleBookmark: () async {
+                              setState(() => _bookmarked = !_bookmarked);
+                              await widget.onToggleBookmark
+                                  ?.call('book:${widget.path}');
+                            },
+                          ),
+                        ],
+                      ],
                     ),
-                    if (widget.depth == 1) ...[
-                      const SizedBox(width: 8),
-                      LikeBookmarkButtons(
-                        liked: _bookLiked,
-                        bookmarked: _bookmarked,
-                        onToggleLike: () async {
-                          setState(() => _bookLiked = !_bookLiked);
-                          await widget.onToggleLike?.call('book:${widget.path}');
-                        },
-                        onToggleBookmark: () async {
-                          setState(() => _bookmarked = !_bookmarked);
-                          await widget.onToggleBookmark?.call('book:${widget.path}');
-                        },
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: edgeFade(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, kNavClearance),
-                    children: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    20,
+                    8,
+                    20,
+                    kNavClearance,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
                       if ((data['Description']?.toString() ?? '').isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
@@ -8987,11 +9017,11 @@ class _GanjoorNodePageState extends State<GanjoorNodePage> {
                             onTap: () => _openPoem(poems[i]),
                           ),
                         ),
-                    ],
+                    ]),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
