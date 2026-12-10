@@ -8370,25 +8370,27 @@ class _GanjoorPageState extends State<GanjoorPage> {
       return Pressable(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
             color: pal.cardC,
             borderRadius: BorderRadius.circular(capR(52)),
             border: Border.all(color: pal.div.withValues(alpha: .7)),
           ),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Icon(icon, color: pal.sel, size: 20),
-              const SizedBox(height: 8),
+              Icon(icon, color: pal.sel, size: 16),
+              const SizedBox(height: 5),
               Text(title, textAlign: TextAlign.right, maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: pal.ink, fontSize: 10.5,
+                      fontWeight: FontWeight.w700)),
               if (subtitle.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(subtitle, textAlign: TextAlign.right, maxLines: 2,
+                const SizedBox(height: 2),
+                Text(subtitle, textAlign: TextAlign.right, maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: pal.muted, fontSize: 11.5)),
+                    style: TextStyle(color: pal.muted, fontSize: 9)),
               ],
             ],
           ),
@@ -8463,10 +8465,10 @@ class _GanjoorPageState extends State<GanjoorPage> {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: _view == 1 ? 2 : 1,
+              crossAxisCount: _view == 1 ? 2 : 4,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              mainAxisExtent: _view == 1 ? 82 : 112,
+              childAspectRatio: 1,
             ),
             itemBuilder: (_, i) => _resultTile(
               item: items[i],
