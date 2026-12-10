@@ -4930,10 +4930,6 @@ class _ShellState extends State<Shell> {
     final next = nextLevelAt(score);
     final levelIndex = levelThresholds.lastIndexWhere((t) => score >= t.$1);
     final currentLevel = levelThresholds[levelIndex];
-    final previousLevel = levelIndex > 0 ? levelThresholds[levelIndex - 1] : null;
-    final followingLevel = levelIndex + 1 < levelThresholds.length
-        ? levelThresholds[levelIndex + 1]
-        : null;
     final earnedBadges = badgeIds.where((id) => badgeEarned(
       id,
       loggedIn: false,
