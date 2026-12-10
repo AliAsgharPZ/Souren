@@ -4858,39 +4858,44 @@ class _ShellState extends State<Shell> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 28 + kNavClearance),
           children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: pal.cardC,
-                borderRadius: BorderRadius.circular(capR(48)),
-                border: Border.all(color: pal.div),
-              ),
-              child: Row(children: [
-                Pressable(
-                  onTap: () => _open(_arioAvatarPicker()),
-                  child: CircleAvatar(
-                    radius: 34,
-                    backgroundColor: _arioAvatarColor(arioGame.avatarTone),
-                    child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Match the height of one tile in the sections grid.
+                final tileHeight = ((constraints.maxWidth - 14) / 2) / 1.25;
+                return Container(
+                  height: tileHeight,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  decoration: BoxDecoration(
+                    color: pal.cardC,
+                    borderRadius: BorderRadius.circular(capR(tileHeight)),
+                    border: Border.all(color: pal.div),
                   ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('نمایهٔ شخصی', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: pal.ink)),
-                    const SizedBox(height: 4),
-                    Text('آواتار مشترک سورن و آریو', style: TextStyle(color: pal.muted, fontSize: 12.5)),
-                    const SizedBox(height: 3),
-                    Text('اطلاعات فقط روی همین دستگاه نگهداری می‌شوند.', style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.6)),
-                  ],
-                )),
-                IconButton(
-                  tooltip: 'شخصی‌سازی آواتار',
-                  onPressed: () => _open(_arioAvatarPicker()),
-                  icon: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
-                ),
-              ]),
+                  child: Row(children: [
+                    Pressable(
+                      onTap: () => _open(_arioAvatarPicker()),
+                      child: CircleAvatar(
+                        radius: 34,
+                        backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                        child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        'حساب مشترک سورن و آریو',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: pal.ink),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'شخصی‌سازی آواتار',
+                      onPressed: () => _open(_arioAvatarPicker()),
+                      icon: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
+                    ),
+                  ]),
+                );
+              },
             ),
             const SizedBox(height: 14),
             Container(
