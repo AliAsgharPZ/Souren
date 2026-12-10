@@ -7433,7 +7433,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
                             ),
                           ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Row(
                                 textDirection: TextDirection.rtl,
