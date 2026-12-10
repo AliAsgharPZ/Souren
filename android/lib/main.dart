@@ -3664,16 +3664,17 @@ class _ShellState extends State<Shell> {
                     Expanded(
                       flex: 1,
                       child: Center(
-                        child: Row(
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
-                          textDirection: TextDirection.rtl,
                           children: [
-                            Flexible(
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
                               child: Text(
                                 item.$1,
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                overflow: TextOverflow.clip,
                                 style: TextStyle(
                                   color: pal.muted,
                                   fontSize: 10.5,
@@ -3681,24 +3682,39 @@ class _ShellState extends State<Shell> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(height: 4),
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                for (var i = 0; i < values.length; i++)
-                                  AnimatedContainer(
+                                for (var offset = -2; offset <= 2; offset++)
+                                  AnimatedOpacity(
+                                    opacity: offset == 0
+                                        ? 1
+                                        : offset.abs() == 1
+                                            ? .42
+                                            : .2,
                                     duration: Motion.base,
                                     curve: Motion.spring,
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 1.5,
-                                    ),
-                                    width: i == selected ? 8 : 3,
-                                    height: 4,
-                                    decoration: BoxDecoration(
-                                      color: i == selected
-                                          ? pal.sel
-                                          : pal.faint.withValues(alpha: .55),
-                                      borderRadius: BorderRadius.circular(capR(9)),
+                                    child: AnimatedContainer(
+                                      duration: Motion.base,
+                                      curve: Motion.spring,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 1.5,
+                                      ),
+                                      width: offset == 0
+                                          ? 8
+                                          : offset.abs() == 1
+                                              ? 5
+                                              : 3,
+                                      height: 4,
+                                      decoration: BoxDecoration(
+                                        color: offset == 0
+                                            ? pal.sel
+                                            : pal.faint.withValues(alpha: .55),
+                                        borderRadius: BorderRadius.circular(
+                                          capR(9),
+                                        ),
+                                      ),
                                     ),
                                   ),
                               ],
