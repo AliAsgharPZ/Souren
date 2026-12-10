@@ -3,11 +3,11 @@
   <defs>
     <style>
       .cls-1 {
-        fill: #6f6657;
+        fill: #f7f1e3;
       }
 
       .cls-2 {
-        fill: #f7f1e3;
+        fill: #6f6657;
       }
     </style>
   </defs>
