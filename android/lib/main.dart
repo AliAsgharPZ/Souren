@@ -5570,6 +5570,16 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               },
             ),
             _toggleRow(
+              title: 'صدای واژه‌ها و تمرین‌ها',
+              subtitle: 'پخش تلفظ واژه‌ها و فعال‌بودن تمرین شنیداری',
+              value: settings.soundEnabled,
+              onChanged: (v) async {
+                setState(() => settings.soundEnabled = v);
+                await _persistSettings();
+                if (!v) await SharedFiles.stopWordAudio();
+              },
+            ),
+            _toggleRow(
               title: 'فعال‌سازی آریو',
               subtitle: 'نمایش آیکون مستقل آریو در فهرست برنامه‌ها؛ داده‌های آن جدا نگهداری می‌شوند',
               value: arioEnabled,
@@ -7135,6 +7145,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       selectedColor: pal.sel,
       accentColor: pal.accent,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
@@ -7208,6 +7219,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       selectedColor: pal.sel,
       accentColor: pal.accent,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
@@ -7223,6 +7235,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       selectedColor: pal.sel,
       accentColor: pal.accent,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
@@ -7241,6 +7254,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       mutedColor: pal.muted,
       selectedColor: pal.sel,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
@@ -7350,7 +7364,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
           Text('برابر فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 14)),
           const SizedBox(height: 18),
-          Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800)),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800))),
+            ArioWordAudioButton(wordId: current.ar, enabled: settings.soundEnabled, color: pal.sel),
+          ]),
         ])),
         const SizedBox(height: 16),
         for (final choice in shuffledOptions)
@@ -7738,6 +7755,18 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             if (settings.theme == v) return;
             setState(() => settings.theme = v);
             await _persistSettings();
+          },
+        ),
+        const SizedBox(height: 20),
+        sectionTitle('صدا'),
+        _toggleRow(
+          title: 'صدای واژه‌ها و تمرین‌ها',
+          subtitle: 'پخش تلفظ واژه‌ها و فعال‌بودن تمرین شنیداری',
+          value: settings.soundEnabled,
+          onChanged: (value) async {
+            setState(() => settings.soundEnabled = value);
+            await _persistSettings();
+            if (!value) await SharedFiles.stopWordAudio();
           },
         ),
         const SizedBox(height: 20),
