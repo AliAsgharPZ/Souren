@@ -189,7 +189,7 @@ CORE_ORDER = [
   "صباح"
 ]
 RIYADH_TOP100 = {"عمل": 38, "رئیس": 39, "كتاب": 71, "حق": 74}
-OPEN_SUBTITLES_TOP100 = {"شيء": 25, "أمر": 53, "صحيح": 83, "وقت": 88, "أحد": 91, "جيد": 92, "رجل": 93, "أكثر": 97, "اليوم": 101}
+OPEN_SUBTITLES_RANKS = {"شيء": 25, "أمر": 53, "صحيح": 83, "وقت": 88, "أحد": 91, "جيد": 92, "رجل": 93, "أكثر": 97, "اليوم": 101}
 CATEGORY_PENALTY = {"health": 2, "edu": 2, "faith": 2, "state": 2, "money": 1, "work": 1, "lang": 1, "nature": 1, "home": 0, "mind": 1, "time": 0, "travel": 0, "general": 0}
 PHASES = [
   "پایه و آشنایی",
@@ -219,13 +219,13 @@ def level_dictionary(entries, categories):
         category_penalty = CATEGORY_PENALTY.get(category_of.get(word, "general"), 0)
         frequency_rank = RIYADH_TOP100.get(word)
         if frequency_rank is None:
-            frequency_rank = OPEN_SUBTITLES_TOP100.get(word)
+            frequency_rank = OPEN_SUBTITLES_RANKS.get(word)
         if frequency_rank is None:
             frequency_rank = 100 + core_rank[word] if word in core_rank else min(5000, 260 + length * 48 + prefix * 170 + rare * 22 + category_penalty * 35)
         frequency_score = _round_positive(100 * math.log1p(frequency_rank) / math.log1p(5000))
         difficulty = min(100, 8 + length * 4 + prefix * 11 + rare * 2 + max(0, len(entry.get("fa", [])) - 1) * 3 + category_penalty * 4)
         score = frequency_score * 0.62 + difficulty * 0.38
-        method = "riyadh_top100" if word in RIYADH_TOP100 else "opensubtitles_top100" if word in OPEN_SUBTITLES_TOP100 else "curated_core" if word in core_rank else "lexical_estimate"
+        method = "riyadh_top100" if word in RIYADH_TOP100 else "opensubtitles_frequency" if word in OPEN_SUBTITLES_RANKS else "curated_core" if word in core_rank else "lexical_estimate"
         band = "بسیار رایج" if frequency_rank <= 100 else "رایج" if frequency_rank <= 500 else "میانه" if frequency_rank <= 1500 else "کم‌کاربرد" if frequency_rank <= 3000 else "نادر"
         metadata = {"frequencyRankEstimate": frequency_rank, "difficultyScore": difficulty, "frequencyMethod": method, "frequencyBand": band}
         scored.append((score, frequency_rank, difficulty, word, metadata))
