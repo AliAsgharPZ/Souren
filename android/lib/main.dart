@@ -3722,24 +3722,35 @@ class _ShellState extends State<Shell> {
     VoidCallback onTap, {
     bool compact = false,
   }) {
-    return Pressable(
-      onTap: onTap,
-      child: Container(
+    final height = compact ? 29.0 : 51.0;
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? 0 : 11),
+      child: SizedBox(
+        height: height,
         width: double.infinity,
-        alignment: Alignment.center,
-        margin: EdgeInsets.only(bottom: compact ? 0 : 11),
-        padding: EdgeInsets.symmetric(vertical: compact ? 6 : 17),
-        decoration: BoxDecoration(
-          color: pal.pillC,
-          borderRadius: BorderRadius.circular(capR(54)),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          textDirection: TextDirection.rtl,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: pal.ink),
+        child: Pressable(
+          onTap: onTap,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Container(
+              width: double.infinity,
+              height: constraints.maxHeight,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: pal.pillC,
+                borderRadius: BorderRadius.circular(
+                  capR(constraints.maxHeight),
+                ),
+              ),
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: pal.ink),
+              ),
+            ),
+          ),
         ),
       ),
     );
