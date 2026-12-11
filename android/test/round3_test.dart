@@ -8,19 +8,19 @@ import 'package:souren/share.dart';
 void main() {
   test('buildShareText joins title, lines, caption and sign-off', () {
     const card = ShareCardData(
-      title: 'سوال',
-      lines: ['برابر فارسی: پرسش'],
-      caption: 'دسته: سخن و نوشتار',
+      title: '\u0633\u0648\u0627\u0644',
+      lines: ['\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc: \u067e\u0631\u0633\u0634'],
+      caption: '\u062f\u0633\u062a\u0647: \u0633\u062e\u0646 \u0648 \u0646\u0648\u0634\u062a\u0627\u0631',
     );
     expect(
       buildShareText(card),
-      'سوال\nبرابر فارسی: پرسش\nدسته: سخن و نوشتار\n— سورن',
+      '\u0633\u0648\u0627\u0644\n\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc: \u067e\u0631\u0633\u0634\n\u062f\u0633\u062a\u0647: \u0633\u062e\u0646 \u0648 \u0646\u0648\u0634\u062a\u0627\u0631\n— \u0633\u0648\u0631\u0646',
     );
     const noCaption = ShareCardData(
-      title: 'سوال',
-      lines: ['برابر فارسی: پرسش'],
+      title: '\u0633\u0648\u0627\u0644',
+      lines: ['\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc: \u067e\u0631\u0633\u0634'],
     );
-    expect(buildShareText(noCaption), 'سوال\nبرابر فارسی: پرسش\n— سورن');
+    expect(buildShareText(noCaption), '\u0633\u0648\u0627\u0644\n\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc: \u067e\u0631\u0633\u0634\n— \u0633\u0648\u0631\u0646');
   });
 
   test('capR is 45 percent of the height (90% of max roundness)', () {
@@ -30,13 +30,13 @@ void main() {
   });
 
   test('meaningText shows only the first meaning when single', () {
-    const e = Entry('سوال', ['پرسش', 'سئوال']);
-    expect(meaningText(e, single: true), 'پرسش');
-    expect(meaningText(e), 'پرسش، سئوال');
-    expect(meaningText(const Entry('بی‌برابر', [])), 'برابر فارسی ثبت نشده');
+    const e = Entry('\u0633\u0648\u0627\u0644', ['\u067e\u0631\u0633\u0634', '\u0633\u0626\u0648\u0627\u0644']);
+    expect(meaningText(e, single: true), '\u067e\u0631\u0633\u0634');
+    expect(meaningText(e), '\u067e\u0631\u0633\u0634\u060c \u0633\u0626\u0648\u0627\u0644');
+    expect(meaningText(const Entry('\u0628\u06cc‌\u0628\u0631\u0627\u0628\u0631', [])), '\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc \u062b\u0628\u062a \u0646\u0634\u062f\u0647');
     expect(
-      meaningText(const Entry('بی‌برابر', []), single: true),
-      'برابر فارسی ثبت نشده',
+      meaningText(const Entry('\u0628\u06cc‌\u0628\u0631\u0627\u0628\u0631', []), single: true),
+      '\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc \u062b\u0628\u062a \u0646\u0634\u062f\u0647',
     );
   });
 
@@ -105,9 +105,9 @@ void main() {
         home: Scaffold(
           body: DetailSheet(
             card: const ShareCardData(
-              title: 'سوال',
-              lines: ['برابر فارسی: پرسش'],
-              caption: 'دسته: سخن و نوشتار',
+              title: '\u0633\u0648\u0627\u0644',
+              lines: ['\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc: \u067e\u0631\u0633\u0634'],
+              caption: '\u062f\u0633\u062a\u0647: \u0633\u062e\u0646 \u0648 \u0646\u0648\u0634\u062a\u0627\u0631',
             ),
             initialLiked: false,
             initialBookmarked: false,
@@ -119,11 +119,11 @@ void main() {
         ),
       ),
     );
-    expect(find.text('سوال'), findsOneWidget);
-    expect(find.text('برابر فارسی: پرسش'), findsOneWidget);
-    expect(find.text('دسته: سخن و نوشتار'), findsOneWidget);
-    expect(find.text('اشتراک‌گذاری'), findsOneWidget);
-    expect(find.text('کپی'), findsOneWidget);
+    expect(find.text('\u0633\u0648\u0627\u0644'), findsOneWidget);
+    expect(find.text('\u0628\u0631\u0627\u0628\u0631 \u0641\u0627\u0631\u0633\u06cc: \u067e\u0631\u0633\u0634'), findsOneWidget);
+    expect(find.text('\u062f\u0633\u062a\u0647: \u0633\u062e\u0646 \u0648 \u0646\u0648\u0634\u062a\u0627\u0631'), findsOneWidget);
+    expect(find.text('\u0627\u0634\u062a\u0631\u0627\u06a9‌\u06af\u0630\u0627\u0631\u06cc'), findsOneWidget);
+    expect(find.text('\u06a9\u067e\u06cc'), findsOneWidget);
     expect(find.byIcon(Symbols.favorite_rounded), findsOneWidget);
     expect(find.byIcon(Symbols.bookmark_rounded), findsOneWidget);
 
@@ -132,7 +132,7 @@ void main() {
     expect(toggled, 1);
     // The sheet stays open and the heart turns red in place —
     // no pop + reopen, no second card.
-    expect(find.text('سوال'), findsOneWidget);
+    expect(find.text('\u0633\u0648\u0627\u0644'), findsOneWidget);
     expect(
       tester.widget<Icon>(find.byIcon(Symbols.favorite_rounded)).color,
       pal.accent,

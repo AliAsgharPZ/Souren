@@ -19,11 +19,11 @@ class SourenWidgetContentTest {
     @Test fun wordOfDayUsesLocalSnapshotAndPersianNumbers() {
         val copy = SourenWidgetContent.build(
             "word_day",
-            mapOf("wordDayArabic" to "كتاب", "wordDayMeaning" to "کتاب")
+            mapOf("wordDayArabic" to "\u0643\u062a\u0627\u0628", "wordDayMeaning" to "\u06a9\u062a\u0627\u0628")
         )
-        assertEquals("واژهٔ روز", copy.title)
-        assertEquals("كتاب", copy.body)
-        assertEquals("کتاب", copy.detail)
+        assertEquals("\u0648\u0627\u0698\u0647\u0654 \u0631\u0648\u0632", copy.title)
+        assertEquals("\u0643\u062a\u0627\u0628", copy.body)
+        assertEquals("\u06a9\u062a\u0627\u0628", copy.detail)
         assertEquals("word_day", copy.action)
     }
 
@@ -43,8 +43,8 @@ class SourenWidgetContentTest {
             calendar.get(java.util.Calendar.DAY_OF_MONTH)
         )
         val words = listOf(
-            mapOf("arabic" to "كتاب", "meaning" to "کتاب"),
-            mapOf("arabic" to "قلم", "meaning" to "قلم")
+            mapOf("arabic" to "\u0643\u062a\u0627\u0628", "meaning" to "\u06a9\u062a\u0627\u0628"),
+            mapOf("arabic" to "\u0642\u0644\u0645", "meaning" to "\u0642\u0644\u0645")
         )
         val copy = SourenWidgetContent.build("word_day", mapOf("wordCatalog" to words))
         assertEquals(words[index]["arabic"], copy.body)
@@ -58,11 +58,11 @@ class SourenWidgetContentTest {
                 "snapshotDate" to "1900-01-01",
                 "dailyGoalProgress" to 3,
                 "dailyGoalTarget" to 3,
-                "dailyGoalNext" to "همه کامل شدند"
+                "dailyGoalNext" to "\u0647\u0645\u0647 \u06a9\u0627\u0645\u0644 \u0634\u062f\u0646\u062f"
             )
         )
-        assertEquals("۰ از ۳ مأموریت", goal.body)
-        assertEquals("یک قدم دیگر بردار", goal.footer)
+        assertEquals("\u06f0 \u0627\u0632 \u06f3 \u0645\u0623\u0645\u0648\u0631\u06cc\u062a", goal.body)
+        assertEquals("\u06cc\u06a9 \u0642\u062f\u0645 \u062f\u06cc\u06af\u0631 \u0628\u0631\u062f\u0627\u0631", goal.footer)
 
         val weekly = SourenWidgetContent.build(
             "weekly_report",
@@ -74,23 +74,23 @@ class SourenWidgetContentTest {
                 "weeklyCorrectAnswers" to 70
             )
         )
-        assertEquals("۰ روز فعال · ۰ درس", weekly.body)
-        assertEquals("۰ پاسخ · ۰ پاسخ درست", weekly.detail)
+        assertEquals("\u06f0 \u0631\u0648\u0632 \u0641\u0639\u0627\u0644 · \u06f0 \u062f\u0631\u0633", weekly.body)
+        assertEquals("\u06f0 \u067e\u0627\u0633\u062e · \u06f0 \u067e\u0627\u0633\u062e \u062f\u0631\u0633\u062a", weekly.detail)
     }
 
     @Test fun lessonWidgetShowsProgressAndPersianDigits() {
         val copy = SourenWidgetContent.build(
             "continue_lesson",
             mapOf(
-                "continueLessonTitle" to "ضمیرها",
+                "continueLessonTitle" to "\u0636\u0645\u06cc\u0631\u0647\u0627",
                 "continueLessonNumber" to 12,
                 "completedLessons" to 4,
                 "lessonCount" to 20,
                 "lessonProgress" to 20
             )
         )
-        assertEquals("ضمیرها", copy.body)
-        assertEquals("درس ۱۲ · ۴ از ۲۰ درس", copy.detail)
+        assertEquals("\u0636\u0645\u06cc\u0631\u0647\u0627", copy.body)
+        assertEquals("\u062f\u0631\u0633 \u06f1\u06f2 · \u06f4 \u0627\u0632 \u06f2\u06f0 \u062f\u0631\u0633", copy.detail)
         assertEquals(20, copy.progress)
     }
 
@@ -106,11 +106,11 @@ class SourenWidgetContentTest {
                 "achievementCount" to 4
             )
         )
-        assertTrue(copy.body.contains("۳ روز"))
-        assertTrue(copy.body.contains("۸"))
-        assertTrue(copy.detail.contains("۱۴"))
-        assertTrue(copy.detail.contains("۲۰"))
-        assertTrue(copy.footer.contains("۴"))
+        assertTrue(copy.body.contains("\u06f3 \u0631\u0648\u0632"))
+        assertTrue(copy.body.contains("\u06f8"))
+        assertTrue(copy.detail.contains("\u06f1\u06f4"))
+        assertTrue(copy.detail.contains("\u06f2\u06f0"))
+        assertTrue(copy.footer.contains("\u06f4"))
     }
 
     @Test fun dailyGoalAndActiveEventClampProgress() {
@@ -120,29 +120,29 @@ class SourenWidgetContentTest {
                 "snapshotDate" to todayKey(),
                 "dailyGoalProgress" to 4,
                 "dailyGoalTarget" to 3,
-                "dailyGoalNext" to "همه کامل شدند",
+                "dailyGoalNext" to "\u0647\u0645\u0647 \u06a9\u0627\u0645\u0644 \u0634\u062f\u0646\u062f",
             )
         )
         assertEquals(100, goal.progress)
-        assertEquals("۴ از ۳ مأموریت", goal.body)
+        assertEquals("\u06f4 \u0627\u0632 \u06f3 \u0645\u0623\u0645\u0648\u0631\u06cc\u062a", goal.body)
 
         val event = SourenWidgetContent.build(
             "active_event",
             mapOf(
                 "snapshotWeekStart" to weekStartKey(),
-                "eventTitle" to "هفتهٔ دقت",
+                "eventTitle" to "\u0647\u0641\u062a\u0647\u0654 \u062f\u0642\u062a",
                 "eventProgress" to 7,
                 "eventTarget" to 5,
                 "eventPercent" to 1.4,
             )
         )
         assertEquals(100, event.progress)
-        assertEquals("هفتهٔ دقت", event.body)
+        assertEquals("\u0647\u0641\u062a\u0647\u0654 \u062f\u0642\u062a", event.body)
     }
 
     @Test fun unknownWidgetHasSafeFallbackAndSizingIsResponsive() {
         val copy = SourenWidgetContent.build("unknown", emptyMap())
-        assertEquals("سورن", copy.title)
+        assertEquals("\u0633\u0648\u0631\u0646", copy.title)
         assertEquals("home", copy.action)
         assertTrue(SourenWidgetContent.supportsExpandedDetails(200, 140))
         assertFalse(SourenWidgetContent.supportsExpandedDetails(150, 140))

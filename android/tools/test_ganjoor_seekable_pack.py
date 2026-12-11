@@ -17,25 +17,25 @@ class SeekablePackTests(unittest.TestCase):
             output = root / "output"
             (source / "poets" / "test-poet").mkdir(parents=True)
             (source / "manifest.json").write_text(
-                json.dumps({"SchemaVersion": 4, "GeneratedAtUtc": "2026-11-20T14:18:42Z", "PersonIndexShardSize": 500, "Poets": [{"Name": "آزمایشی"}]}), encoding="utf-8"
+                json.dumps({"SchemaVersion": 4, "GeneratedAtUtc": "2026-11-20T14:18:42Z", "PersonIndexShardSize": 500, "Poets": [{"Name": "\u0622\u0632\u0645\u0627\u06cc\u0634\u06cc"}]}), encoding="utf-8"
             )
             (source / "poets" / "test-poet" / "poet.json").write_text(
-                json.dumps({"Id": 1, "Name": "آزمایشی"}), encoding="utf-8"
+                json.dumps({"Id": 1, "Name": "\u0622\u0632\u0645\u0627\u06cc\u0634\u06cc"}), encoding="utf-8"
             )
             (source / "poets" / "test-poet" / "_cat.json").write_text(
-                json.dumps({"Id": 2, "PoetId": 1, "Title": "دیوان", "FullUrl": "test-poet/cat"}),
+                json.dumps({"Id": 2, "PoetId": 1, "Title": "\u062f\u06cc\u0648\u0627\u0646", "FullUrl": "test-poet/cat"}),
                 encoding="utf-8",
             )
             (source / "literary-devices.json").write_text(
-                json.dumps([{"Id": 1, "Name": "تشبیه", "Slots": []}], ensure_ascii=False),
+                json.dumps([{"Id": 1, "Name": "\u062a\u0634\u0628\u06cc\u0647", "Slots": []}], ensure_ascii=False),
                 encoding="utf-8",
             )
             (source / "literary-concepts.json").write_text(
-                json.dumps([{"Id": 1, "Name": "ماه"}], ensure_ascii=False),
+                json.dumps([{"Id": 1, "Name": "\u0645\u0627\u0647"}], ensure_ascii=False),
                 encoding="utf-8",
             )
             (source / "people.json").write_text(
-                json.dumps([{"Id": 1, "Name": "حافظ"}], ensure_ascii=False),
+                json.dumps([{"Id": 1, "Name": "\u062d\u0627\u0641\u0638"}], ensure_ascii=False),
                 encoding="utf-8",
             )
             for name in (
@@ -56,7 +56,7 @@ class SeekablePackTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (source / "index" / "literary-tags" / "1.json").write_text("[]", encoding="utf-8")
-            poem = {"Id": 3, "Title": "شعر آزمایشی", "Verses": [{"Text": "بیت اول"}]}
+            poem = {"Id": 3, "Title": "\u0634\u0639\u0631 \u0622\u0632\u0645\u0627\u06cc\u0634\u06cc", "Verses": [{"Text": "\u0628\u06cc\u062a \u0627\u0648\u0644"}]}
             (source / "poets" / "test-poet" / "3.json").write_text(
                 json.dumps(poem, ensure_ascii=False), encoding="utf-8"
             )

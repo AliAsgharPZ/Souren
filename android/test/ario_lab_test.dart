@@ -10,57 +10,57 @@ void main() {
 
     test('new words are due immediately and a good answer schedules the next day', () {
       final state = ArioLabState();
-      state.ensureWords(['كتاب', 'مدرسة'], now: now);
+      state.ensureWords(['\u0643\u062a\u0627\u0628', '\u0645\u062f\u0631\u0633\u0629'], now: now);
 
-      expect(state.dueWordIds(['كتاب', 'مدرسة'], now: now), ['كتاب', 'مدرسة']);
+      expect(state.dueWordIds(['\u0643\u062a\u0627\u0628', '\u0645\u062f\u0631\u0633\u0629'], now: now), ['\u0643\u062a\u0627\u0628', '\u0645\u062f\u0631\u0633\u0629']);
 
-      state.rateWord('كتاب', ArioReviewRating.good, now: now);
+      state.rateWord('\u0643\u062a\u0627\u0628', ArioReviewRating.good, now: now);
 
-      expect(state.dueWordIds(['كتاب', 'مدرسة'], now: now), ['مدرسة']);
+      expect(state.dueWordIds(['\u0643\u062a\u0627\u0628', '\u0645\u062f\u0631\u0633\u0629'], now: now), ['\u0645\u062f\u0631\u0633\u0629']);
       expect(
-        state.dueWordIds(['كتاب'], now: now.add(const Duration(hours: 23))),
+        state.dueWordIds(['\u0643\u062a\u0627\u0628'], now: now.add(const Duration(hours: 23))),
         isEmpty,
       );
       expect(
-        state.dueWordIds(['كتاب'], now: now.add(const Duration(days: 1))),
-        ['كتاب'],
+        state.dueWordIds(['\u0643\u062a\u0627\u0628'], now: now.add(const Duration(days: 1))),
+        ['\u0643\u062a\u0627\u0628'],
       );
-      expect(state.cards['كتاب']!.intervalMinutes, 1440);
-      expect(state.cards['كتاب']!.repetitions, 1);
+      expect(state.cards['\u0643\u062a\u0627\u0628']!.intervalMinutes, 1440);
+      expect(state.cards['\u0643\u062a\u0627\u0628']!.repetitions, 1);
     });
 
     test('again schedules a short retry and tracks a lapse', () {
       final state = ArioLabState();
-      state.ensureWords(['قلم'], now: now);
-      state.rateWord('قلم', ArioReviewRating.again, now: now);
+      state.ensureWords(['\u0642\u0644\u0645'], now: now);
+      state.rateWord('\u0642\u0644\u0645', ArioReviewRating.again, now: now);
 
-      final card = state.cards['قلم']!;
+      final card = state.cards['\u0642\u0644\u0645']!;
       expect(card.intervalMinutes, 10);
       expect(card.lapses, 1);
       expect(card.repetitions, 0);
-      expect(state.dueWordIds(['قلم'], now: now), isEmpty);
+      expect(state.dueWordIds(['\u0642\u0644\u0645'], now: now), isEmpty);
       expect(
-        state.dueWordIds(['قلم'], now: now.add(const Duration(minutes: 10))),
-        ['قلم'],
+        state.dueWordIds(['\u0642\u0644\u0645'], now: now.add(const Duration(minutes: 10))),
+        ['\u0642\u0644\u0645'],
       );
     });
 
     test('hard and easy ratings adjust the ease factor in opposite directions', () {
       final state = ArioLabState();
-      state.ensureWords(['باب', 'بيت'], now: now);
-      state.rateWord('باب', ArioReviewRating.hard, now: now);
-      state.rateWord('بيت', ArioReviewRating.easy, now: now);
+      state.ensureWords(['\u0628\u0627\u0628', '\u0628\u064a\u062a'], now: now);
+      state.rateWord('\u0628\u0627\u0628', ArioReviewRating.hard, now: now);
+      state.rateWord('\u0628\u064a\u062a', ArioReviewRating.easy, now: now);
 
-      expect(state.cards['باب']!.easeFactor, lessThan(2.5));
-      expect(state.cards['بيت']!.easeFactor, greaterThan(2.5));
-      expect(state.cards['باب']!.intervalMinutes, 720);
-      expect(state.cards['بيت']!.intervalMinutes, 5760);
+      expect(state.cards['\u0628\u0627\u0628']!.easeFactor, lessThan(2.5));
+      expect(state.cards['\u0628\u064a\u062a']!.easeFactor, greaterThan(2.5));
+      expect(state.cards['\u0628\u0627\u0628']!.intervalMinutes, 720);
+      expect(state.cards['\u0628\u064a\u062a']!.intervalMinutes, 5760);
     });
 
     test('review schedules and laboratory counters survive JSON round-trip', () {
       final state = ArioLabState();
-      state.ensureWords(['نور'], now: now);
-      state.rateWord('نور', ArioReviewRating.easy, now: now);
+      state.ensureWords(['\u0646\u0648\u0631'], now: now);
+      state.rateWord('\u0646\u0648\u0631', ArioReviewRating.easy, now: now);
       state.recordQuiz(answers: 10, correct: 7, mixed: false);
       state.recordQuiz(answers: 12, correct: 9, mixed: true);
       state.recordQuiz(answers: 12, correct: 8, mixed: true);
@@ -69,8 +69,8 @@ void main() {
 
       final restored = ArioLabState.fromJson(state.toJson());
 
-      expect(restored.cards['نور']!.dueAt, state.cards['نور']!.dueAt);
-      expect(restored.cards['نور']!.reviews, 1);
+      expect(restored.cards['\u0646\u0648\u0631']!.dueAt, state.cards['\u0646\u0648\u0631']!.dueAt);
+      expect(restored.cards['\u0646\u0648\u0631']!.reviews, 1);
       expect(restored.freePracticeSessions, 1);
       expect(restored.mixedChallengeAttempts, 2);
       expect(restored.bestMixedScore, 75);
@@ -93,9 +93,9 @@ void main() {
 
   testWidgets('free practice completes a local round and reports its answers', (tester) async {
     final entries = [
-      const Entry('كتاب', ['کتاب']),
-      const Entry('مدرسة', ['مدرسه']),
-      const Entry('قلم', ['قلم']),
+      const Entry('\u0643\u062a\u0627\u0628', ['\u06a9\u062a\u0627\u0628']),
+      const Entry('\u0645\u062f\u0631\u0633\u0629', ['\u0645\u062f\u0631\u0633\u0647']),
+      const Entry('\u0642\u0644\u0645', ['\u0642\u0644\u0645']),
     ];
     var answered = 0;
     var finishedAnswers = 0;
@@ -105,7 +105,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: ArioLabQuizPage(
         entries: entries,
-        title: 'تمرین آزاد واژگان',
+        title: '\u062a\u0645\u0631\u06cc\u0646 \u0622\u0632\u0627\u062f \u0648\u0627\u0698\u06af\u0627\u0646',
         onAnswered: (_, __) => answered++,
         onFinished: (answers, correct, isMixed) async {
           finishedAnswers = answers;
@@ -123,13 +123,13 @@ void main() {
       ),
     ));
 
-    await tester.tap(find.text('شروع تمرین'));
+    await tester.tap(find.text('\u0634\u0631\u0648\u0639 \u062a\u0645\u0631\u06cc\u0646'));
     await tester.pumpAndSettle();
 
     for (var index = 0; index < entries.length; index++) {
       await tester.tap(find.byType(OutlinedButton).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(index + 1 == entries.length ? 'دیدن نتیجه' : 'پرسش بعدی'));
+      await tester.tap(find.text(index + 1 == entries.length ? '\u062f\u06cc\u062f\u0646 \u0646\u062a\u06cc\u062c\u0647' : '\u067e\u0631\u0633\u0634 \u0628\u0639\u062f\u06cc'));
       await tester.pumpAndSettle();
     }
 
@@ -137,20 +137,20 @@ void main() {
     expect(finishedAnswers, entries.length);
     expect(finishedCorrect, inInclusiveRange(0, entries.length));
     expect(mixed, isFalse);
-    expect(find.text('نتیجهٔ دور'), findsOneWidget);
+    expect(find.text('\u0646\u062a\u06cc\u062c\u0647\u0654 \u062f\u0648\u0631'), findsOneWidget);
   });
 
   testWidgets('smart review reveals the local card and applies the selected rating', (tester) async {
     final now = DateTime.now();
-    final state = ArioLabState()..ensureWords(['كتاب'], now: now);
+    final state = ArioLabState()..ensureWords(['\u0643\u062a\u0627\u0628'], now: now);
     ArioReviewRating? selectedRating;
 
     await tester.pumpWidget(MaterialApp(
       home: ArioLabReviewPage(
-        entries: const [Entry('كتاب', ['کتاب'], concept: 'مجموعه‌ای از برگه‌های نوشته‌شده.')],
+        entries: const [Entry('\u0643\u062a\u0627\u0628', ['\u06a9\u062a\u0627\u0628'], concept: '\u0645\u062c\u0645\u0648\u0639\u0647‌\u0627\u06cc \u0627\u0632 \u0628\u0631\u06af\u0647‌\u0647\u0627\u06cc \u0646\u0648\u0634\u062a\u0647‌\u0634\u062f\u0647.')],
         reviewState: state,
         onRated: (wordId, rating) async {
-          expect(wordId, 'كتاب');
+          expect(wordId, '\u0643\u062a\u0627\u0628');
           selectedRating = rating;
           state.rateWord(wordId, rating, now: now);
         },
@@ -164,16 +164,16 @@ void main() {
       ),
     ));
 
-    expect(find.text('كتاب'), findsOneWidget);
-    expect(find.text('کتاب'), findsNothing);
-    await tester.tap(find.text('نمایش پاسخ'));
+    expect(find.text('\u0643\u062a\u0627\u0628'), findsOneWidget);
+    expect(find.text('\u06a9\u062a\u0627\u0628'), findsNothing);
+    await tester.tap(find.text('\u0646\u0645\u0627\u06cc\u0634 \u067e\u0627\u0633\u062e'));
     await tester.pumpAndSettle();
-    expect(find.text('کتاب'), findsOneWidget);
+    expect(find.text('\u06a9\u062a\u0627\u0628'), findsOneWidget);
 
-    await tester.tap(find.text('خوب'));
+    await tester.tap(find.text('\u062e\u0648\u0628'));
     await tester.pumpAndSettle();
 
     expect(selectedRating, ArioReviewRating.good);
-    expect(find.text('مرور این نوبت تمام شد.'), findsOneWidget);
+    expect(find.text('\u0645\u0631\u0648\u0631 \u0627\u06cc\u0646 \u0646\u0648\u0628\u062a \u062a\u0645\u0627\u0645 \u0634\u062f.'), findsOneWidget);
   });
 }

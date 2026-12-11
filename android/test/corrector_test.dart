@@ -2,105 +2,105 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:souren/engine/corrector.dart';
 
 void main() {
-  test('normalizes Arabic alef maqsura', () { expect(normalizeLetters('ى'), 'ی'); });
+  test('normalizes Arabic alef maqsura', () { expect(normalizeLetters('\u0649'), '\u06cc'); });
 
   test('normalizes Arabic-Indic digits to Persian digits', () {
-    expect(normalizeLetters('١٢٣٤٥٦٧٨٩٠'), '۱۲۳۴۵۶۷۸۹۰');
+    expect(normalizeLetters('\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660'), '\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9\u06f0');
   });
 
   const dict = {
-    'سوال': ['پرسش'],
-    'جواب': ['پاسخ'],
-    'احترام': ['گرامیداشت', 'ارج'],
-    'ابتدا': ['آغاز'],
+    '\u0633\u0648\u0627\u0644': ['\u067e\u0631\u0633\u0634'],
+    '\u062c\u0648\u0627\u0628': ['\u067e\u0627\u0633\u062e'],
+    '\u0627\u062d\u062a\u0631\u0627\u0645': ['\u06af\u0631\u0627\u0645\u06cc\u062f\u0627\u0634\u062a', '\u0627\u0631\u062c'],
+    '\u0627\u0628\u062a\u062f\u0627': ['\u0622\u063a\u0627\u0632'],
   };
   test('context resolves the time-question phrase', () {
-    expect(correctText('ساعت چند'), 'چه زمانی');
-    expect(correctText('ساعت چند؟'), 'چه زمانی؟');
+    expect(correctText('\u0633\u0627\u0639\u062a \u0686\u0646\u062f'), '\u0686\u0647 \u0632\u0645\u0627\u0646\u06cc');
+    expect(correctText('\u0633\u0627\u0639\u062a \u0686\u0646\u062f\u061f'), '\u0686\u0647 \u0632\u0645\u0627\u0646\u06cc\u061f');
   });
 
   test('contextual learned preference ranks a secondary meaning', () {
-    final key = correctionLearningKey('ساعت', 'چه', '', 'گاه');
+    final key = correctionLearningKey('\u0633\u0627\u0639\u062a', '\u0686\u0647', '', '\u06af\u0627\u0647');
     expect(
       correctText(
-        'چه ساعت',
-        dictionary: {'ساعت': ['زمان‌سنج', 'گاه']},
+        '\u0686\u0647 \u0633\u0627\u0639\u062a',
+        dictionary: {'\u0633\u0627\u0639\u062a': ['\u0632\u0645\u0627\u0646‌\u0633\u0646\u062c', '\u06af\u0627\u0647']},
         learnedPairs: {key: 4},
       ),
-      'چه گاه',
+      '\u0686\u0647 \u06af\u0627\u0647',
     );
   });
 
   test('a source-equivalent stays preferred while alternatives remain available', () {
-    const d = {'حرکت': ['حرکت', 'جنبش']};
-    final fix = correctWord('حرکت', dictionary: d);
-    expect(fix.fixed, 'حرکت');
-    expect(fix.suggestions, ['حرکت', 'جنبش']);
+    const d = {'\u062d\u0631\u06a9\u062a': ['\u062d\u0631\u06a9\u062a', '\u062c\u0646\u0628\u0634']};
+    final fix = correctWord('\u062d\u0631\u06a9\u062a', dictionary: d);
+    expect(fix.fixed, '\u062d\u0631\u06a9\u062a');
+    expect(fix.suggestions, ['\u062d\u0631\u06a9\u062a', '\u062c\u0646\u0628\u0634']);
   });
 
   group('owner examples', () {
-    test('میخام/میخوام → می‌خوام', () {
-      expect(correctWord('میخام').fixed, 'می‌خوام');
-      expect(correctWord('میخوام').fixed, 'می‌خوام');
+    test('\u0645\u06cc\u062e\u0627\u0645/\u0645\u06cc\u062e\u0648\u0627\u0645 → \u0645\u06cc‌\u062e\u0648\u0627\u0645', () {
+      expect(correctWord('\u0645\u06cc\u062e\u0627\u0645').fixed, '\u0645\u06cc‌\u062e\u0648\u0627\u0645');
+      expect(correctWord('\u0645\u06cc\u062e\u0648\u0627\u0645').fixed, '\u0645\u06cc‌\u062e\u0648\u0627\u0645');
     });
-    test('همه افراد → همهٔ افراد', () {
-      expect(correctText('همه افراد'), 'همهٔ افراد');
+    test('\u0647\u0645\u0647 \u0627\u0641\u0631\u0627\u062f → \u0647\u0645\u0647\u0654 \u0627\u0641\u0631\u0627\u062f', () {
+      expect(correctText('\u0647\u0645\u0647 \u0627\u0641\u0631\u0627\u062f'), '\u0647\u0645\u0647\u0654 \u0627\u0641\u0631\u0627\u062f');
     });
-    test('سوال → پرسش (جایگزینی عربی)', () {
-      expect(correctWord('سوال', dictionary: dict).fixed, 'پرسش');
-      expect(correctWord('جواب', dictionary: dict).fixed, 'پاسخ');
+    test('\u0633\u0648\u0627\u0644 → \u067e\u0631\u0633\u0634 (\u062c\u0627\u06cc\u06af\u0632\u06cc\u0646\u06cc \u0639\u0631\u0628\u06cc)', () {
+      expect(correctWord('\u0633\u0648\u0627\u0644', dictionary: dict).fixed, '\u067e\u0631\u0633\u0634');
+      expect(correctWord('\u062c\u0648\u0627\u0628', dictionary: dict).fixed, '\u067e\u0627\u0633\u062e');
     });
   });
   group('v2 suffix rules', () {
-    test('ترین/تر با نیم‌فاصله، به‌جز چسبیده‌ها', () {
-      expect(correctWord('عالیترین').fixed, 'عالی‌ترین');
-      expect(correctWord('بزرگترین').fixed, 'بزرگ‌ترین');
-      expect(correctWord('گرمتر').fixed, 'گرم‌تر');
-      expect(correctWord('بهترین').fixed, 'بهترین');
-      expect(correctWord('بیشتر').fixed, 'بیشتر');
-      expect(correctWord('دختر').fixed, 'دختر');
+    test('\u062a\u0631\u06cc\u0646/\u062a\u0631 \u0628\u0627 \u0646\u06cc\u0645‌\u0641\u0627\u0635\u0644\u0647\u060c \u0628\u0647‌\u062c\u0632 \u0686\u0633\u0628\u06cc\u062f\u0647‌\u0647\u0627', () {
+      expect(correctWord('\u0639\u0627\u0644\u06cc\u062a\u0631\u06cc\u0646').fixed, '\u0639\u0627\u0644\u06cc‌\u062a\u0631\u06cc\u0646');
+      expect(correctWord('\u0628\u0632\u0631\u06af\u062a\u0631\u06cc\u0646').fixed, '\u0628\u0632\u0631\u06af‌\u062a\u0631\u06cc\u0646');
+      expect(correctWord('\u06af\u0631\u0645\u062a\u0631').fixed, '\u06af\u0631\u0645‌\u062a\u0631');
+      expect(correctWord('\u0628\u0647\u062a\u0631\u06cc\u0646').fixed, '\u0628\u0647\u062a\u0631\u06cc\u0646');
+      expect(correctWord('\u0628\u06cc\u0634\u062a\u0631').fixed, '\u0628\u06cc\u0634\u062a\u0631');
+      expect(correctWord('\u062f\u062e\u062a\u0631').fixed, '\u062f\u062e\u062a\u0631');
     });
-    test('ها و پایان‌های صرفی', () {
-      expect(correctWord('کتابها').fixed, 'کتاب‌ها');
-      expect(correctWord('تنها').fixed, 'تنها');
-      expect(correctWord('رفتهام').fixed, 'رفته‌ام');
-      expect(correctWord('خانهاش').fixed, 'خانه‌اش');
-      expect(correctWord('کشتیشان').fixed, 'کشتی‌شان');
-      expect(correctWord('گمشده').fixed, 'گم‌شده');
-      expect(correctWord('بینهایت').fixed, 'بی‌نهایت');
+    test('\u0647\u0627 \u0648 \u067e\u0627\u06cc\u0627\u0646‌\u0647\u0627\u06cc \u0635\u0631\u0641\u06cc', () {
+      expect(correctWord('\u06a9\u062a\u0627\u0628\u0647\u0627').fixed, '\u06a9\u062a\u0627\u0628‌\u0647\u0627');
+      expect(correctWord('\u062a\u0646\u0647\u0627').fixed, '\u062a\u0646\u0647\u0627');
+      expect(correctWord('\u0631\u0641\u062a\u0647\u0627\u0645').fixed, '\u0631\u0641\u062a\u0647‌\u0627\u0645');
+      expect(correctWord('\u062e\u0627\u0646\u0647\u0627\u0634').fixed, '\u062e\u0627\u0646\u0647‌\u0627\u0634');
+      expect(correctWord('\u06a9\u0634\u062a\u06cc\u0634\u0627\u0646').fixed, '\u06a9\u0634\u062a\u06cc‌\u0634\u0627\u0646');
+      expect(correctWord('\u06af\u0645\u0634\u062f\u0647').fixed, '\u06af\u0645‌\u0634\u062f\u0647');
+      expect(correctWord('\u0628\u06cc\u0646\u0647\u0627\u06cc\u062a').fixed, '\u0628\u06cc‌\u0646\u0647\u0627\u06cc\u062a');
     });
-    test('گارد اسم‌ها در برابر پیشوند می', () {
-      expect(correctWord('میدان').fixed, 'میدان');
-      expect(correctWord('میراث').fixed, 'میراث');
-      expect(correctWord('میرم').fixed, 'می‌رم');
-      expect(correctWord('نمیشه').fixed, 'نمی‌شه');
+    test('\u06af\u0627\u0631\u062f \u0627\u0633\u0645‌\u0647\u0627 \u062f\u0631 \u0628\u0631\u0627\u0628\u0631 \u067e\u06cc\u0634\u0648\u0646\u062f \u0645\u06cc', () {
+      expect(correctWord('\u0645\u06cc\u062f\u0627\u0646').fixed, '\u0645\u06cc\u062f\u0627\u0646');
+      expect(correctWord('\u0645\u06cc\u0631\u0627\u062b').fixed, '\u0645\u06cc\u0631\u0627\u062b');
+      expect(correctWord('\u0645\u06cc\u0631\u0645').fixed, '\u0645\u06cc‌\u0631\u0645');
+      expect(correctWord('\u0646\u0645\u06cc\u0634\u0647').fixed, '\u0646\u0645\u06cc‌\u0634\u0647');
     });
   });
   group('v3 expansions (owner 2026-10-25)', () {
-    test('جایگزینی با چند برابر: نخستین تک‌واژه‌ای', () {
+    test('\u062c\u0627\u06cc\u06af\u0632\u06cc\u0646\u06cc \u0628\u0627 \u0686\u0646\u062f \u0628\u0631\u0627\u0628\u0631: \u0646\u062e\u0633\u062a\u06cc\u0646 \u062a\u06a9‌\u0648\u0627\u0698\u0647‌\u0627\u06cc', () {
       // The word “respect” has two equivalents; the old rule never replaced it.
-      expect(correctWord('احترام', dictionary: dict).fixed, 'گرامیداشت');
-      expect(correctWord('احترام', dictionary: dict).suggestions,
-          ['گرامیداشت', 'ارج']);
+      expect(correctWord('\u0627\u062d\u062a\u0631\u0627\u0645', dictionary: dict).fixed, '\u06af\u0631\u0627\u0645\u06cc\u062f\u0627\u0634\u062a');
+      expect(correctWord('\u0627\u062d\u062a\u0631\u0627\u0645', dictionary: dict).suggestions,
+          ['\u06af\u0631\u0627\u0645\u06cc\u062f\u0627\u0634\u062a', '\u0627\u0631\u062c']);
     });
-    test('نشانهٔ پایانی جلوی جایگزینی را نمی‌گیرد', () {
+    test('\u0646\u0634\u0627\u0646\u0647\u0654 \u067e\u0627\u06cc\u0627\u0646\u06cc \u062c\u0644\u0648\u06cc \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646\u06cc \u0631\u0627 \u0646\u0645\u06cc‌\u06af\u06cc\u0631\u062f', () {
       const d2 = {
-        'اتفاق': ['رویداد', 'پیشامد']
+        '\u0627\u062a\u0641\u0627\u0642': ['\u0631\u0648\u06cc\u062f\u0627\u062f', '\u067e\u06cc\u0634\u0627\u0645\u062f']
       };
-      expect(correctText('اتفاق، آمد', dictionary: d2), 'رویداد، آمد');
+      expect(correctText('\u0627\u062a\u0641\u0627\u0642\u060c \u0622\u0645\u062f', dictionary: d2), '\u0631\u0648\u06cc\u062f\u0627\u062f\u060c \u0622\u0645\u062f');
     });
-    test('فهرست‌های گسترش‌یافته', () {
-      expect(correctWord('میترسم').fixed, 'می‌ترسم');
-      expect(correctWord('مینشینم').fixed, 'می‌نشینم');
-      expect(correctWord('بیقرار').fixed, 'بی‌قرار');
-      expect(correctWord('بیگناه').fixed, 'بی‌گناه');
-      expect(correctWord('کبوتر').fixed, 'کبوتر');
-      expect(correctWord('آنها').fixed, 'آنها');
-      expect(correctWord('خانهم').fixed, 'خانه‌م');
-      expect(correctWord('همهی').fixed, 'همهٔ');
-      expect(correctWord('رفتهاست').fixed, 'رفته‌است');
-      expect(correctWord('بیمار').fixed, 'بیمار');
-      expect(correctWord('بیان').fixed, 'بیان');
+    test('\u0641\u0647\u0631\u0633\u062a‌\u0647\u0627\u06cc \u06af\u0633\u062a\u0631\u0634‌\u06cc\u0627\u0641\u062a\u0647', () {
+      expect(correctWord('\u0645\u06cc\u062a\u0631\u0633\u0645').fixed, '\u0645\u06cc‌\u062a\u0631\u0633\u0645');
+      expect(correctWord('\u0645\u06cc\u0646\u0634\u06cc\u0646\u0645').fixed, '\u0645\u06cc‌\u0646\u0634\u06cc\u0646\u0645');
+      expect(correctWord('\u0628\u06cc\u0642\u0631\u0627\u0631').fixed, '\u0628\u06cc‌\u0642\u0631\u0627\u0631');
+      expect(correctWord('\u0628\u06cc\u06af\u0646\u0627\u0647').fixed, '\u0628\u06cc‌\u06af\u0646\u0627\u0647');
+      expect(correctWord('\u06a9\u0628\u0648\u062a\u0631').fixed, '\u06a9\u0628\u0648\u062a\u0631');
+      expect(correctWord('\u0622\u0646\u0647\u0627').fixed, '\u0622\u0646\u0647\u0627');
+      expect(correctWord('\u062e\u0627\u0646\u0647\u0645').fixed, '\u062e\u0627\u0646\u0647‌\u0645');
+      expect(correctWord('\u0647\u0645\u0647\u06cc').fixed, '\u0647\u0645\u0647\u0654');
+      expect(correctWord('\u0631\u0641\u062a\u0647\u0627\u0633\u062a').fixed, '\u0631\u0641\u062a\u0647‌\u0627\u0633\u062a');
+      expect(correctWord('\u0628\u06cc\u0645\u0627\u0631').fixed, '\u0628\u06cc\u0645\u0627\u0631');
+      expect(correctWord('\u0628\u06cc\u0627\u0646').fixed, '\u0628\u06cc\u0627\u0646');
     });
   });
 }

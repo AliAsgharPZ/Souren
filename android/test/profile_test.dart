@@ -12,12 +12,12 @@ void main() {
           2 * 3 + 3 * 2 + 4 * 2 + 5);
     });
     test('levels by threshold', () {
-      expect(levelFor(0), 'تازه‌وارد');
-      expect(levelFor(24), 'تازه‌وارد');
-      expect(levelFor(25), 'واژه‌جو');
-      expect(levelFor(80), 'واژه‌آموز');
-      expect(levelFor(160), 'درست‌نویس');
-      expect(levelFor(999), 'استاد واژه');
+      expect(levelFor(0), '\u062a\u0627\u0632\u0647‌\u0648\u0627\u0631\u062f');
+      expect(levelFor(24), '\u062a\u0627\u0632\u0647‌\u0648\u0627\u0631\u062f');
+      expect(levelFor(25), '\u0648\u0627\u0698\u0647‌\u062c\u0648');
+      expect(levelFor(80), '\u0648\u0627\u0698\u0647‌\u0622\u0645\u0648\u0632');
+      expect(levelFor(160), '\u062f\u0631\u0633\u062a‌\u0646\u0648\u06cc\u0633');
+      expect(levelFor(999), '\u0627\u0633\u062a\u0627\u062f \u0648\u0627\u0698\u0647');
       expect(nextLevelAt(0), 25);
       expect(nextLevelAt(299), 300);
       expect(nextLevelAt(300), isNull);
@@ -92,8 +92,8 @@ void main() {
       final seen = <String>{};
       for (final words in cats.cats.values) {
         for (final w in words) {
-          expect(arSet.contains(w), isTrue, reason: '«$w» در دیتاست نیست');
-          expect(seen.add(w), isTrue, reason: '«$w» در دو دسته آمده');
+          expect(arSet.contains(w), isTrue, reason: '«$w» \u062f\u0631 \u062f\u06cc\u062a\u0627\u0633\u062a \u0646\u06cc\u0633\u062a');
+          expect(seen.add(w), isTrue, reason: '«$w» \u062f\u0631 \u062f\u0648 \u062f\u0633\u062a\u0647 \u0622\u0645\u062f\u0647');
         }
       }
       // General = complement; non-empty and disjoint.
@@ -101,8 +101,8 @@ void main() {
       expect(general, isNotEmpty);
       expect(general.any((e) => seen.contains(e.ar)), isFalse);
       // a known word lands in its category
-      expect(cats.categoryOf('طبیب'), 'health');
-      expect(cats.categoryOf('تجارت'), 'money');
+      expect(cats.categoryOf('\u0637\u0628\u06cc\u0628'), 'health');
+      expect(cats.categoryOf('\u062a\u062c\u0627\u0631\u062a'), 'money');
     });
   });
 }
