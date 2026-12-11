@@ -131,6 +131,32 @@ class SharedFiles {
     await _channel.invokeMethod<bool>('secureDelete', {'key': key});
   }
 
+  static String wordAudioAssetPath(String wordId) =>
+      'assets/audio/words/$wordId.mp3';
+
+  static Future<bool> playWordAudio(String wordId) async {
+    final id = wordId.trim();
+    if (id.isEmpty || id.contains('/') || id.contains(r'\\')) return false;
+    final assetPath = wordAudioAssetPath(id);
+    try {
+      await rootBundle.load(assetPath);
+      return await _channel.invokeMethod<bool>(
+            'playWordAudio',
+            {'assetPath': assetPath},
+          ) ??
+          false;
+    } catch (_) {
+      // Missing audio is an expected state until the audio pack is supplied.
+      return false;
+    }
+  }
+
+  static Future<void> stopWordAudio() async {
+    try {
+      await _channel.invokeMethod<bool>('stopWordAudio');
+    } catch (_) {}
+  }
+
   static Future<void> openInputSettings() async {
     try {
       await _channel.invokeMethod('openInputSettings');
@@ -225,6 +251,7 @@ class Settings {
 
   /// Layout direction: 'rtl' | 'ltr'
   String direction;
+  bool soundEnabled;
   Settings({
     this.replaceArabic = true,
     this.autoCorrect = true,
@@ -232,6 +259,7 @@ class Settings {
     this.theme = 'light',
     this.textSize = 'normal',
     this.direction = 'rtl',
+    this.soundEnabled = true,
   });
 
   bool get dark => theme == 'dark';
@@ -248,6 +276,7 @@ class Settings {
       theme: (j['theme'] as String?) ?? 'light',
       textSize: (j['textSize'] as String?) ?? 'normal',
       direction: (j['direction'] as String?) ?? 'rtl',
+      soundEnabled: j['soundEnabled'] != false,
     );
   }
 
@@ -258,6 +287,7 @@ class Settings {
         'theme': theme,
         'textSize': textSize,
         'direction': direction,
+        'soundEnabled': soundEnabled,
       });
 }
 
