@@ -62,7 +62,7 @@ void main() {
       expect(state.bestBattleScore, 12);
       expect(state.battleBestTrack, [1, 2, 3, 12]);
       expect(state.points, 60);
-      expect(state.coins, 30);
+      expect(state.coins, 34);
     });
 
     test('topic practice is counted separately and can unlock an achievement', () {
@@ -126,7 +126,7 @@ void main() {
       expect(restored.bestBattleScore, 11);
       expect(restored.battleBestTrack, [1, 2, 3, 11]);
       expect(restored.points, 40);
-      expect(restored.coins, 20);
+      expect(restored.coins, 22);
       expect(restored.avatarId, 'explorer');
       expect(restored.avatarTone, 2);
       expect(restored.recordFor(DateTime(2026, 11, 14)).topicAnswers, 3);

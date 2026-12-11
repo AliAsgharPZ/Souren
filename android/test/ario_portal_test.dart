@@ -18,8 +18,8 @@ void main() {
       ),
     ));
 
-    expect(find.text('\u0686\u0627\u0644\u0634 \u0633\u0631\u0639\u062a\u06cc'), findsOneWidget);
-    await tester.tap(find.text('\u0634\u0631\u0648\u0639 \u0686\u0627\u0644\u0634'));
+    expect(find.text('\u0646\u0628\u0631\u062f \u0633\u0631\u0639\u062a\u06cc'), findsOneWidget);
+    await tester.tap(find.text('\u0634\u0631\u0648\u0639 \u0646\u0628\u0631\u062f'));
     await tester.pump();
     expect(find.text('\u0645\u0639\u0646\u06cc \u062f\u0631\u0633\u062a \u0627\u06cc\u0646 \u0648\u0627\u0698\u0647 \u06a9\u062f\u0627\u0645 \u0627\u0633\u062a\u061f'), findsOneWidget);
 
@@ -29,7 +29,7 @@ void main() {
     expect(bestStreak, 1);
 
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('\u067e\u0627\u06cc\u0627\u0646 \u0686\u0627\u0644\u0634'), findsOneWidget);
+    expect(find.text('\u067e\u0627\u06cc\u0627\u0646 \u0646\u0628\u0631\u062f'), findsOneWidget);
     expect(find.text('\u0627\u0645\u062a\u06cc\u0627\u0632: \u06f1'), findsOneWidget);
   });
 

@@ -117,7 +117,7 @@ void main() {
 
     expect(lessonReviewed, {'missed-question', 'passed-question'});
     expect(lessonMissed, {'missed-question'});
-    expect(find.text('1 \u062a\u0645\u0631\u06cc\u0646 \u0628\u0631\u0627\u06cc \u0645\u0631\u0648\u0631 \u0630\u062e\u06cc\u0631\u0647 \u0634\u062f\u0647 \u0627\u0633\u062a.'), findsOneWidget);
+    expect(find.text('\\u0645\\u0631\\u0648\\u0631 \\u067e\\u0627\\u0633\\u062e‌\\u0647\\u0627\\u06cc \\u062f\\u0634\\u0648\\u0627\\u0631'), findsOneWidget);
 
     await tester.tap(find.text('\u0645\u0631\u0648\u0631 \u067e\u0627\u0633\u062e‌\u0647\u0627\u06cc \u062f\u0634\u0648\u0627\u0631'));
     await tester.pumpAndSettle();

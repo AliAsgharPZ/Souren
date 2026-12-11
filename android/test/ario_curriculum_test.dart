@@ -26,7 +26,7 @@ void main() {
   test('Ario difficulty is 1-100 while stage count grows with dictionary content', () async {
     final dictionary = await Dictionary.load();
     final curriculum = await ArioCurriculum.load();
-    expect(dictionary.entries, hasLength(552));
+    expect(dictionary.entries, hasLength(616));
     expect(curriculum.stages.length, (dictionary.entries.length / 5).ceil());
     expect(curriculum.stages.length, greaterThan(100));
     final byWord = {for (final entry in dictionary.entries) entry.ar: entry};
@@ -51,7 +51,7 @@ void main() {
       expect(exercises, isNotEmpty);
       expect(exercises.every((exercise) => lesson.entryIds.contains(exercise.entryId)), isTrue);
     }
-    expect(learnedIds, hasLength(552));
-    expect(learnedIds.toSet(), hasLength(552));
+    expect(learnedIds, hasLength(616));
+    expect(learnedIds.toSet(), hasLength(616));
   });
 }

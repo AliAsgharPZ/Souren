@@ -4,13 +4,13 @@ import 'package:souren/data/store.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('bundled dictionary matches the canonical 586-word source', () async {
+  test('bundled dictionary matches the canonical 616-word source', () async {
     final dictionary = await Dictionary.load();
 
-    expect(dictionary.entries, hasLength(586));
-    expect(dictionary.pairCount, 586);
+    expect(dictionary.entries, hasLength(616));
+    expect(dictionary.pairCount, 616);
     expect(dictionary.entries.every((entry) => entry.level >= 1 && entry.level <= 100), isTrue);
-    expect(dictionary.entries.map((entry) => entry.ar).toSet(), hasLength(586));
+    expect(dictionary.entries.map((entry) => entry.ar).toSet(), hasLength(616));
 
     final byWord = {for (final entry in dictionary.entries) entry.ar: entry};
     expect(byWord['\u0643\u062a\u0627\u0628']?.fa, ['\u06a9\u062a\u0627\u0628', '\u062f\u0641\u062a\u0631']);
