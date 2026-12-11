@@ -81,10 +81,8 @@ class _LiquidGlassState extends State<LiquidGlass> {
   @override
   Widget build(BuildContext context) {
     final shader = _shader;
-    final bool useShader =
-        ui.ImageFilter.isShaderFilterSupported && shader != null;
     final ui.ImageFilter glassFilter;
-    if (useShader) {
+    if (ui.ImageFilter.isShaderFilterSupported && shader != null) {
       final dpr = MediaQuery.devicePixelRatioOf(context);
       shader.getUniformFloat('u_touch', 0).set(_touch.dx);
       shader.getUniformFloat('u_touch', 1).set(_touch.dy);
