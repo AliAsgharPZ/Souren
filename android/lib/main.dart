@@ -1904,7 +1904,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                       children: [
                         Icon(LucideIcons.award, color: pal.sel, size: 48),
                         const SizedBox(height: 12),
-                        Text('پایان چالش', style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800)),
+                        Text(isGhostBattle ? 'پایان نبرد شبح' : 'پایان چالش', style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 12),
                         Text('امتیاز: ${faNum(_score)}', style: TextStyle(color: pal.sel, fontSize: 30, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 8),
