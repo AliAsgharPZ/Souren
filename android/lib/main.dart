@@ -2541,7 +2541,6 @@ class _ShellState extends State<Shell> {
   Future<List<Map<String, dynamic>>>? _homePoems;
   Future<List<Map<String, dynamic>>>? _homeBooks;
   Future<List<Map<String, dynamic>>>? _savedBookCatalog;
-  int _metricIndex = 0;
   int _likedFilter = 0; // words, proverbs, poems, books, roots
   int _favoritesFilter = 0; // words, proverbs, poems, books, roots
   final ValueNotifier<int> _savedFilterDirection = ValueNotifier<int>(1);
@@ -3259,209 +3258,156 @@ class _ShellState extends State<Shell> {
   }
 
   // ---------- پیشگاه ----------
-  Widget _home(Dictionary d) {
-    final allWords = d.entries.where((e) => e.hasFa).toList();
-    final results = query.isEmpty
-        ? allWords
-        : d.entries
-            .where(
-              (e) =>
-                  e.ar.contains(query) || e.fa.any((f) => f.contains(query)),
-            )
-            .toList();
+  void _openHomeCollection(Dictionary d, int collection) {
+    _searchFocus.unfocus();
+    setState(() {
+      _homeCollection = collection;
+      query = '';
+      _searchCtl.clear();
+      _homePoems = null;
+      if (collection == 2) _homePoets = _loadHomePoets();
+      if (collection == 3) _homeBooks = GanjoorData.bookCatalog();
+    });
+    _open(_homeCollectionPage(d));
+  }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const topItemGap = 18.0;
-        const searchH = 58.0;
-        // Keep the logo, search capsule, and collection content on one
-        // consistent vertical rhythm.
-        const logoBottom = 104.0;
-        const searchTop = 116.0;
-        const contentTop = searchTop + searchH + topItemGap;
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-          child: Stack(
-            children: [
-              Column(
+  Widget _home(Dictionary d) {
+    final sections = <(IconData, String, String, int?)>[
+      (LucideIcons.fileText, 'واژه‌ها', 'دیکشنری عربی به فارسی', 0),
+      (LucideIcons.fileText, 'پندواژه‌ها', 'ضرب‌المثل‌ها و پندهای فارسی', 1),
+      (LucideIcons.users, 'شاعران', 'زندگی و آثار شاعران', 2),
+      (LucideIcons.archive, 'کتاب‌ها', 'کتابخانهٔ آثار ادبی', 3),
+      (LucideIcons.pencil, 'شعرها', 'جست‌وجو و خواندن شعر', 4),
+      (LucideIcons.grid3x3, 'دسته‌بندی واژگان', 'واژه‌ها بر پایهٔ زمینه و موضوع', null),
+      (LucideIcons.type, 'ابزارهای زبان', 'درست‌نویسی، ریشه‌شناسی و ابزارها', null),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, kNavClearance),
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          const SourenLogo(width: 116, animate: false),
+          const SizedBox(height: 28),
+          Pressable(
+            onTap: () => _openHomeCollection(d, 0),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+              decoration: BoxDecoration(
+                color: pal.cardC,
+                borderRadius: BorderRadius.circular(capR(58)),
+              ),
+              child: Row(
+                textDirection: TextDirection.rtl,
                 children: [
-                  const SizedBox(height: contentTop),
+                  Icon(LucideIcons.search, color: pal.accent, size: 21),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Padding(
-                      // End the home viewport above the floating nav bar.
-                      padding: EdgeInsets.only(bottom: _searchFocused ? 0 : kNavClearance),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    child: Text(
+                      'جست‌وجو در گنجینه‌ها',
+                      style: TextStyle(color: pal.muted, fontSize: 14.5),
+                    ),
+                  ),
+                  Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              'گنجینه‌ها و بخش‌ها',
+              style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.only(bottom: 8),
+              itemCount: sections.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.48,
+              ),
+              itemBuilder: (context, index) {
+                final section = sections[index];
+                return Enter(
+                  index: index,
+                  child: Pressable(
+                    onTap: () {
+                      final collection = section.$4;
+                      if (collection != null) {
+                        _openHomeCollection(d, collection);
+                      } else if (index == 5) {
+                        _open(_categoriesPage(d));
+                      } else {
+                        _go(2);
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                      decoration: BoxDecoration(
+                        color: pal.pillC,
+                        borderRadius: BorderRadius.circular(capR(52)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Expanded(
-                            child: Padding(
-                              // Keep the list just a little shorter than the action column;
-                              // in search mode let it use the full screen height.
-                              padding: EdgeInsets.only(bottom: _searchFocused ? 0 : 5),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _homeCollectionHeader(),
-                                  const SizedBox(height: 6),
-                                  Expanded(
-                                    child: AnimatedSwitcher(
-                                      duration: Motion.slow,
-                                      switchInCurve: Motion.spring,
-                                      switchOutCurve: Motion.spring,
-                                      transitionBuilder: (child, animation) {
-                                        final position = Tween<Offset>(
-                                          begin: const Offset(0.10, 0),
-                                          end: Offset.zero,
-                                        ).animate(CurvedAnimation(
-                                          parent: animation,
-                                          curve: Motion.spring,
-                                        ));
-                                        return SlideTransition(
-                                          position: position,
-                                          child: child,
-                                        );
-                                      },
-                                      child: KeyedSubtree(
-                                        key: ValueKey(
-                                          'home-$_homeCollection-$_searchFocused',
-                                        ),
-                                        child: _homeCollectionView(d, results),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          Icon(section.$1, size: 25, color: index == 0 ? pal.accent : pal.ink),
+                          const SizedBox(height: 10),
+                          Text(
+                            section.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: pal.ink, fontSize: 14, fontWeight: FontWeight.w800),
                           ),
-                          AnimatedContainer(
-                            duration: Motion.slow,
-                            curve: Motion.spring,
-                            width: _searchFocused ? 0 : 16,
+                          const SizedBox(height: 4),
+                          Text(
+                            section.$3,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: pal.muted, fontSize: 10.5, height: 1.45),
                           ),
-                          AnimatedContainer(
-                            duration: Motion.slow,
-                            curve: Motion.spring,
-                            width: _searchFocused ? 0 : 124,
-                            child: ClipRect(
-                              child: AnimatedOpacity(
-                                opacity: _searchFocused ? 0 : 1,
-                                duration: Motion.fast,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.topCenter,
-                                  child: SizedBox(
-                                    width: 124,
-                                    child: Column(
-                                      children: [
-                                        _sidePill(
-                                          'گنجینهٔ واژه‌ها',
-                                          () => _open(
-                                            LexiconPage(
-                                              dict: d,
-                                              onTapEntry: _showEntry,
-                                            ),
-                                          ),
-                                        ),
-                                        _sidePill(
-                                          'درست‌نویسی',
-                                          () => _open(CorrectorPage(dict: d)),
-                                        ),
-                                        _sidePill(
-                                          'پندواژه',
-                                          () => _open(_pandvazhePage(d)),
-                                        ),
-                                        _sidePill(
-                                          'واژه‌های تازه',
-                                          () => _open(_freshPage(d)),
-                                        ),
-                                        _sidePill(
-                                          'واژهٔ روز',
-                                          () => _pushPage(_dailyPage(d)),
-                                        ),
-                                        _sidePill(
-                                          'کتابخانهٔ شعر',
-                                          () => _open(_ganjoorPage(d)),
-                                        ),
-                                        _sidePill(
-                                          'ریشه‌شناسی',
-                                          () => _open(EtymologyPage(
-                                            dict: d,
-                                            liked: liked,
-                                            favorites: favorites,
-                                            onToggleLike: _toggleLike,
-                                            onToggleBookmark: _toggleFav,
-                                          )),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        SizedBox(
-                                          height: 118,
-                                          child: _homeMetrics(d),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
                         ],
                       ),
                     ),
                   ),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: logoBottom,
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: SourenLogo(
-                      width: 112,
-                      animate: false,
-                      color: pal.sel,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: searchTop,
-                left: 0,
-                right: 0,
-                child: _searchCapsule(),
-              ),
-              Positioned(
-                top: 20,
-                right: 0,
-                child: AnimatedSwitcher(
-                  duration: Motion.fast,
-                  transitionBuilder: (child, anim) => FadeTransition(
-                    opacity: anim,
-                    child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.82, end: 1).animate(anim),
-                      child: child,
-                    ),
-                  ),
-                  child: _searchFocused
-                      ? IconButton(
-                          key: const ValueKey('back'),
-                          icon: Icon(
-                            LucideIcons.arrowLeft,
-                            color: pal.ink,
-                            size: 24,
-                          ),
-                          onPressed: () => _searchFocus.unfocus(),
-                        )
-                      : const SizedBox.shrink(key: ValueKey('none')),
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+
+  Widget _homeCollectionPage(Dictionary d) {
+    final wordResults = d.entries.where((entry) {
+      if (!entry.hasFa) return false;
+      return query.isEmpty ||
+          entry.ar.contains(query) ||
+          entry.fa.any((meaning) => meaning.contains(query));
+    }).toList(growable: false);
+    return _pageShell(
+      'کاوش در گنجینه‌ها',
+      Padding(
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
+        child: Column(
+          children: [
+            _homeCollectionHeader(),
+            const SizedBox(height: 8),
+            _searchCapsule(),
+            const SizedBox(height: 8),
+            Expanded(child: _homeCollectionView(d, wordResults)),
+          ],
+        ),
+      ),
+      back: true,
     );
   }
 
@@ -3471,12 +3417,14 @@ class _ShellState extends State<Shell> {
       'گنجینۀ پندواژه‌ها',
       'گنجینۀ شاعران',
       'گنجینۀ کتاب‌ها',
+      'گنجینۀ شعرها',
     ];
     const icons = <IconData>[
       Symbols.translate_rounded,
       Symbols.format_quote_rounded,
       Symbols.person_rounded,
       Symbols.menu_book_rounded,
+      Symbols.format_quote_rounded,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3862,7 +3810,8 @@ class _ShellState extends State<Shell> {
             'پندواژه‌ای را جستجو کنید',
             'نام شاعری را جستجو کنید',
             'نام کتابی را جستجو کنید',
-          ][ _homeCollection.clamp(0, 3).toInt()],
+            'عنوان شعر یا نام شاعر را جستجو کنید',
+          ][_homeCollection.clamp(0, 4).toInt()],
           hintStyle: TextStyle(color: pal.muted, fontSize: 14.5),
           prefixIcon: Transform.translate(
             offset: const Offset(-4, 0),
@@ -3892,194 +3841,6 @@ class _ShellState extends State<Shell> {
             borderRadius: BorderRadius.circular(capR(58)),
             borderSide: BorderSide.none,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _homeMetrics(Dictionary d) {
-    return SizedBox(
-      width: 124,
-      child: FutureBuilder<Map<String, int>>(
-        future: GanjoorData.stats(),
-        builder: (context, snapshot) {
-          // Show the last published corpus totals while remote stats load.
-          // Never flash a misleading zero for the poem count.
-          final stats = snapshot.data ?? GanjoorData.fallbackStats;
-          final values = <(String, int)>[
-            ('واژه', d.entries.length),
-            ('برابر', d.pairCount),
-            ('پندواژه', proverbs.length),
-            ('شاعر', stats['poets'] ?? 0),
-            ('کتاب', stats['books'] ?? 0),
-            ('شعر', stats['poems'] ?? 0),
-            ('شخص', stats['people'] ?? 0),
-            ('مکان', stats['locations'] ?? 0),
-            ('آرایه', stats['literaryDevices'] ?? 0),
-            ('مفهوم', stats['literaryConcepts'] ?? 0),
-            ('برچسب ادبی', stats['literaryTags'] ?? 0),
-            ('ریشه', PersianRoots.index(d).length),
-            ('دسته', catOrder.length),
-          ];
-          final selected = _metricIndex % values.length;
-          final item = values[selected];
-          void step(int delta) => setState(() {
-            _metricIndex =
-                (_metricIndex + delta + values.length) % values.length;
-          });
-          return Pressable(
-            onTap: () => step(1),
-            child: GestureDetector(
-              onHorizontalDragEnd: (details) {
-                final velocity = details.primaryVelocity ?? 0;
-                if (velocity.abs() < 80) return;
-                step(velocity < 0 ? 1 : -1);
-              },
-              child: Container(
-                width: double.infinity,
-                height: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: pal.cardC,
-                  borderRadius: BorderRadius.circular(capR(68)),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Center(
-                        child: AnimatedSwitcher(
-                          duration: Motion.base,
-                          switchInCurve: Motion.curve,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) => FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 0.16),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: ScaleTransition(
-                                scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
-                                child: child,
-                              ),
-                            ),
-                          ),
-                          child: FittedBox(
-                            key: ValueKey(item.$2),
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              faNum(item.$2),
-                              textDirection: TextDirection.ltr,
-                              style: TextStyle(
-                                color: pal.ink,
-                                fontSize: 27,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                item.$1,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.clip,
-                                style: TextStyle(
-                                  color: pal.muted,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (var offset = -2; offset <= 2; offset++)
-                                  AnimatedOpacity(
-                                    opacity: offset == 0
-                                        ? 1
-                                        : offset.abs() == 1
-                                            ? .42
-                                            : .2,
-                                    duration: Motion.base,
-                                    curve: Motion.spring,
-                                    child: AnimatedContainer(
-                                      duration: Motion.base,
-                                      curve: Motion.spring,
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 1.5,
-                                      ),
-                                      width: offset == 0
-                                          ? 8
-                                          : offset.abs() == 1
-                                              ? 5
-                                              : 3,
-                                      height: 4,
-                                      decoration: BoxDecoration(
-                                        color: offset == 0
-                                            ? pal.sel
-                                            : pal.faint.withValues(alpha: .55),
-                                        borderRadius: BorderRadius.circular(
-                                          capR(9),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _sidePill(
-    String label,
-    VoidCallback onTap, {
-    bool compact = false,
-  }) {
-    return Pressable(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        alignment: Alignment.center,
-        margin: EdgeInsets.only(bottom: compact ? 0 : 11),
-        padding: EdgeInsets.symmetric(vertical: compact ? 6 : 17),
-        decoration: BoxDecoration(
-          color: pal.pillC,
-          borderRadius: BorderRadius.circular(capR(54)),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          textDirection: TextDirection.rtl,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: pal.ink),
         ),
       ),
     );
