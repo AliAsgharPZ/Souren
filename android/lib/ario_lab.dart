@@ -121,12 +121,12 @@ class ArioWordAudioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: 'پخش تلفظ واژه',
-    onPressed: enabled
+    onPressed: enabled && SettingsStore.current.soundEnabled
         ? () async {
             await SharedFiles.playWordAudio(wordId);
           }
         : null,
-    icon: Icon(LucideIcons.volume2, color: enabled ? color : color.withValues(alpha: .35), size: size),
+    icon: Icon(LucideIcons.volume2, color: enabled && SettingsStore.current.soundEnabled ? color : color.withValues(alpha: .35), size: size),
     visualDensity: VisualDensity.compact,
     padding: const EdgeInsets.all(6),
     constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -180,6 +180,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
             entry.hasFa && (_mode != 3 || _listeningChoices(entry.ar) != null))
         .toList()
       ..shuffle(math.Random());
+    if (!SettingsStore.current.soundEnabled && _mode == 3) return;
     if (pool.isEmpty || (_mode != 3 && pool.length < 2)) return;
     final random = math.Random();
     final count = math.min(widget.mixedChallenge ? 12 : 10, pool.length);
@@ -363,13 +364,13 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   Widget _modeChip(int value, String label) => ChoiceChip(
     label: Text(label),
     selected: _mode == value,
-    onSelected: value == 3 && !widget.soundEnabled
+    onSelected: value == 3 && (!widget.soundEnabled || !SettingsStore.current.soundEnabled)
         ? null
         : (_) => setState(() => _mode = value),
     selectedColor: widget.selectedColor.withValues(alpha: .18),
     backgroundColor: widget.pillColor,
     labelStyle: TextStyle(
-      color: value == 3 && !widget.soundEnabled
+      color: value == 3 && (!widget.soundEnabled || !SettingsStore.current.soundEnabled)
           ? widget.mutedColor
           : _mode == value
               ? widget.selectedColor
