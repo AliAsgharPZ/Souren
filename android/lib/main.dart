@@ -9033,8 +9033,9 @@ class _PoemUsageCard extends StatelessWidget {
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: pal.cardC,
+            color: pal.pillC,
             borderRadius: BorderRadius.circular(capR(54)),
+            border: Border.all(color: pal.div),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
