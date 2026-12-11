@@ -6,7 +6,7 @@ SOURCE = (ROOT / "android" / "lib" / "main.dart").read_text()
 
 
 class ArioPortalNavigationTests(unittest.TestCase):
-    def test_exact_five_tabs_and_page_order(self):
+    def test_exact_six_tabs_and_page_order(self):
         self.assertIn(
             "? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioShop(), _arioProfile(d), _arioSettings()]",
             SOURCE,
@@ -15,6 +15,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
             "(Symbols.home_rounded, '\u067e\u06cc\u0634\u06af\u0627\u0647')",
             "(Symbols.event_note_rounded, '\u0641\u0639\u0627\u0644\u06cc\u062a‌\u0647\u0627')",
             "(Symbols.science_rounded, '\u06a9\u0627\u0631\u06af\u0627\u0647')",
+            "(LucideIcons.shoppingCart, 'فروشگاه')",
             "(Symbols.person_rounded, '\u0646\u0645\u0627\u06cc\u0647')",
             "(Symbols.settings_rounded, '\u067e\u06cc\u06a9\u0631\u0628\u0646\u062f\u06cc')",
         ]
