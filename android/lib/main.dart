@@ -2264,7 +2264,7 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with TickerProviderStateMixin {
   Dictionary? dict;
   Settings settings = SettingsStore.current;
   Set<String> favorites = {};
@@ -2289,6 +2289,8 @@ class _ShellState extends State<Shell> {
   int _likedFilter = 0; // words, proverbs, poems, books, roots
   int _favoritesFilter = 0; // words, proverbs, poems, books, roots
   final ValueNotifier<int> _savedFilterDirection = ValueNotifier<int>(1);
+  late final AnimationController _savedFilterDrag = AnimationController.unbounded(vsync: this)
+    ..addListener(() { if (mounted) setState(() {}); });
 
   // Search focus state (home): the word column expands and the back control appears.
   final _searchCtl = TextEditingController();
@@ -2355,6 +2357,7 @@ class _ShellState extends State<Shell> {
     _searchCtl.dispose();
     _searchFocus.dispose();
     _savedFilterDirection.dispose();
+    _savedFilterDrag.dispose();
     super.dispose();
   }
 
@@ -4166,17 +4169,61 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  Widget _savedFilterContent(int index, Widget content) => AnimatedSwitcher(
-    duration: Motion.base,
-    switchInCurve: Motion.curve,
-    switchOutCurve: Curves.easeInCubic,
-    transitionBuilder: (child, animation) => _SwipePageTransition(
-      animation: animation,
-      direction: _savedFilterDirection,
-      child: child,
+  Widget _savedFilterContent(int index, Widget content) => Transform.translate(
+    offset: Offset(_savedFilterDrag.value, 0),
+    child: AnimatedSwitcher(
+      duration: Motion.base,
+      switchInCurve: Motion.curve,
+      switchOutCurve: Motion.snappy,
+      transitionBuilder: (child, animation) => _SwipePageTransition(
+        animation: animation,
+        direction: _savedFilterDirection,
+        child: child,
+      ),
+      child: KeyedSubtree(key: ValueKey<int>(index), child: content),
     ),
-    child: KeyedSubtree(key: ValueKey<int>(index), child: content),
   );
+
+  void _beginSavedFilterDrag() {
+    _savedFilterDrag.stop();
+  }
+
+  void _updateSavedFilterDrag(double delta) {
+    _savedFilterDrag.value =
+        (_savedFilterDrag.value + delta).clamp(-140.0, 140.0).toDouble();
+  }
+
+  void _endSavedFilterDrag({
+    required bool likedPage,
+    required double velocity,
+  }) {
+    final drag = _savedFilterDrag.value;
+    final effectiveVelocity = velocity.abs() >= 180
+        ? velocity
+        : drag.abs() >= 52
+            ? (drag < 0 ? -180.0 : 180.0)
+            : velocity;
+    final current = likedPage ? _likedFilter : _favoritesFilter;
+    final next = nextRtlSwipeFilterIndex(current, effectiveVelocity, 5);
+    if (next != current) {
+      _savedFilterDirection.value = effectiveVelocity < 0 ? 1 : -1;
+      setState(() {
+        if (likedPage) {
+          _likedFilter = next;
+        } else {
+          _favoritesFilter = next;
+        }
+      });
+    }
+    _savedFilterDrag.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+        _savedFilterDrag.value,
+        0,
+        velocity,
+      ),
+    );
+  }
 
   void _changeSavedFilter({required bool likedPage, required int value}) {
     final current = likedPage ? _likedFilter : _favoritesFilter;
@@ -4193,19 +4240,6 @@ class _ShellState extends State<Shell> {
     });
   }
 
-  void _swipeSavedFilter({required bool likedPage, required double velocity}) {
-    final current = likedPage ? _likedFilter : _favoritesFilter;
-    final next = nextRtlSwipeFilterIndex(current, velocity, 5);
-    if (next == current) return;
-    _savedFilterDirection.value = velocity < 0 ? 1 : -1;
-    setState(() {
-      if (likedPage) {
-        _likedFilter = next;
-      } else {
-        _favoritesFilter = next;
-      }
-    });
-  }
 
   // ---------- پسندیده‌ها ----------
   Widget _likedPage(Dictionary d) {
@@ -4232,9 +4266,12 @@ class _ShellState extends State<Shell> {
     return _pageShell(
       'پسندیده‌ها',
       GestureDetector(
-        onHorizontalDragEnd: (details) {
-          _swipeSavedFilter(likedPage: true, velocity: details.primaryVelocity ?? 0);
-        },
+        onHorizontalDragStart: (_) => _beginSavedFilterDrag(),
+        onHorizontalDragUpdate: (details) => _updateSavedFilterDrag(details.delta.dx),
+        onHorizontalDragEnd: (details) => _endSavedFilterDrag(
+          likedPage: true,
+          velocity: details.primaryVelocity ?? 0,
+        ),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -4305,9 +4342,12 @@ class _ShellState extends State<Shell> {
     return _pageShell(
       'نشان‌شده',
       GestureDetector(
-        onHorizontalDragEnd: (details) {
-          _swipeSavedFilter(likedPage: false, velocity: details.primaryVelocity ?? 0);
-        },
+        onHorizontalDragStart: (_) => _beginSavedFilterDrag(),
+        onHorizontalDragUpdate: (details) => _updateSavedFilterDrag(details.delta.dx),
+        onHorizontalDragEnd: (details) => _endSavedFilterDrag(
+          likedPage: false,
+          velocity: details.primaryVelocity ?? 0,
+        ),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
