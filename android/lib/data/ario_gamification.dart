@@ -134,7 +134,10 @@ class ArioGamificationState {
     ArioAchievement(id: 'topic-fifteen', title: 'کاوشگر موضوعی', description: '۱۵ تمرین از گروه‌های موضوعی انجام بده.'),
   ];
 
-  static const avatarIds = <String>['reader', 'explorer', 'scholar', 'writer', 'thinker'];
+  static const avatarIds = <String>['reader', 'explorer', 'scholar', 'writer', 'thinker', 'special'];
+  static const maxLives = 5;
+  static const maxEnergy = 5;
+  static const energyInterval = Duration(hours: 1);
 
   static const _eventDefinitions = <({
     String id,
@@ -154,6 +157,16 @@ class ArioGamificationState {
   int bestStreak;
   int points;
   int coins;
+  int lives;
+  int energy;
+  int correctStreak;
+  int streakKeepers;
+  int energyUpdatedAt;
+  int doublePointsUntil;
+  String profileFrame;
+  String profileBackground;
+  String colorTheme;
+  final Set<String> ownedShopItems;
   int bestBattleScore;
   List<int> battleBestTrack;
   String avatarId;
@@ -167,13 +180,25 @@ class ArioGamificationState {
     this.bestStreak = 0,
     this.points = 0,
     this.coins = 0,
+    this.lives = maxLives,
+    this.energy = maxEnergy,
+    this.correctStreak = 0,
+    this.streakKeepers = 0,
+    int? energyUpdatedAt,
+    this.doublePointsUntil = 0,
+    this.profileFrame = 'none',
+    this.profileBackground = 'none',
+    this.colorTheme = 'default',
+    Set<String>? ownedShopItems,
     this.bestBattleScore = 0,
     List<int>? battleBestTrack,
     this.avatarId = 'reader',
     this.avatarTone = 0,
     Map<String, ArioDayRecord>? history,
     Set<String>? unlockedAchievements,
-  })  : battleBestTrack = battleBestTrack ?? <int>[],
+  })  : energyUpdatedAt = energyUpdatedAt ?? DateTime.now().millisecondsSinceEpoch,
+        ownedShopItems = ownedShopItems ?? <String>{},
+        battleBestTrack = battleBestTrack ?? <int>[],
         history = history ?? <String, ArioDayRecord>{},
         unlockedAchievements = unlockedAchievements ?? <String>{};
 
@@ -217,6 +242,16 @@ class ArioGamificationState {
       bestStreak: _readInt(json['bestStreak']),
       points: _readInt(json['points']),
       coins: _readInt(json['coins']),
+      lives: _readInt(json['lives']).clamp(0, maxLives).toInt(),
+      energy: _readInt(json['energy']).clamp(0, maxEnergy).toInt(),
+      correctStreak: _readInt(json['correctStreak']),
+      streakKeepers: _readInt(json['streakKeepers']),
+      energyUpdatedAt: _readInt(json['energyUpdatedAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _readInt(json['energyUpdatedAt']),
+      doublePointsUntil: _readInt(json['doublePointsUntil']),
+      profileFrame: json['profileFrame']?.toString() ?? 'none',
+      profileBackground: json['profileBackground']?.toString() ?? 'none',
+      colorTheme: json['colorTheme']?.toString() ?? 'default',
+      ownedShopItems: (json['ownedShopItems'] as List?)?.map((e) => e.toString()).toSet() ?? <String>{},
       bestBattleScore: legacyBest,
       battleBestTrack: battleTrack,
       avatarId: avatarIds.contains(avatar) ? avatar : 'reader',
@@ -232,6 +267,16 @@ class ArioGamificationState {
         'bestStreak': bestStreak,
         'points': points,
         'coins': coins,
+        'lives': lives,
+        'energy': energy,
+        'correctStreak': correctStreak,
+        'streakKeepers': streakKeepers,
+        'energyUpdatedAt': energyUpdatedAt,
+        'doublePointsUntil': doublePointsUntil,
+        'profileFrame': profileFrame,
+        'profileBackground': profileBackground,
+        'colorTheme': colorTheme,
+        'ownedShopItems': ownedShopItems.toList()..sort(),
         'bestBattleScore': bestBattleScore,
         'battleBestTrack': battleBestTrack,
         'avatarId': avatarId,
@@ -264,8 +309,16 @@ class ArioGamificationState {
       currentStreak = 1;
     } else {
       final gap = _dayAsUtc(key).difference(_dayAsUtc(previous)).inDays;
-      currentStreak = gap == 1 ? currentStreak + 1 : 1;
+      if (gap == 1) {
+        currentStreak++;
+      } else if (gap > 1 && streakKeepers > 0) {
+        streakKeepers--;
+        currentStreak++;
+      } else {
+        currentStreak = 1;
+      }
     }
+    coins += 2;
     lastActiveDay = key;
     if (currentStreak > bestStreak) bestStreak = currentStreak;
   }
@@ -298,10 +351,83 @@ class ArioGamificationState {
     if (score > previousTrackBest) {
       battleBestTrack = List<int>.unmodifiable(scoreTrack);
     }
-    points += 20;
+    awardPoints(20);
     coins += 10;
     _trimHistory(date);
     refreshAchievements(knownWords: 0);
+  }
+
+  bool get doublePointsActive => doublePointsUntil > DateTime.now().millisecondsSinceEpoch;
+
+  void awardPoints(int amount) {
+    if (amount <= 0) return;
+    points += doublePointsActive ? amount * 2 : amount;
+  }
+
+  void awardLesson({required bool noMistakes}) {
+    awardPoints(10);
+    coins += 5;
+    if (noMistakes) coins += 5;
+  }
+
+  void awardReview() {
+    awardPoints(5);
+    coins += 2;
+  }
+
+  void refreshEnergy([DateTime? at]) {
+    final now = at ?? DateTime.now();
+    if (energy >= maxEnergy) {
+      energy = maxEnergy;
+      energyUpdatedAt = now.millisecondsSinceEpoch;
+      return;
+    }
+    final previous = DateTime.fromMillisecondsSinceEpoch(energyUpdatedAt);
+    final elapsed = now.difference(previous).inSeconds;
+    if (elapsed < energyInterval.inSeconds) return;
+    final restored = (elapsed ~/ energyInterval.inSeconds).clamp(0, maxEnergy - energy);
+    if (restored <= 0) return;
+    energy += restored;
+    energyUpdatedAt = energy >= maxEnergy
+        ? now.millisecondsSinceEpoch
+        : previous.add(Duration(seconds: restored * energyInterval.inSeconds)).millisecondsSinceEpoch;
+  }
+
+  bool spendEnergy([DateTime? at]) {
+    refreshEnergy(at);
+    if (energy <= 0) return false;
+    energy--;
+    if (energy == maxEnergy - 1) energyUpdatedAt = (at ?? DateTime.now()).millisecondsSinceEpoch;
+    return true;
+  }
+
+  bool spendLife() {
+    if (lives <= 0) return false;
+    lives--;
+    return true;
+  }
+
+  ({bool life, bool energy}) recordAnswer(bool correct, [DateTime? at]) {
+    if (!correct) {
+      correctStreak = 0;
+      spendLife();
+      return (life: false, energy: false);
+    }
+    correctStreak++;
+    var gainedLife = false;
+    var gainedEnergy = false;
+    if (correctStreak % 5 == 0 && lives < maxLives) {
+      lives++;
+      gainedLife = true;
+    }
+    if (correctStreak % 10 == 0) {
+      refreshEnergy(at);
+      if (energy < maxEnergy) {
+        energy++;
+        gainedEnergy = true;
+      }
+    }
+    return (life: gainedLife, energy: gainedEnergy);
   }
 
   void _trimHistory(DateTime date) {
