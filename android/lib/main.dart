@@ -70,10 +70,8 @@ class Pal {
 
 Pal pal = Pal.light;
 
-/// Souren motion tokens: concise, purposeful and driven by direct
-/// manipulation. Keep timings consistent; avoid decorative movement.
-/// Souren's own visual language with purposeful, restrained motion:
-/// short ease-out transitions, subtle press feedback and no decorative bounce.
+/// Shared spring tokens for continuous, interruptible motion. Interactive
+/// controls preserve current position and velocity when their target changes.
 class Motion {
   static const fast = Duration(milliseconds: 220);
   static const base = Duration(milliseconds: 420);
@@ -4294,6 +4292,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           likedPage: true,
           velocity: details.primaryVelocity ?? 0,
         ),
+        onHorizontalDragCancel: () => _endSavedFilterDrag(
+          likedPage: true,
+          velocity: 0,
+        ),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -4369,6 +4371,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         onHorizontalDragEnd: (details) => _endSavedFilterDrag(
           likedPage: false,
           velocity: details.primaryVelocity ?? 0,
+        ),
+        onHorizontalDragCancel: () => _endSavedFilterDrag(
+          likedPage: false,
+          velocity: 0,
         ),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
