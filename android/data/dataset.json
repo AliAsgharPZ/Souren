@@ -1,9 +1,9 @@
 {
- "version": 4,
- "levelingVersion": 1,
- "source": "Canonical 552-entry dictionary with estimated frequency and lexical-difficulty levels; Ario uses the same entries.",
- "arabicCount": 552,
- "pairCount": 552,
+ "version": 5,
+ "levelingVersion": 2,
+ "source": "Canonical 586-entry dictionary; 34 reviewed high-frequency additions. Frequency ranks cite OpenArabic/OpenSubtitles 2018 for nine entries; remaining ranks are curated estimates. Persian equivalents cross-checked against cited bilingual learning dictionaries.",
+ "arabicCount": 586,
+ "pairCount": 586,
  "entries": [
   {
    "ar": "ابتدا",
@@ -15,7 +15,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 47
+   "level": 50
   },
   {
    "ar": "اتفاق",
@@ -28,7 +28,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 69
+   "level": 70
   },
   {
    "ar": "اجازه",
@@ -40,7 +40,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 3
+   "level": 5
   },
   {
    "ar": "اجرا",
@@ -52,7 +52,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 30
+   "level": 34
   },
   {
    "ar": "احتمال",
@@ -64,7 +64,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 15
+   "level": 18
   },
   {
    "ar": "احترام",
@@ -77,7 +77,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 79
+   "level": 81
   },
   {
    "ar": "احتیاج",
@@ -89,7 +89,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 74
+   "level": 76
   },
   {
    "ar": "احساس",
@@ -102,7 +102,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 14
+   "level": 16
   },
   {
    "ar": "اختلاف",
@@ -114,7 +114,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 12
+   "level": 13
   },
   {
    "ar": "اختیار",
@@ -126,7 +126,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 81
+   "level": 82
   },
   {
    "ar": "ارتباط",
@@ -138,7 +138,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 13
+   "level": 14
   },
   {
    "ar": "اساس",
@@ -151,7 +151,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 4
+   "level": 5
   },
   {
    "ar": "استعداد",
@@ -177,7 +177,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 80
+   "level": 81
   },
   {
    "ar": "اصل",
@@ -190,7 +190,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 2
+   "level": 4
   },
   {
    "ar": "اصول",
@@ -202,7 +202,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 31
+   "level": 35
   },
   {
    "ar": "اطراف",
@@ -214,7 +214,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 49
+   "level": 52
   },
   {
    "ar": "اطلاع",
@@ -226,7 +226,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 9
+   "level": 11
   },
   {
    "ar": "اطلاعات",
@@ -238,7 +238,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 20
+   "level": 23
   },
   {
    "ar": "اعتبار",
@@ -251,7 +251,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 80
+   "level": 81
   },
   {
    "ar": "اعتراض",
@@ -276,7 +276,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 14
+   "level": 17
   },
   {
    "ar": "افتخار",
@@ -289,7 +289,7 @@
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 88
+   "level": 89
   },
   {
    "ar": "افراد",
@@ -302,7 +302,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 8
+   "level": 9
   },
   {
    "ar": "اقدام",
@@ -315,7 +315,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 13
+   "level": 15
   },
   {
    "ar": "امتحان",
@@ -327,7 +327,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 24
+   "level": 27
   },
   {
    "ar": "امکان",
@@ -340,7 +340,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 9
+   "level": 11
   },
   {
    "ar": "انتخاب",
@@ -352,7 +352,7 @@
    "difficultyScore": 45,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 29
+   "level": 33
   },
   {
    "ar": "انتظار",
@@ -364,7 +364,7 @@
    "difficultyScore": 45,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 29
+   "level": 33
   },
   {
    "ar": "انسان",
@@ -377,7 +377,7 @@
    "difficultyScore": 42,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 18
+   "level": 21
   },
   {
    "ar": "انواع",
@@ -389,7 +389,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 91
+   "level": 92
   },
   {
    "ar": "اهمیت",
@@ -402,7 +402,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 9
+   "level": 11
   },
   {
    "ar": "اولاد",
@@ -414,7 +414,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 50
+   "level": 53
   },
   {
    "ar": "ایراد",
@@ -426,7 +426,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 50
+   "level": 53
   },
   {
    "ar": "ایمان",
@@ -438,7 +438,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 85
+   "level": 86
   },
   {
    "ar": "باطل",
@@ -451,7 +451,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 41
+   "level": 45
   },
   {
    "ar": "بحث",
@@ -463,7 +463,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 4
+   "level": 6
   },
   {
    "ar": "برکت",
@@ -476,7 +476,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 42
+   "level": 45
   },
   {
    "ar": "بنا",
@@ -488,7 +488,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 2
+   "level": 3
   },
   {
    "ar": "بیان",
@@ -501,7 +501,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 10
+   "level": 11
   },
   {
    "ar": "بلا",
@@ -514,7 +514,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 26
+   "level": 30
   },
   {
    "ar": "باقی",
@@ -527,7 +527,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 44
+   "level": 47
   },
   {
    "ar": "بشر",
@@ -540,7 +540,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 26
+   "level": 30
   },
   {
    "ar": "تاریخ",
@@ -553,7 +553,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 13
+   "level": 15
   },
   {
    "ar": "تجارت",
@@ -565,7 +565,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 25
+   "level": 29
   },
   {
    "ar": "تحقیق",
@@ -575,10 +575,10 @@
    ],
    "concept": "",
    "frequencyRankEstimate": 143,
-   "difficultyScore": 41,
+   "difficultyScore": 43,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 24
+   "level": 31
   },
   {
    "ar": "تربیت",
@@ -590,7 +590,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 85
+   "level": 86
   },
   {
    "ar": "ترتیب",
@@ -603,7 +603,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 10
+   "level": 11
   },
   {
    "ar": "تسلیم",
@@ -616,7 +616,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 64
+   "level": 66
   },
   {
    "ar": "تشکر",
@@ -629,7 +629,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 7
+   "level": 8
   },
   {
    "ar": "تصمیم",
@@ -642,7 +642,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 12
+   "level": 14
   },
   {
    "ar": "تصویر",
@@ -654,7 +654,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 8
+   "level": 10
   },
   {
    "ar": "تعجب",
@@ -666,7 +666,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 45
+   "level": 48
   },
   {
    "ar": "تعریف",
@@ -679,7 +679,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 79
+   "level": 80
   },
   {
    "ar": "تعطیل",
@@ -691,7 +691,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 52
+   "level": 55
   },
   {
    "ar": "تعلیم",
@@ -703,7 +703,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 19
+   "level": 22
   },
   {
    "ar": "تفاوت",
@@ -715,7 +715,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 8
+   "level": 10
   },
   {
    "ar": "تقسیم",
@@ -728,7 +728,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 70
+   "level": 71
   },
   {
    "ar": "تکلیف",
@@ -741,7 +741,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 90
+   "level": 91
   },
   {
    "ar": "تمام",
@@ -754,7 +754,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 7
+   "level": 8
   },
   {
    "ar": "تمرین",
@@ -766,7 +766,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 19
+   "level": 22
   },
   {
    "ar": "توجه",
@@ -779,7 +779,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 7
+   "level": 9
   },
   {
    "ar": "توضیح",
@@ -792,7 +792,7 @@
    "difficultyScore": 37,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 20
+   "level": 23
   },
   {
    "ar": "توقع",
@@ -804,7 +804,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 38
+   "level": 41
   },
   {
    "ar": "تولید",
@@ -817,7 +817,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 12
+   "level": 14
   },
   {
    "ar": "ثابت",
@@ -830,7 +830,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 44
+   "level": 47
   },
   {
    "ar": "ثروت",
@@ -842,7 +842,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 24
+   "level": 28
   },
   {
    "ar": "ثانیه",
@@ -854,7 +854,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 60
+   "level": 62
   },
   {
    "ar": "جامعه",
@@ -867,7 +867,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 24
+   "level": 28
   },
   {
    "ar": "جدول",
@@ -879,7 +879,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 66
+   "level": 67
   },
   {
    "ar": "جزء",
@@ -892,7 +892,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 26
+   "level": 30
   },
   {
    "ar": "جلسه",
@@ -904,7 +904,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 4
+   "level": 6
   },
   {
    "ar": "جماعت",
@@ -917,7 +917,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 24
+   "level": 28
   },
   {
    "ar": "جمعیت",
@@ -930,7 +930,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 25
+   "level": 29
   },
   {
    "ar": "جنس",
@@ -942,7 +942,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 3
+   "level": 4
   },
   {
    "ar": "جهت",
@@ -955,7 +955,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 5
+   "level": 6
   },
   {
    "ar": "جواب",
@@ -967,7 +967,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 2
+   "level": 3
   },
   {
    "ar": "جواهر",
@@ -979,7 +979,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 53
+   "level": 56
   },
   {
    "ar": "حادثه",
@@ -992,7 +992,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 70
+   "level": 71
   },
   {
    "ar": "حال",
@@ -1005,7 +1005,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 2
+   "level": 3
   },
   {
    "ar": "حاضر",
@@ -1017,7 +1017,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 38
+   "level": 42
   },
   {
    "ar": "حافظه",
@@ -1029,7 +1029,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 78
+   "level": 79
   },
   {
    "ar": "حاکم",
@@ -1041,7 +1041,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 67
+   "level": 68
   },
   {
    "ar": "حرکت",
@@ -1053,7 +1053,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 5
+   "level": 7
   },
   {
    "ar": "حساب",
@@ -1065,7 +1065,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 16
+   "level": 18
   },
   {
    "ar": "حقیقت",
@@ -1074,10 +1074,10 @@
    ],
    "concept": "",
    "frequencyRankEstimate": 163,
-   "difficultyScore": 30,
+   "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 14
+   "level": 19
   },
   {
    "ar": "حکومت",
@@ -1089,7 +1089,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 21
+   "level": 24
   },
   {
    "ar": "حل",
@@ -1102,7 +1102,7 @@
    "difficultyScore": 19,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 18
+   "level": 20
   },
   {
    "ar": "حمایت",
@@ -1114,7 +1114,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 10
+   "level": 12
   },
   {
    "ar": "حیوان",
@@ -1126,7 +1126,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 16
+   "level": 19
   },
   {
    "ar": "حدود",
@@ -1138,7 +1138,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 33
+   "level": 37
   },
   {
    "ar": "حرارت",
@@ -1151,7 +1151,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 79
+   "level": 80
   },
   {
    "ar": "حرف",
@@ -1163,7 +1163,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 6
+   "level": 7
   },
   {
    "ar": "حق",
@@ -1176,7 +1176,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "riyadh_top100",
    "frequencyBand": "بسیار رایج",
-   "level": 1
+   "level": 2
   },
   {
    "ar": "حکم",
@@ -1189,7 +1189,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 15
+   "level": 18
   },
   {
    "ar": "حمله",
@@ -1202,7 +1202,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 9
+   "level": 10
   },
   {
    "ar": "خبر",
@@ -1214,7 +1214,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 3
+   "level": 4
   },
   {
    "ar": "ختم",
@@ -1226,7 +1226,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 27
+   "level": 31
   },
   {
    "ar": "خدمت",
@@ -1238,7 +1238,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 14
+   "level": 16
   },
   {
    "ar": "خزانه",
@@ -1250,7 +1250,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 78
+   "level": 79
   },
   {
    "ar": "خصوصیت",
@@ -1275,7 +1275,7 @@
    "difficultyScore": 25,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 30
+   "level": 34
   },
   {
    "ar": "خلاصه",
@@ -1287,7 +1287,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 18
+   "level": 21
   },
   {
    "ar": "دقیقه",
@@ -1295,11 +1295,11 @@
     "دم"
    ],
    "concept": "",
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 61
+   "level": 75
   },
   {
    "ar": "دلیل",
@@ -1312,7 +1312,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 10
+   "level": 12
   },
   {
    "ar": "دنیا",
@@ -1325,7 +1325,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 63
+   "level": 64
   },
   {
    "ar": "دین",
@@ -1337,7 +1337,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 13
+   "level": 15
   },
   {
    "ar": "ذکر",
@@ -1349,7 +1349,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 37
+   "level": 40
   },
   {
    "ar": "ذوق",
@@ -1362,7 +1362,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 62
+   "level": 64
   },
   {
    "ar": "ذات",
@@ -1375,7 +1375,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 44
+   "level": 47
   },
   {
    "ar": "ذخیره",
@@ -1387,7 +1387,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 87
+   "level": 88
   },
   {
    "ar": "ذهن",
@@ -1400,7 +1400,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 15
+   "level": 17
   },
   {
    "ar": "راحت",
@@ -1412,7 +1412,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 7
+   "level": 9
   },
   {
    "ar": "رابطه",
@@ -1425,7 +1425,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 6
+   "level": 7
   },
   {
    "ar": "رسم",
@@ -1438,7 +1438,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 6
+   "level": 8
   },
   {
    "ar": "رضایت",
@@ -1451,7 +1451,7 @@
    "difficultyScore": 37,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 25
+   "level": 29
   },
   {
    "ar": "رقم",
@@ -1463,7 +1463,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 56
+   "level": 59
   },
   {
    "ar": "رکود",
@@ -1475,7 +1475,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 46
+   "level": 49
   },
   {
    "ar": "زحمت",
@@ -1487,7 +1487,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 33
+   "level": 37
   },
   {
    "ar": "زیارت",
@@ -1499,7 +1499,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 86
+   "level": 87
   },
   {
    "ar": "ساعت",
@@ -1512,7 +1512,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 11
+   "level": 13
   },
   {
    "ar": "سبب",
@@ -1525,7 +1525,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 1
+   "level": 3
   },
   {
    "ar": "سرعت",
@@ -1538,7 +1538,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 11
+   "level": 13
   },
   {
    "ar": "سطح",
@@ -1550,7 +1550,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 4
+   "level": 5
   },
   {
    "ar": "سعادت",
@@ -1563,7 +1563,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 64
+   "level": 66
   },
   {
    "ar": "سفر",
@@ -1576,7 +1576,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 2
+   "level": 3
   },
   {
    "ar": "سلامت",
@@ -1588,7 +1588,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 12
+   "level": 14
   },
   {
    "ar": "سلطنت",
@@ -1601,7 +1601,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 90
+   "level": 91
   },
   {
    "ar": "سوال",
@@ -1613,7 +1613,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 2
+   "level": 4
   },
   {
    "ar": "شخص",
@@ -1626,7 +1626,7 @@
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 8
+   "level": 10
   },
   {
    "ar": "شرط",
@@ -1639,7 +1639,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 6
+   "level": 8
   },
   {
    "ar": "شریک",
@@ -1652,7 +1652,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 42
+   "level": 45
   },
   {
    "ar": "شغل",
@@ -1665,7 +1665,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 15
+   "level": 17
   },
   {
    "ar": "شکل",
@@ -1677,7 +1677,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 4
+   "level": 5
   },
   {
    "ar": "شهادت",
@@ -1689,7 +1689,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 87
+   "level": 88
   },
   {
    "ar": "شهرت",
@@ -1702,7 +1702,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 42
+   "level": 45
   },
   {
    "ar": "شهوت",
@@ -1714,7 +1714,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 46
+   "level": 49
   },
   {
    "ar": "صبر",
@@ -1727,7 +1727,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 11
+   "level": 13
   },
   {
    "ar": "صحبت",
@@ -1740,7 +1740,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 17
+   "level": 19
   },
   {
    "ar": "صحت",
@@ -1753,7 +1753,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 56
+   "level": 58
   },
   {
    "ar": "صداقت",
@@ -1766,7 +1766,7 @@
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 83
+   "level": 84
   },
   {
    "ar": "صنعت",
@@ -1778,7 +1778,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 46
+   "level": 49
   },
   {
    "ar": "صورت",
@@ -1790,7 +1790,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 7
+   "level": 9
   },
   {
    "ar": "صفحه",
@@ -1802,7 +1802,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 20
+   "level": 23
   },
   {
    "ar": "صفت",
@@ -1814,7 +1814,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 5
+   "level": 6
   },
   {
    "ar": "ضرر",
@@ -1827,7 +1827,7 @@
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 10
+   "level": 12
   },
   {
    "ar": "ضرورت",
@@ -1839,7 +1839,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 18
+   "level": 20
   },
   {
    "ar": "ضعیف",
@@ -1852,7 +1852,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 16
+   "level": 19
   },
   {
    "ar": "ضمانت",
@@ -1864,7 +1864,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 89
+   "level": 90
   },
   {
    "ar": "ضمیر",
@@ -1877,7 +1877,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 69
+   "level": 70
   },
   {
    "ar": "طبع",
@@ -1889,7 +1889,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 29
+   "level": 34
   },
   {
    "ar": "طبیعت",
@@ -1901,7 +1901,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 20
+   "level": 23
   },
   {
    "ar": "طرف",
@@ -1914,7 +1914,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 8
+   "level": 9
   },
   {
    "ar": "طلب",
@@ -1927,7 +1927,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 14
+   "level": 17
   },
   {
    "ar": "طول",
@@ -1939,7 +1939,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 5
+   "level": 6
   },
   {
    "ar": "ظاهر",
@@ -1952,7 +1952,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 17
+   "level": 19
   },
   {
    "ar": "ظرف",
@@ -1964,7 +1964,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 28
+   "level": 32
   },
   {
    "ar": "ظلم",
@@ -1977,7 +1977,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 21
+   "level": 25
   },
   {
    "ar": "ظهور",
@@ -1989,7 +1989,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 40
+   "level": 43
   },
   {
    "ar": "عادت",
@@ -2002,7 +2002,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 19
+   "level": 22
   },
   {
    "ar": "عالم",
@@ -2015,7 +2015,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 6
+   "level": 7
   },
   {
    "ar": "عامل",
@@ -2028,7 +2028,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 63
+   "level": 64
   },
   {
    "ar": "عبارت",
@@ -2041,7 +2041,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 79
+   "level": 80
   },
   {
    "ar": "عجیب",
@@ -2054,7 +2054,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 42
+   "level": 46
   },
   {
    "ar": "عدالت",
@@ -2066,7 +2066,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 25
+   "level": 29
   },
   {
    "ar": "عدد",
@@ -2078,7 +2078,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 16
+   "level": 18
   },
   {
    "ar": "عذر",
@@ -2090,7 +2090,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 28
+   "level": 32
   },
   {
    "ar": "عزت",
@@ -2102,7 +2102,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 23
+   "level": 26
   },
   {
    "ar": "عشق",
@@ -2114,7 +2114,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 12
+   "level": 14
   },
   {
    "ar": "عصر",
@@ -2127,7 +2127,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 8
+   "level": 10
   },
   {
    "ar": "عقل",
@@ -2139,7 +2139,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 12
+   "level": 14
   },
   {
    "ar": "علاقه",
@@ -2152,7 +2152,7 @@
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 83
+   "level": 84
   },
   {
    "ar": "علت",
@@ -2165,7 +2165,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 27
+   "level": 31
   },
   {
    "ar": "علم",
@@ -2177,7 +2177,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 17
+   "level": 20
   },
   {
    "ar": "عمر",
@@ -2190,7 +2190,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 10
+   "level": 11
   },
   {
    "ar": "عمل",
@@ -2216,7 +2216,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 20
+   "level": 24
   },
   {
    "ar": "عید",
@@ -2228,7 +2228,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 6
+   "level": 8
   },
   {
    "ar": "غریب",
@@ -2241,7 +2241,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 18
+   "level": 21
   },
   {
    "ar": "غرض",
@@ -2254,7 +2254,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 62
+   "level": 64
   },
   {
    "ar": "غصه",
@@ -2266,7 +2266,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 37
+   "level": 41
   },
   {
    "ar": "غلط",
@@ -2278,7 +2278,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 9
+   "level": 10
   },
   {
    "ar": "غنی",
@@ -2290,7 +2290,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 28
+   "level": 32
   },
   {
    "ar": "فرصت",
@@ -2302,7 +2302,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 11
+   "level": 13
   },
   {
    "ar": "فرض",
@@ -2314,7 +2314,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 37
+   "level": 41
   },
   {
    "ar": "فساد",
@@ -2326,7 +2326,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 11
+   "level": 13
   },
   {
    "ar": "فصل",
@@ -2339,7 +2339,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 16
+   "level": 18
   },
   {
    "ar": "فضا",
@@ -2352,7 +2352,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 18
+   "level": 21
   },
   {
    "ar": "فقط",
@@ -2365,7 +2365,7 @@
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 13
+   "level": 16
   },
   {
    "ar": "ابد",
@@ -2378,7 +2378,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 26
+   "level": 30
   },
   {
    "ar": "ابدی",
@@ -2391,7 +2391,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 41
+   "level": 44
   },
   {
    "ar": "ابهام",
@@ -2404,7 +2404,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 63
+   "level": 64
   },
   {
    "ar": "اتحاد",
@@ -2417,7 +2417,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 63
+   "level": 65
   },
   {
    "ar": "اثاث",
@@ -2425,11 +2425,11 @@
     "لوازم خانه"
    ],
    "concept": "",
-   "frequencyRankEstimate": 474,
-   "difficultyScore": 26,
+   "frequencyRankEstimate": 496,
+   "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 38
+   "level": 50
   },
   {
    "ar": "اثر",
@@ -2442,7 +2442,7 @@
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 14
+   "level": 16
   },
   {
    "ar": "اجابت",
@@ -2454,7 +2454,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 48
+   "level": 51
   },
   {
    "ar": "اجتماع",
@@ -2478,7 +2478,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 48
+   "level": 51
   },
   {
    "ar": "احتراز",
@@ -2490,7 +2490,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 74
+   "level": 75
   },
   {
    "ar": "احداث",
@@ -2502,7 +2502,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 58
+   "level": 61
   },
   {
    "ar": "احساسات",
@@ -2514,7 +2514,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 91
+   "level": 92
   },
   {
    "ar": "اخبار",
@@ -2526,7 +2526,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 77
+   "level": 78
   },
   {
    "ar": "اختراع",
@@ -2538,7 +2538,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 81
+   "level": 82
   },
   {
    "ar": "اختصار",
@@ -2550,7 +2550,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 81
+   "level": 82
   },
   {
    "ar": "اخلاق",
@@ -2563,7 +2563,7 @@
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 36
+   "level": 40
   },
   {
    "ar": "اداره",
@@ -2575,7 +2575,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 24
+   "level": 27
   },
   {
    "ar": "ادامه",
@@ -2588,7 +2588,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 20
+   "level": 24
   },
   {
    "ar": "ادب",
@@ -2601,7 +2601,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 21
+   "level": 24
   },
   {
    "ar": "ادعا",
@@ -2614,7 +2614,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 16
+   "level": 18
   },
   {
    "ar": "اذیت",
@@ -2626,7 +2626,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 15
+   "level": 17
   },
   {
    "ar": "اراده",
@@ -2638,7 +2638,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 17
+   "level": 20
   },
   {
    "ar": "ارث",
@@ -2650,7 +2650,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 17
+   "level": 19
   },
   {
    "ar": "ارقام",
@@ -2662,7 +2662,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 88
+   "level": 89
   },
   {
    "ar": "استثنا",
@@ -2698,7 +2698,7 @@
    "difficultyScore": 55,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 88
+   "level": 89
   },
   {
    "ar": "استعمار",
@@ -2722,7 +2722,7 @@
    "difficultyScore": 49,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 76
+   "level": 78
   },
   {
    "ar": "استقلال",
@@ -2758,7 +2758,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 71
+   "level": 72
   },
   {
    "ar": "اسم",
@@ -2770,7 +2770,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 1
+   "level": 2
   },
   {
    "ar": "اشاره",
@@ -2782,7 +2782,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 19
+   "level": 22
   },
   {
    "ar": "اشتراک",
@@ -2794,7 +2794,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 75
+   "level": 76
   },
   {
    "ar": "اصالت",
@@ -2806,7 +2806,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 49
+   "level": 52
   },
   {
    "ar": "اصرار",
@@ -2818,7 +2818,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 49
+   "level": 52
   },
   {
    "ar": "اصطلاح",
@@ -2843,7 +2843,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 23
+   "level": 27
   },
   {
    "ar": "اطاعت",
@@ -2855,7 +2855,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 19
+   "level": 23
   },
   {
    "ar": "اظهار",
@@ -2867,7 +2867,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 28
+   "level": 32
   },
   {
    "ar": "اعتدال",
@@ -2879,7 +2879,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 75
+   "level": 77
   },
   {
    "ar": "اعتراف",
@@ -2892,7 +2892,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 28
+   "level": 33
   },
   {
    "ar": "اعتصاب",
@@ -2916,7 +2916,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 84
+   "level": 85
   },
   {
    "ar": "اعدام",
@@ -2940,7 +2940,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 49
+   "level": 52
   },
   {
    "ar": "اعصاب",
@@ -2965,7 +2965,7 @@
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 83
+   "level": 84
   },
   {
    "ar": "اعلام",
@@ -2977,7 +2977,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 71
+   "level": 72
   },
   {
    "ar": "آفت",
@@ -2989,7 +2989,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 21
+   "level": 25
   },
   {
    "ar": "افق",
@@ -3001,7 +3001,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 36
+   "level": 40
   },
   {
    "ar": "اقامت",
@@ -3013,7 +3013,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 59
+   "level": 61
   },
   {
    "ar": "اقتصاد",
@@ -3025,7 +3025,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 36
+   "level": 40
   },
   {
    "ar": "اقلیت",
@@ -3049,7 +3049,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 59
+   "level": 61
   },
   {
    "ar": "التماس",
@@ -3062,7 +3062,7 @@
    "difficultyScore": 46,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 94
+   "level": 95
   },
   {
    "ar": "التهاب",
@@ -3088,7 +3088,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 41
+   "level": 44
   },
   {
    "ar": "امارت",
@@ -3100,7 +3100,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 85
+   "level": 86
   },
   {
    "ar": "امانت",
@@ -3112,7 +3112,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 50
+   "level": 53
   },
   {
    "ar": "امتیاز",
@@ -3124,7 +3124,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 76
+   "level": 77
   },
   {
    "ar": "امداد",
@@ -3137,7 +3137,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 64
+   "level": 65
   },
   {
    "ar": "ابتلا",
@@ -3161,7 +3161,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 70
+   "level": 71
   },
   {
    "ar": "اثبات",
@@ -3174,7 +3174,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 70
+   "level": 71
   },
   {
    "ar": "اجاره",
@@ -3186,7 +3186,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 70
+   "level": 71
   },
   {
    "ar": "احیا",
@@ -3198,7 +3198,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 30
+   "level": 34
   },
   {
    "ar": "اختتام",
@@ -3223,7 +3223,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 79
+   "level": 80
   },
   {
    "ar": "ارادت",
@@ -3236,7 +3236,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 63
+   "level": 65
   },
   {
    "ar": "ارتجاع",
@@ -3248,7 +3248,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 74
+   "level": 76
   },
   {
    "ar": "ارتفاع",
@@ -3260,7 +3260,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 74
+   "level": 76
   },
   {
    "ar": "ارتکاب",
@@ -3272,7 +3272,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 75
+   "level": 76
   },
   {
    "ar": "ارزاق",
@@ -3284,7 +3284,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 77
+   "level": 79
   },
   {
    "ar": "استحقاق",
@@ -3292,11 +3292,11 @@
     "شایستگی"
    ],
    "concept": "",
-   "frequencyRankEstimate": 788,
-   "difficultyScore": 49,
+   "frequencyRankEstimate": 810,
+   "difficultyScore": 51,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 98
+   "level": 99
   },
   {
    "ar": "استدعا",
@@ -3308,7 +3308,7 @@
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 92
+   "level": 93
   },
   {
    "ar": "استرداد",
@@ -3320,7 +3320,7 @@
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 96
+   "level": 97
   },
   {
    "ar": "استفاده",
@@ -3332,7 +3332,7 @@
    "difficultyScore": 47,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 69
+   "level": 70
   },
   {
    "ar": "استمرار",
@@ -3369,7 +3369,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 41
+   "level": 44
   },
   {
    "ar": "اشباع",
@@ -3382,7 +3382,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 64
+   "level": 65
   },
   {
    "ar": "اشتغال",
@@ -3406,7 +3406,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 48
+   "level": 51
   },
   {
    "ar": "اضطراب",
@@ -3418,7 +3418,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 36
+   "level": 39
   },
   {
    "ar": "اطمینان",
@@ -3430,7 +3430,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 40
+   "level": 44
   },
   {
    "ar": "اعانه",
@@ -3442,7 +3442,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 71
+   "level": 72
   },
   {
    "ar": "اعتنا",
@@ -3454,7 +3454,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 49
+   "level": 52
   },
   {
    "ar": "اغراق",
@@ -3466,7 +3466,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 87
+   "level": 88
   },
   {
    "ar": "افاده",
@@ -3478,7 +3478,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 50
+   "level": 53
   },
   {
    "ar": "افتراق",
@@ -3490,7 +3490,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 82
+   "level": 83
   },
   {
    "ar": "اقتباس",
@@ -3502,7 +3502,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 82
+   "level": 83
   },
   {
    "ar": "اقتدار",
@@ -3528,7 +3528,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 70
+   "level": 71
   },
   {
    "ar": "التزام",
@@ -3552,7 +3552,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 76
+   "level": 77
   },
   {
    "ar": "انتساب",
@@ -3564,7 +3564,7 @@
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 93
+   "level": 94
   },
   {
    "ar": "انتشار",
@@ -3576,7 +3576,7 @@
    "difficultyScore": 47,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 69
+   "level": 70
   },
   {
    "ar": "انتصاب",
@@ -3636,7 +3636,7 @@
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 95
+   "level": 96
   },
   {
    "ar": "انقراض",
@@ -3660,7 +3660,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 74
+   "level": 75
   },
   {
    "ar": "اتلاف",
@@ -3672,7 +3672,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 47
+   "level": 51
   },
   {
    "ar": "اثاثیه",
@@ -3680,11 +3680,11 @@
     "لوازم خانه"
    ],
    "concept": "",
-   "frequencyRankEstimate": 570,
-   "difficultyScore": 34,
+   "frequencyRankEstimate": 592,
+   "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 80
+   "level": 88
   },
   {
    "ar": "اجحاف",
@@ -3696,7 +3696,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 84
+   "level": 85
   },
   {
    "ar": "احکام",
@@ -3708,7 +3708,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 84
+   "level": 85
   },
   {
    "ar": "اختلال",
@@ -3720,7 +3720,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 81
+   "level": 82
   },
   {
    "ar": "ازدواج",
@@ -3732,7 +3732,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 25
+   "level": 29
   },
   {
    "ar": "استحاله",
@@ -3840,7 +3840,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 75
+   "level": 76
   },
   {
    "ar": "اضمحلال",
@@ -3864,7 +3864,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 71
+   "level": 72
   },
   {
    "ar": "اعتیاد",
@@ -3876,7 +3876,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 40
+   "level": 44
   },
   {
    "ar": "افراط",
@@ -3888,7 +3888,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 50
+   "level": 53
   },
   {
    "ar": "افول",
@@ -3900,7 +3900,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 31
+   "level": 35
   },
   {
    "ar": "التیام",
@@ -3912,7 +3912,7 @@
    "difficultyScore": 51,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 99
+   "level": 98
   },
   {
    "ar": "امتزاج",
@@ -3924,7 +3924,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 75
+   "level": 77
   },
   {
    "ar": "انتحار",
@@ -3948,7 +3948,7 @@
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 95
+   "level": 96
   },
   {
    "ar": "انصراف",
@@ -3972,7 +3972,7 @@
    "difficultyScore": 43,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 55
+   "level": 58
   },
   {
    "ar": "اهتزاز",
@@ -3984,7 +3984,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 76
+   "level": 77
   },
   {
    "ar": "باکره",
@@ -3996,7 +3996,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 51
+   "level": 53
   },
   {
    "ar": "بتول",
@@ -4008,7 +4008,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 66
+   "level": 67
   },
   {
    "ar": "بخیل",
@@ -4020,7 +4020,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 56
+   "level": 59
   },
   {
    "ar": "بذل",
@@ -4032,7 +4032,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 37
+   "level": 40
   },
   {
    "ar": "برائت",
@@ -4044,7 +4044,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 51
+   "level": 54
   },
   {
    "ar": "بهتان",
@@ -4056,7 +4056,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 51
+   "level": 54
   },
   {
    "ar": "تاسیس",
@@ -4068,7 +4068,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 51
+   "level": 54
   },
   {
    "ar": "تباه",
@@ -4080,7 +4080,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 31
+   "level": 35
   },
   {
    "ar": "تجرید",
@@ -4092,7 +4092,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 52
+   "level": 54
   },
   {
    "ar": "تحریف",
@@ -4104,7 +4104,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 72
+   "level": 73
   },
   {
    "ar": "تخیل",
@@ -4116,7 +4116,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 57
+   "level": 59
   },
   {
    "ar": "تدبیر",
@@ -4128,7 +4128,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 52
+   "level": 55
   },
   {
    "ar": "تسکین",
@@ -4152,7 +4152,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 52
+   "level": 55
   },
   {
    "ar": "اتقان",
@@ -4164,7 +4164,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 58
+   "level": 60
   },
   {
    "ar": "اجلاس",
@@ -4176,7 +4176,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 48
+   "level": 51
   },
   {
    "ar": "احتساب",
@@ -4188,7 +4188,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 74
+   "level": 75
   },
   {
    "ar": "اختصاص",
@@ -4200,7 +4200,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 81
+   "level": 82
   },
   {
    "ar": "ازل",
@@ -4212,7 +4212,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 21
+   "level": 25
   },
   {
    "ar": "استحسان",
@@ -4284,7 +4284,7 @@
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 97
+   "level": 98
   },
   {
    "ar": "اسقاط",
@@ -4296,7 +4296,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 58
+   "level": 61
   },
   {
    "ar": "اعتلا",
@@ -4308,7 +4308,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 49
+   "level": 52
   },
   {
    "ar": "افاضه",
@@ -4320,7 +4320,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 58
+   "level": 61
   },
   {
    "ar": "اقتضا",
@@ -4332,7 +4332,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 73
+   "level": 74
   },
   {
    "ar": "التفات",
@@ -4345,7 +4345,7 @@
    "difficultyScore": 46,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 94
+   "level": 95
   },
   {
    "ar": "امعان",
@@ -4357,7 +4357,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 85
+   "level": 86
   },
   {
    "ar": "انجذاب",
@@ -4382,7 +4382,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 80
+   "level": 81
   },
   {
    "ar": "برهه",
@@ -4395,7 +4395,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 41
+   "level": 45
   },
   {
    "ar": "بلاهت",
@@ -4407,7 +4407,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 71
+   "level": 72
   },
   {
    "ar": "تاویل",
@@ -4419,7 +4419,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 72
+   "level": 73
   },
   {
    "ar": "تجانس",
@@ -4431,7 +4431,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 51
+   "level": 54
   },
   {
    "ar": "تحیر",
@@ -4443,7 +4443,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 45
+   "level": 48
   },
   {
    "ar": "تخاصم",
@@ -4455,7 +4455,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 59
+   "level": 61
   },
   {
    "ar": "ترشح",
@@ -4467,7 +4467,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 32
+   "level": 36
   },
   {
    "ar": "تسامح",
@@ -4479,7 +4479,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 52
+   "level": 55
   },
   {
    "ar": "تشتت",
@@ -4491,7 +4491,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 32
+   "level": 36
   },
   {
    "ar": "تعمق",
@@ -4503,7 +4503,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 77
+   "level": 78
   },
   {
    "ar": "تفرقه",
@@ -4515,7 +4515,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 59
+   "level": 62
   },
   {
    "ar": "تلألؤ",
@@ -4527,7 +4527,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 53
+   "level": 55
   },
   {
    "ar": "تمکن",
@@ -4540,7 +4540,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 42
+   "level": 45
   },
   {
    "ar": "تنعم",
@@ -4552,7 +4552,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 32
+   "level": 36
   },
   {
    "ar": "تیقن",
@@ -4564,7 +4564,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 38
+   "level": 42
   },
   {
    "ar": "ثقل",
@@ -4576,7 +4576,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 30
+   "level": 34
   },
   {
    "ar": "ثواب",
@@ -4588,7 +4588,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 77
+   "level": 78
   },
   {
    "ar": "جبروت",
@@ -4601,7 +4601,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 64
+   "level": 66
   },
   {
    "ar": "جزم",
@@ -4613,7 +4613,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 22
+   "level": 26
   },
   {
    "ar": "جلال",
@@ -4625,7 +4625,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 32
+   "level": 36
   },
   {
    "ar": "جنین",
@@ -4637,7 +4637,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 66
+   "level": 68
   },
   {
    "ar": "حدس",
@@ -4649,7 +4649,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 29
+   "level": 33
   },
   {
    "ar": "حشر",
@@ -4661,7 +4661,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 43
+   "level": 46
   },
   {
    "ar": "حلاوت",
@@ -4673,7 +4673,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 53
+   "level": 56
   },
   {
    "ar": "حیز",
@@ -4686,7 +4686,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 27
+   "level": 31
   },
   {
    "ar": "خاتم",
@@ -4698,7 +4698,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 39
+   "level": 42
   },
   {
    "ar": "خباثت",
@@ -4710,7 +4710,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 73
+   "level": 75
   },
   {
    "ar": "خرافه",
@@ -4722,7 +4722,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 60
+   "level": 62
   },
   {
    "ar": "خصم",
@@ -4734,7 +4734,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 27
+   "level": 32
   },
   {
    "ar": "خلود",
@@ -4746,7 +4746,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 39
+   "level": 42
   },
   {
    "ar": "دلالت",
@@ -4759,7 +4759,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 79
+   "level": 80
   },
   {
    "ar": "دیانت",
@@ -4771,7 +4771,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 86
+   "level": 87
   },
   {
    "ar": "ذمه",
@@ -4783,7 +4783,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 56
+   "level": 58
   },
   {
    "ar": "رسالت",
@@ -4795,7 +4795,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 86
+   "level": 87
   },
   {
    "ar": "زعیم",
@@ -4807,7 +4807,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 67
+   "level": 69
   },
   {
    "ar": "سبات",
@@ -4819,7 +4819,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 34
+   "level": 38
   },
   {
    "ar": "ستر",
@@ -4831,7 +4831,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 22
+   "level": 26
   },
   {
    "ar": "سطوت",
@@ -4843,7 +4843,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 34
+   "level": 38
   },
   {
    "ar": "سیادت",
@@ -4867,7 +4867,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 53
+   "level": 56
   },
   {
    "ar": "ضلالت",
@@ -4879,7 +4879,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 62
+   "level": 63
   },
   {
    "ar": "ضنک",
@@ -4891,7 +4891,7 @@
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 27
+   "level": 32
   },
   {
    "ar": "طینت",
@@ -4903,7 +4903,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 47
+   "level": 50
   },
   {
    "ar": "ظنین",
@@ -4915,7 +4915,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 39
+   "level": 43
   },
   {
    "ar": "ابدا",
@@ -4927,7 +4927,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 30
+   "level": 34
   },
   {
    "ar": "اتفاقا",
@@ -4939,7 +4939,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 80
+   "level": 81
   },
   {
    "ar": "احتمالا",
@@ -4951,7 +4951,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 88
+   "level": 89
   },
   {
    "ar": "اساسا",
@@ -4963,7 +4963,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 48
+   "level": 51
   },
   {
    "ar": "استیناف",
@@ -4987,7 +4987,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 31
+   "level": 35
   },
   {
    "ar": "البته",
@@ -5000,7 +5000,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 64
+   "level": 65
   },
   {
    "ar": "اما",
@@ -5012,7 +5012,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 22
+   "level": 25
   },
   {
    "ar": "انصافا",
@@ -5024,7 +5024,7 @@
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 93
+   "level": 94
   },
   {
    "ar": "اولا",
@@ -5036,7 +5036,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 31
+   "level": 35
   },
   {
    "ar": "بالاخره",
@@ -5048,7 +5048,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 90
+   "level": 91
   },
   {
    "ar": "بحر",
@@ -5060,7 +5060,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 29
+   "level": 33
   },
   {
    "ar": "بعضا",
@@ -5072,7 +5072,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 38
+   "level": 41
   },
   {
    "ar": "تشبیه",
@@ -5084,7 +5084,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 72
+   "level": 73
   },
   {
    "ar": "تفتیش",
@@ -5096,7 +5096,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 52
+   "level": 55
   },
   {
    "ar": "تقریبا",
@@ -5108,7 +5108,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 82
+   "level": 83
   },
   {
    "ar": "ثالثا",
@@ -5116,11 +5116,11 @@
     "سوم آنکه"
    ],
    "concept": "",
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 59
+   "level": 74
   },
   {
    "ar": "ثانیا",
@@ -5132,7 +5132,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 60
+   "level": 62
   },
   {
    "ar": "جدا",
@@ -5144,7 +5144,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 22
+   "level": 26
   },
   {
    "ar": "جناس",
@@ -5156,7 +5156,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 66
+   "level": 68
   },
   {
    "ar": "حتما",
@@ -5168,7 +5168,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 33
+   "level": 37
   },
   {
    "ar": "خصوصا",
@@ -5180,7 +5180,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 60
+   "level": 62
   },
   {
    "ar": "خلیج",
@@ -5192,7 +5192,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 57
+   "level": 59
   },
   {
    "ar": "دایره",
@@ -5204,7 +5204,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 86
+   "level": 87
   },
   {
    "ar": "دعوی",
@@ -5216,7 +5216,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 67
+   "level": 68
   },
   {
    "ar": "دقیقا",
@@ -5224,11 +5224,11 @@
     "درست به‌همان‌گونه"
    ],
    "concept": "",
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 61
+   "level": 75
   },
   {
    "ar": "ذاتا",
@@ -5240,7 +5240,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 39
+   "level": 42
   },
   {
    "ar": "ذره",
@@ -5253,7 +5253,7 @@
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 44
+   "level": 47
   },
   {
    "ar": "رسما",
@@ -5265,7 +5265,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 33
+   "level": 37
   },
   {
    "ar": "ریه",
@@ -5277,7 +5277,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 43
+   "level": 46
   },
   {
    "ar": "صراحتا",
@@ -5289,7 +5289,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 76
+   "level": 77
   },
   {
    "ar": "ضرورتا",
@@ -5313,7 +5313,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 39
+   "level": 43
   },
   {
    "ar": "طبعا",
@@ -5325,7 +5325,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 34
+   "level": 38
   },
   {
    "ar": "طحال",
@@ -5337,7 +5337,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 68
+   "level": 69
   },
   {
    "ar": "ظاهرا",
@@ -5349,7 +5349,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 62
+   "level": 63
   },
   {
    "ar": "عائله",
@@ -5361,7 +5361,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 54
+   "level": 57
   },
   {
    "ar": "عصب",
@@ -5373,7 +5373,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 43
+   "level": 46
   },
   {
    "ar": "عضله",
@@ -5385,7 +5385,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 77
+   "level": 78
   },
   {
    "ar": "عمدتا",
@@ -5398,7 +5398,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 65
+   "level": 66
   },
   {
    "ar": "عملا",
@@ -5410,7 +5410,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 35
+   "level": 39
   },
   {
    "ar": "عنصر",
@@ -5422,7 +5422,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 47
+   "level": 50
   },
   {
    "ar": "غالبا",
@@ -5434,7 +5434,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 62
+   "level": 63
   },
   {
    "ar": "فورا",
@@ -5447,7 +5447,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 43
+   "level": 46
   },
   {
    "ar": "قطب",
@@ -5460,7 +5460,7 @@
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 69
+   "level": 70
   },
   {
    "ar": "کاملا",
@@ -5473,7 +5473,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 65
+   "level": 66
   },
   {
    "ar": "کبد",
@@ -5485,7 +5485,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 43
+   "level": 47
   },
   {
    "ar": "کلا",
@@ -5497,7 +5497,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 23
+   "level": 27
   },
   {
    "ar": "کنایه",
@@ -5509,7 +5509,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 73
+   "level": 74
   },
   {
    "ar": "لزوما",
@@ -5521,7 +5521,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 54
+   "level": 57
   },
   {
    "ar": "متغیر",
@@ -5545,7 +5545,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 40
+   "level": 43
   },
   {
    "ar": "مثلث",
@@ -5553,11 +5553,11 @@
     "سه‌گوش"
    ],
    "concept": "",
-   "frequencyRankEstimate": 544,
-   "difficultyScore": 34,
+   "frequencyRankEstimate": 566,
+   "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 77
+   "level": 84
   },
   {
    "ar": "مجددا",
@@ -5569,7 +5569,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 55
+   "level": 57
   },
   {
    "ar": "محکمه",
@@ -5581,7 +5581,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 87
+   "level": 88
   },
   {
    "ar": "محور",
@@ -5594,7 +5594,7 @@
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 76
+   "level": 78
   },
   {
    "ar": "مخصوصا",
@@ -5606,7 +5606,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 83
+   "level": 84
   },
   {
    "ar": "مدار",
@@ -5618,7 +5618,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 68
+   "level": 69
   },
   {
    "ar": "مربع",
@@ -5630,7 +5630,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 68
+   "level": 70
   },
   {
    "ar": "مساوی",
@@ -5642,7 +5642,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 55
+   "level": 57
   },
   {
    "ar": "نبض",
@@ -5654,7 +5654,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 56
+   "level": 59
   },
   {
    "ar": "نسبتا",
@@ -5666,7 +5666,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 55
+   "level": 58
   },
   {
    "ar": "نوعا",
@@ -5678,7 +5678,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 35
+   "level": 39
   },
   {
    "ar": "اجتماعی",
@@ -5702,7 +5702,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 41
+   "level": 44
   },
   {
    "ar": "اداری",
@@ -5714,7 +5714,7 @@
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 84
+   "level": 85
   },
   {
    "ar": "ادبی",
@@ -5726,7 +5726,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 65
+   "level": 66
   },
   {
    "ar": "اصلی",
@@ -5738,7 +5738,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 31
+   "level": 35
   },
   {
    "ar": "اقتصادی",
@@ -5762,7 +5762,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 65
+   "level": 67
   },
   {
    "ar": "امن",
@@ -5774,7 +5774,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 22
+   "level": 25
   },
   {
    "ar": "انسانی",
@@ -5786,7 +5786,7 @@
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 93
+   "level": 94
   },
   {
    "ar": "تاریخی",
@@ -5798,7 +5798,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 82
+   "level": 83
   },
   {
    "ar": "جالب",
@@ -5810,7 +5810,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 32
+   "level": 36
   },
   {
    "ar": "جسمی",
@@ -5822,7 +5822,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 66
+   "level": 67
   },
   {
    "ar": "جمعی",
@@ -5834,7 +5834,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 33
+   "level": 37
   },
   {
    "ar": "جمله",
@@ -5846,7 +5846,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 45
+   "level": 48
   },
   {
    "ar": "حقیقی",
@@ -5854,11 +5854,11 @@
     "راست"
    ],
    "concept": "",
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 60
+   "level": 74
   },
   {
    "ar": "خارجی",
@@ -5870,7 +5870,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 60
+   "level": 62
   },
   {
    "ar": "خصوصی",
@@ -5882,7 +5882,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 61
+   "level": 63
   },
   {
    "ar": "خیاط",
@@ -5894,7 +5894,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 57
+   "level": 60
   },
   {
    "ar": "داخلی",
@@ -5906,7 +5906,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 61
+   "level": 63
   },
   {
    "ar": "دنیوی",
@@ -5918,7 +5918,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 53
+   "level": 56
   },
   {
    "ar": "دینی",
@@ -5930,7 +5930,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 67
+   "level": 68
   },
   {
    "ar": "ذهنی",
@@ -5942,7 +5942,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 57
+   "level": 60
   },
   {
    "ar": "رسمی",
@@ -5954,7 +5954,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 67
+   "level": 68
   },
   {
    "ar": "روحی",
@@ -5966,7 +5966,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 45
+   "level": 48
   },
   {
    "ar": "رئیس",
@@ -5990,7 +5990,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 37
+   "level": 41
   },
   {
    "ar": "سریع",
@@ -6002,7 +6002,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 34
+   "level": 38
   },
   {
    "ar": "سیاسی",
@@ -6026,7 +6026,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 34
+   "level": 38
   },
   {
    "ar": "شخصی",
@@ -6038,7 +6038,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 39
+   "level": 42
   },
   {
    "ar": "صندوق",
@@ -6050,7 +6050,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 61
+   "level": 63
   },
   {
    "ar": "صیاد",
@@ -6062,7 +6062,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 47
+   "level": 49
   },
   {
    "ar": "طبی",
@@ -6074,7 +6074,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 43
+   "level": 46
   },
   {
    "ar": "طبیب",
@@ -6086,7 +6086,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 68
+   "level": 69
   },
   {
    "ar": "طبیعی",
@@ -6098,7 +6098,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 54
+   "level": 56
   },
   {
    "ar": "عادی",
@@ -6110,7 +6110,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 35
+   "level": 38
   },
   {
    "ar": "عرفانی",
@@ -6122,7 +6122,7 @@
    "difficultyScore": 40,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 91
+   "level": 92
   },
   {
    "ar": "علمی",
@@ -6134,7 +6134,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 68
+   "level": 69
   },
   {
    "ar": "عملی",
@@ -6146,7 +6146,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 35
+   "level": 39
   },
   {
    "ar": "عمومی",
@@ -6158,7 +6158,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 54
+   "level": 57
   },
   {
    "ar": "عینی",
@@ -6170,7 +6170,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 35
+   "level": 39
   },
   {
    "ar": "فاعل",
@@ -6182,7 +6182,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 68
+   "level": 69
   },
   {
    "ar": "افسر",
@@ -6195,7 +6195,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 62
+   "level": 64
   },
   {
    "ar": "امر",
@@ -6208,7 +6208,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 26
+   "level": 30
   },
   {
    "ar": "املا",
@@ -6220,7 +6220,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 65
+   "level": 67
   },
   {
    "ar": "انشا",
@@ -6232,7 +6232,7 @@
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 92
+   "level": 93
   },
   {
    "ar": "بصری",
@@ -6244,7 +6244,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 44
+   "level": 47
   },
   {
    "ar": "بیت",
@@ -6257,7 +6257,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 36
+   "level": 40
   },
   {
    "ar": "تجربی",
@@ -6269,7 +6269,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 51
+   "level": 54
   },
   {
    "ar": "جراح",
@@ -6281,7 +6281,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 66
+   "level": 67
   },
   {
    "ar": "جمع",
@@ -6294,7 +6294,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 26
+   "level": 30
   },
   {
    "ar": "جنسی",
@@ -6306,7 +6306,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 33
+   "level": 37
   },
   {
    "ar": "حسی",
@@ -6318,7 +6318,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 22
+   "level": 26
   },
   {
    "ar": "حمال",
@@ -6330,7 +6330,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 45
+   "level": 48
   },
   {
    "ar": "دلال",
@@ -6342,7 +6342,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 45
+   "level": 48
   },
   {
    "ar": "رباعی",
@@ -6354,7 +6354,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 72
+   "level": 73
   },
   {
    "ar": "روحانی",
@@ -6390,7 +6390,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 46
+   "level": 49
   },
   {
    "ar": "صرف",
@@ -6403,7 +6403,7 @@
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 27
+   "level": 31
   },
   {
    "ar": "صوتی",
@@ -6415,7 +6415,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 46
+   "level": 49
   },
   {
    "ar": "طب",
@@ -6427,7 +6427,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 29
+   "level": 33
   },
   {
    "ar": "عاطفی",
@@ -6439,7 +6439,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 72
+   "level": 73
   },
   {
    "ar": "عقلی",
@@ -6451,7 +6451,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 57
+   "level": 60
   },
   {
    "ar": "عمو",
@@ -6463,7 +6463,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 23
+   "level": 27
   },
   {
    "ar": "عمه",
@@ -6475,7 +6475,7 @@
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 23
+   "level": 26
   },
   {
    "ar": "غزل",
@@ -6487,7 +6487,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 37
+   "level": 41
   },
   {
    "ar": "فقه",
@@ -6499,7 +6499,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 56
+   "level": 59
   },
   {
    "ar": "فکری",
@@ -6511,7 +6511,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 47
+   "level": 50
   },
   {
    "ar": "قابله",
@@ -6523,7 +6523,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 89
+   "level": 90
   },
   {
    "ar": "قافیه",
@@ -6535,7 +6535,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 89
+   "level": 90
   },
   {
    "ar": "قرائت",
@@ -6547,7 +6547,7 @@
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 89
+   "level": 90
   },
   {
    "ar": "قصاب",
@@ -6559,7 +6559,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 58
+   "level": 60
   },
   {
    "ar": "قصیده",
@@ -6571,7 +6571,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 78
+   "level": 79
   },
   {
    "ar": "کیفی",
@@ -6583,7 +6583,7 @@
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 35
+   "level": 39
   },
   {
    "ar": "کیمیا",
@@ -6595,7 +6595,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 55
+   "level": 58
   },
   {
    "ar": "ماضی",
@@ -6607,7 +6607,7 @@
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 40
+   "level": 43
   },
   {
    "ar": "مبلغ",
@@ -6619,7 +6619,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 58
+   "level": 60
   },
   {
    "ar": "متاثر",
@@ -6631,7 +6631,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 78
+   "level": 79
   },
   {
    "ar": "متحیر",
@@ -6643,7 +6643,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 72
+   "level": 73
   },
   {
    "ar": "متشکر",
@@ -6655,7 +6655,7 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 54
+   "level": 57
   },
   {
    "ar": "متعجب",
@@ -6667,7 +6667,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 73
+   "level": 74
   },
   {
    "ar": "متنفر",
@@ -6679,7 +6679,7 @@
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 73
+   "level": 74
   },
   {
    "ar": "مثنوی",
@@ -6691,7 +6691,7 @@
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه",
-   "level": 78
+   "level": 80
   },
   {
    "ar": "كتاب",
@@ -6717,7 +6717,7 @@
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 5
+   "level": 6
   },
   {
    "ar": "طالب",
@@ -6731,7 +6731,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 4
+   "level": 5
   },
   {
    "ar": "معلم",
@@ -6744,7 +6744,7 @@
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 3
+   "level": 4
   },
   {
    "ar": "سلام",
@@ -6758,7 +6758,7 @@
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج",
-   "level": 3
+   "level": 5
   },
   {
    "ar": "طیاره",
@@ -6770,7 +6770,421 @@
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
-   "level": 54
+   "level": 56
+  },
+  {
+   "ar": "شيء",
+   "fa": [
+    "چیز"
+   ],
+   "concept": "چیزی که می‌توان درباره‌اش اندیشید، گفت یا پرسید.",
+   "frequencyRankEstimate": 25,
+   "difficultyScore": 20,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 1
+  },
+  {
+   "ar": "أمر",
+   "fa": [
+    "کار",
+    "فرمان"
+   ],
+   "concept": "کار، موضوع یا فرمانی که درباره‌اش سخن گفته می‌شود.",
+   "frequencyRankEstimate": 53,
+   "difficultyScore": 23,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 1
+  },
+  {
+   "ar": "وقت",
+   "fa": [
+    "هنگام",
+    "گاه"
+   ],
+   "concept": "بازه یا هنگام انجام یک کار.",
+   "frequencyRankEstimate": 88,
+   "difficultyScore": 25,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 2
+  },
+  {
+   "ar": "أحد",
+   "fa": [
+    "کسی",
+    "یک‌تن"
+   ],
+   "concept": "یک تن از میان چند تن؛ شخصی نامشخص.",
+   "frequencyRankEstimate": 91,
+   "difficultyScore": 23,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 2
+  },
+  {
+   "ar": "صحيح",
+   "fa": [
+    "درست",
+    "راست"
+   ],
+   "concept": "آنچه نادرست یا کژ نیست.",
+   "frequencyRankEstimate": 83,
+   "difficultyScore": 27,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 2
+  },
+  {
+   "ar": "جيد",
+   "fa": [
+    "خوب",
+    "نیک"
+   ],
+   "concept": "دارای ویژگی یا کیفیت پسندیده.",
+   "frequencyRankEstimate": 92,
+   "difficultyScore": 23,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 2
+  },
+  {
+   "ar": "رجل",
+   "fa": [
+    "مرد"
+   ],
+   "concept": "انسان بالغ مذکر.",
+   "frequencyRankEstimate": 93,
+   "difficultyScore": 20,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 1
+  },
+  {
+   "ar": "أكثر",
+   "fa": [
+    "بیشتر"
+   ],
+   "concept": "دارای اندازه یا شمار افزون‌تر.",
+   "frequencyRankEstimate": 97,
+   "difficultyScore": 26,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج",
+   "level": 3
+  },
+  {
+   "ar": "اليوم",
+   "fa": [
+    "امروز"
+   ],
+   "concept": "روز کنونی.",
+   "frequencyRankEstimate": 101,
+   "difficultyScore": 28,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "رایج",
+   "level": 4
+  },
+  {
+   "ar": "أب",
+   "fa": [
+    "پدر"
+   ],
+   "concept": "مردی که فرزندی دارد.",
+   "frequencyRankEstimate": 255,
+   "difficultyScore": 16,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 7
+  },
+  {
+   "ar": "أم",
+   "fa": [
+    "مادر"
+   ],
+   "concept": "زنی که فرزندی دارد.",
+   "frequencyRankEstimate": 256,
+   "difficultyScore": 16,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 7
+  },
+  {
+   "ar": "أخ",
+   "fa": [
+    "برادر"
+   ],
+   "concept": "فرزند مذکرِ همان پدر یا مادر.",
+   "frequencyRankEstimate": 257,
+   "difficultyScore": 18,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 9
+  },
+  {
+   "ar": "أخت",
+   "fa": [
+    "خواهر"
+   ],
+   "concept": "فرزند مؤنثِ همان پدر یا مادر.",
+   "frequencyRankEstimate": 258,
+   "difficultyScore": 22,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 17
+  },
+  {
+   "ar": "ابن",
+   "fa": [
+    "پسر"
+   ],
+   "concept": "فرزند مذکر.",
+   "frequencyRankEstimate": 259,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 12
+  },
+  {
+   "ar": "بنت",
+   "fa": [
+    "دختر"
+   ],
+   "concept": "فرزند مؤنث.",
+   "frequencyRankEstimate": 260,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 12
+  },
+  {
+   "ar": "امرأة",
+   "fa": [
+    "زن"
+   ],
+   "concept": "انسان بالغ مؤنث.",
+   "frequencyRankEstimate": 261,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 25
+  },
+  {
+   "ar": "طفل",
+   "fa": [
+    "کودک"
+   ],
+   "concept": "انسان در سال‌های آغازین زندگی.",
+   "frequencyRankEstimate": 262,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 12
+  },
+  {
+   "ar": "صديق",
+   "fa": [
+    "دوست"
+   ],
+   "concept": "کسی که با دیگری دوستی دارد.",
+   "frequencyRankEstimate": 263,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 22
+  },
+  {
+   "ar": "بيت",
+   "fa": [
+    "خانه"
+   ],
+   "concept": "جایی برای زندگی و سکونت.",
+   "frequencyRankEstimate": 264,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 15
+  },
+  {
+   "ar": "باب",
+   "fa": [
+    "در"
+   ],
+   "concept": "بخشی که راه ورود و خروج را می‌گشاید یا می‌بندد.",
+   "frequencyRankEstimate": 265,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 15
+  },
+  {
+   "ar": "شمس",
+   "fa": [
+    "خورشید"
+   ],
+   "concept": "ستاره‌ای که زمین به دور آن می‌گردد.",
+   "frequencyRankEstimate": 266,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 20
+  },
+  {
+   "ar": "قمر",
+   "fa": [
+    "ماه"
+   ],
+   "concept": "جرم آسمانی که به دور زمین می‌گردد.",
+   "frequencyRankEstimate": 267,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 23
+  },
+  {
+   "ar": "شارع",
+   "fa": [
+    "خیابان"
+   ],
+   "concept": "راهی درون شهر برای رفت‌وآمد.",
+   "frequencyRankEstimate": 268,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 20
+  },
+  {
+   "ar": "قلب",
+   "fa": [
+    "دل"
+   ],
+   "concept": "اندام تپندهٔ خون‌رسان بدن.",
+   "frequencyRankEstimate": 269,
+   "difficultyScore": 30,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 31
+  },
+  {
+   "ar": "يوم",
+   "fa": [
+    "روز"
+   ],
+   "concept": "بازه‌ای نزدیک به بیست‌وچهار ساعت.",
+   "frequencyRankEstimate": 270,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 16
+  },
+  {
+   "ar": "ماء",
+   "fa": [
+    "آب"
+   ],
+   "concept": "مایعی بی‌رنگ و بی‌بو که برای زندگی ضروری است.",
+   "frequencyRankEstimate": 271,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 21
+  },
+  {
+   "ar": "أرض",
+   "fa": [
+    "زمین"
+   ],
+   "concept": "خشکی یا سیاره‌ای که بر آن زندگی می‌کنیم.",
+   "frequencyRankEstimate": 272,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 24
+  },
+  {
+   "ar": "سماء",
+   "fa": [
+    "آسمان"
+   ],
+   "concept": "فضای گسترده‌ای که از زمین دیده می‌شود.",
+   "frequencyRankEstimate": 273,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 28
+  },
+  {
+   "ar": "مدينة",
+   "fa": [
+    "شهر"
+   ],
+   "concept": "آبادی بزرگ با جمعیت و ساختار شهری.",
+   "frequencyRankEstimate": 274,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 28
+  },
+  {
+   "ar": "طريق",
+   "fa": [
+    "راه"
+   ],
+   "concept": "مسیر رفتن از جایی به جای دیگر.",
+   "frequencyRankEstimate": 275,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 24
+  },
+  {
+   "ar": "حياة",
+   "fa": [
+    "زندگی"
+   ],
+   "concept": "بودن و زیستن جاندار.",
+   "frequencyRankEstimate": 276,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 28
+  },
+  {
+   "ar": "مال",
+   "fa": [
+    "دارایی",
+    "پول"
+   ],
+   "concept": "چیزهای ارزشمند و دارایی یک تن.",
+   "frequencyRankEstimate": 277,
+   "difficultyScore": 27,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 27
+  },
+  {
+   "ar": "ناس",
+   "fa": [
+    "مردم"
+   ],
+   "concept": "گروهی از انسان‌ها.",
+   "frequencyRankEstimate": 278,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 16
+  },
+  {
+   "ar": "صباح",
+   "fa": [
+    "بامداد"
+   ],
+   "concept": "بخش آغازین روز، پیش از نیمروز.",
+   "frequencyRankEstimate": 279,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج",
+   "level": 21
   }
  ]
 }
