@@ -3649,11 +3649,13 @@ class _ShellState extends State<Shell> {
                 title: Text(
                   title.isEmpty ? (poets ? 'شاعر' : 'کتاب') : title,
                   textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
                   style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
                   subtitle,
                   textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
                   style: TextStyle(color: pal.muted, fontSize: 11.5),
                 ),
                 trailing: Icon(LucideIcons.chevronLeft, size: 17, color: pal.muted),
@@ -8610,13 +8612,15 @@ class _GanjoorPageState extends State<GanjoorPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(title, textAlign: TextAlign.right, maxLines: 2,
+                    Text(title, textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl, maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: pal.ink, fontSize: 10.5,
                             fontWeight: FontWeight.w700)),
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(subtitle, textAlign: TextAlign.right, maxLines: 1,
+                      Text(subtitle, textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl, maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: pal.muted, fontSize: 9)),
                     ],
@@ -8647,11 +8651,13 @@ class _GanjoorPageState extends State<GanjoorPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(title, textAlign: TextAlign.right, maxLines: 1,
+                  Text(title, textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl, maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: pal.ink, fontWeight: FontWeight.w600)),
                   if (subtitle.isNotEmpty)
-                    Text(subtitle, textAlign: TextAlign.right, maxLines: 1,
+                    Text(subtitle, textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl, maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: pal.muted, fontSize: 11.5)),
                 ],
