@@ -7117,6 +7117,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     _open(ArioLabFlashcardsPage(
       entries: _arioLabDictionary(d),
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating, flashcard: true),
+      onFinished: () { setState(() => arioGame.awardReview()); _saveArioProgress(); },
       backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
