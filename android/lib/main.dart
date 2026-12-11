@@ -6375,11 +6375,31 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
 
   void _buyResource({required bool life, required bool withCoins}) {
     final cost = withCoins ? 50 : 150;
-    if (withCoins ? arioGame.coins < cost : arioGame.points < cost) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('موجودی کافی نیست.'))); return; }
+    if (withCoins ? arioGame.coins < cost : arioGame.points < cost) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('موجودی کافی نیست.')),
+      );
+      return;
+    }
     setState(() {
-      if (withCoins) arioGame.coins -= cost; else arioGame.points -= cost;
-      if (life) arioGame.lives = (arioGame.lives + 1).clamp(0, ArioGamificationState.maxLives).toInt();
-      else { arioGame.refreshEnergy(); arioGame.energy = (arioGame.energy + 1).clamp(0, ArioGamificationState.maxEnergy).toInt(); if (arioGame.energy == ArioGamificationState.maxEnergy) arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch; }
+      if (withCoins) {
+        arioGame.coins -= cost;
+      } else {
+        arioGame.points -= cost;
+      }
+      if (life) {
+        arioGame.lives = (arioGame.lives + 1)
+            .clamp(0, ArioGamificationState.maxLives)
+            .toInt();
+      } else {
+        arioGame.refreshEnergy();
+        arioGame.energy = (arioGame.energy + 1)
+            .clamp(0, ArioGamificationState.maxEnergy)
+            .toInt();
+        if (arioGame.energy == ArioGamificationState.maxEnergy) {
+          arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch;
+        }
+      }
     });
     _saveArioProgress();
     showTopBanner(context, title: life ? 'جان بازیابی شد' : 'انرژی بازیابی شد', message: 'یک واحد به موجودی اضافه شد.');
@@ -6395,7 +6415,66 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       (id: 'color_theme', title: 'رنگ‌مایهٔ تازه', detail: 'رنگ‌مایهٔ ویژهٔ نمایه و فروشگاه.', cost: 120, icon: LucideIcons.palette),
     ];
     return _arioPageShell('فروشگاه', edgeFade(child: ListView(padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance), children: [
-      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: _arioCosmeticAccent, borderRadius: BorderRadius.circular(capR(48))), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('دارایی‌های تو', style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 12)), const SizedBox(height: 6), AnimatedSwitcher(duration: Motion.slow, switchInCurve: Motion.spring, transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child), child: Text('${faNum(arioGame.coins)} سکه', key: ValueKey<int>(arioGame.coins), style: TextStyle(color: pal.bg, fontSize: 25, fontWeight: FontWeight.w900))), AnimatedSwitcher(duration: Motion.base, switchInCurve: Motion.spring, transitionBuilder: (child, animation) => SlideTransition(position: Tween<Offset>(begin: const Offset(0, .18), end: Offset.zero).animate(animation), child: child), child: Text('${faNum(arioGame.points)} امتیاز', key: ValueKey<int>(arioGame.points), style: TextStyle(color: pal.bg.withValues(alpha: .85), fontSize: 12))]), Icon(LucideIcons.shoppingCart, color: pal.bg, size: 34)])),
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: _arioCosmeticAccent,
+          borderRadius: BorderRadius.circular(capR(48)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'دارایی‌های تو',
+                    style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 12),
+                  ),
+                  const SizedBox(height: 6),
+                  AnimatedSwitcher(
+                    duration: Motion.slow,
+                    switchInCurve: Motion.spring,
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: animation,
+                      child: child,
+                    ),
+                    child: Text(
+                      '${faNum(arioGame.coins)} سکه',
+                      key: ValueKey<int>(arioGame.coins),
+                      style: TextStyle(
+                        color: pal.bg,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: Motion.base,
+                    switchInCurve: Motion.spring,
+                    transitionBuilder: (child, animation) => SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, .18),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                    child: Text(
+                      '${faNum(arioGame.points)} امتیاز',
+                      key: ValueKey<int>(arioGame.points),
+                      style: TextStyle(
+                        color: pal.bg.withValues(alpha: .85),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(LucideIcons.shoppingCart, color: pal.bg, size: 34),
+          ],
+        ),
+      ),
       const SizedBox(height: 12), Text('همهٔ آیتم‌ها با بازی و یادگیری به دست می‌آیند؛ خرید پولی وجود ندارد.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)), const SizedBox(height: 18),
       for (final item in items) Builder(builder: (context) { final owned = arioGame.ownedShopItems.contains(item.id); final repeatable = item.id == 'heart_refill' || item.id == 'streak_keeper' || item.id == 'double_points'; final disabled = arioGame.coins < item.cost || (owned && !repeatable) || (item.id == 'heart_refill' && arioGame.lives == ArioGamificationState.maxLives); return Padding(padding: const EdgeInsets.only(bottom: 10), child: Pressable(onTap: disabled ? null : () => _buyArioItem(item.id, item.cost), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42)), border: Border.all(color: owned ? pal.sel.withValues(alpha: .45) : pal.div)), child: Row(children: [Container(width: 46, height: 46, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(item.icon, color: pal.ink, size: 21)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)), const SizedBox(height: 4), Text(item.detail, style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.5))])), const SizedBox(width: 8), Column(children: [Text(owned && !repeatable ? 'دریافت‌شده' : '${faNum(item.cost)} سکه', style: TextStyle(color: disabled ? pal.muted : pal.sel, fontWeight: FontWeight.w800, fontSize: 11)), if (!owned || repeatable) Icon(LucideIcons.arrowLeft, color: disabled ? pal.faint : pal.sel, size: 16)])])))); }),
       const SizedBox(height: 12), Text('خرید جان و انرژی', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)), const SizedBox(height: 8),
