@@ -5784,14 +5784,29 @@ class _ShellState extends State<Shell> {
                             top: pathY[i] - 32,
                             width: 64,
                             height: 64,
-                            child: _arioPathStageNode(
-                              index: currentLesson + i,
-                              isCompleted: arioCompletedLessons.contains(currentLesson + i),
-                              isCurrent: currentLesson + i == currentLesson &&
-                                  !arioCompletedLessons.contains(currentLesson + i),
-                              onTap: arioCompletedLessons.contains(currentLesson + i) || currentLesson + i == currentLesson
-                                  ? () => _openArioLesson(d, currentLesson + i)
-                                  : null,
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: .78, end: 1),
+                              duration: Motion.pressUp + Duration(milliseconds: i * 24),
+                              curve: Motion.spring,
+                              builder: (context, value, child) => Transform.translate(
+                                offset: Offset(0, 10 * (1 - value)),
+                                child: Transform.scale(
+                                  scale: value,
+                                  child: Transform.rotate(
+                                    angle: .025 * (1 - value),
+                                    child: child,
+                                  ),
+                                ),
+                              ),
+                              child: _arioPathStageNode(
+                                index: currentLesson + i,
+                                isCompleted: arioCompletedLessons.contains(currentLesson + i),
+                                isCurrent: currentLesson + i == currentLesson &&
+                                    !arioCompletedLessons.contains(currentLesson + i),
+                                onTap: arioCompletedLessons.contains(currentLesson + i) || currentLesson + i == currentLesson
+                                    ? () => _openArioLesson(d, currentLesson + i)
+                                    : null,
+                              ),
                             ),
                           ),
                         for (var i = 0; i < visibleCount; i++)
