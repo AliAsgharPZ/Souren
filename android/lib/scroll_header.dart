@@ -1,3 +1,4 @@
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A scroll-linked compacting header. The title continuously scales, lifts,
@@ -22,8 +23,20 @@ class ScrollCollapsingHeader extends StatefulWidget {
   State<ScrollCollapsingHeader> createState() => _ScrollCollapsingHeaderState();
 }
 
-class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader> {
+class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _collapseSpring =
+      AnimationController.unbounded(vsync: this)
+        ..addListener(() {
+          if (mounted) setState(() => _collapse = _collapseSpring.value);
+        });
   double _collapse = 0;
+
+  @override
+  void dispose() {
+    _collapseSpring.dispose();
+    super.dispose();
+  }
 
   bool _onScroll(ScrollNotification notification) {
     if (!widget.enabled ||
@@ -33,8 +46,15 @@ class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader> {
     }
     final pixels = notification.metrics.pixels;
     final next = (pixels / 84).clamp(0.0, 1.0).toDouble();
-    if ((next - _collapse).abs() > 0.001) {
-      setState(() => _collapse = next);
+    if ((next - _collapseSpring.value).abs() > 0.001) {
+      _collapseSpring.animateWith(
+        SpringSimulation(
+          const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+          _collapseSpring.value,
+          next,
+          _collapseSpring.velocity,
+        ),
+      );
     }
     return false;
   }
