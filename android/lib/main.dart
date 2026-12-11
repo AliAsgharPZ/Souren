@@ -1532,14 +1532,15 @@ class ArioLessonPage extends StatefulWidget {
   final List<ArioExercisePlan> exercises;
   final Future<void> Function(Set<String>, Set<String>)? onResult;
   final Future<void> Function() onComplete;
-  const ArioLessonPage({super.key, required this.lesson, required this.stageTitle, required this.unitTitle, required this.words, required this.exercisePool, required this.exercises, this.onResult, required this.onComplete});
+  final bool Function(bool correct)? onAnswer;
+  const ArioLessonPage({super.key, required this.lesson, required this.stageTitle, required this.unitTitle, required this.words, required this.exercisePool, required this.exercises, this.onResult, this.onAnswer, required this.onComplete});
   @override
   State<ArioLessonPage> createState() => _ArioLessonPageState();
 }
 
 class _ArioLessonPageState extends State<ArioLessonPage> {
   int phase = 0, index = 0, recallIndex = 0, exerciseIndex = 0;
-  bool revealed = false, recallRevealed = false;
+  bool revealed = false, recallRevealed = false, _outOfLives = false;
   String? selectedAnswer;
   bool? exerciseCorrect;
   final TextEditingController typedAnswer = TextEditingController();
@@ -1569,6 +1570,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
       reviewedWords.add(entry.ar);
       if (!correct) missedWords.add(entry.ar);
     });
+    if (widget.onAnswer?.call(correct) == false && mounted) setState(() => _outOfLives = true);
   }
 
   @override
@@ -1599,11 +1601,17 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
     final entry = widget.words[recallIndex];
     reviewedWords.add(entry.ar);
     if (!remembered) missedWords.add(entry.ar);
+    if (widget.onAnswer?.call(remembered) == false && mounted) { setState(() => _outOfLives = true); return; }
     if (recallIndex + 1 < widget.words.length) {
       setState(() { recallIndex++; recallRevealed = false; });
     } else {
       setState(() { phase = 2; exerciseIndex = 0; selectedAnswer = null; exerciseCorrect = null; });
     }
+  }
+
+  Future<void> _leaveOutOfLives() async {
+    await widget.onResult?.call(reviewedWords, missedWords);
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _finish() async {
@@ -1697,6 +1705,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                       selectedAnswer = choice; exerciseCorrect = correct; reviewedWords.add(entry.ar);
                       if (!correct) missedWords.add(entry.ar);
                     });
+                    if (widget.onAnswer?.call(correct) == false && mounted) setState(() => _outOfLives = true);
                   } : null,
                   child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
                     decoration: BoxDecoration(color: selectedAnswer == choice && exerciseCorrect == true ? pal.sel : pal.pillC, borderRadius: BorderRadius.circular(capR(28)), border: Border.all(color: selectedAnswer == choice && exerciseCorrect != true ? pal.accent : pal.div)),
@@ -1704,10 +1713,14 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                 )),
               if (selectedAnswer != null)
                 Text(exerciseCorrect == true ? 'پاسخ درست است.' : 'پاسخ درست: ${reverse == true || meaningRecall == true ? entry.ar : entry.fa.first}', textAlign: TextAlign.center, style: TextStyle(color: exerciseCorrect == true ? pal.sel : pal.accent, fontWeight: FontWeight.w700)),
+              if (_outOfLives)
+                Padding(padding: const EdgeInsets.only(top: 12), child: Text('جان‌هایت تمام شد؛ این مرحله متوقف شد.', textAlign: TextAlign.center, style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800))),
             ])),
         ]))),
         const SizedBox(height: 12),
-        if (phase == 1 && recallRevealed)
+        if (_outOfLives)
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: _leaveOutOfLives, child: const Text('پایان مرحله')))
+        else if (phase == 1 && recallRevealed)
           Row(children: [
             Expanded(child: OutlinedButton(onPressed: () => _rateRecall(false), child: const Text('نیاز به مرور'))),
             const SizedBox(width: 10),
@@ -2405,6 +2418,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final ario = await SharedFiles.readJson('ario_learning.json');
     final savedGame = ArioGamificationState.fromJson(ario?['gamification']);
     final savedLab = ArioLabState.fromJson(ario?['lab']);
+    savedGame.refreshEnergy();
     if (!mounted) return;
     setState(() {
       dict = d;
@@ -2980,7 +2994,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final pages = arioMode
-        ? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioProfile(d), _arioSettings()]
+        ? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioShop(), _arioProfile(d), _arioSettings()]
         : <Widget>[_home(d), _likedPage(d), _sectionsPage(d), _favoritesPage(d), _profilePage(d), _settingsPage(d)];
     return Scaffold(
       extendBody: true,
@@ -3050,6 +3064,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             (Symbols.home_rounded, 'پیشگاه'),
             (Symbols.event_note_rounded, 'فعالیت‌ها'),
             (Symbols.science_rounded, 'کارگاه'),
+            (Symbols.shopping_bag_rounded, 'فروشگاه'),
             (Symbols.person_rounded, 'نمایه'),
             (Symbols.settings_rounded, 'پیکربندی'),
           ]
@@ -3178,11 +3193,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: arioMode
-                          ? [navItem(1), navItem(2), navItem(3)]
+                          ? [navItem(1), navItem(2), navItem(3), navItem(4)]
                           : [navItem(1), navItem(2), navItem(3), navItem(4)],
                     ),
                   ),
-                  navItem(arioMode ? 4 : 5),
+                  navItem(5),
                 ],
               ),
             ],
@@ -5997,6 +6012,17 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     }
   }
 
+  Widget _arioResourcePill({required IconData icon, required int value, required Color color}) =>
+      Pressable(onTap: () { if (mounted) setState(() => tab = 3); }, child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(28))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 15, color: color), const SizedBox(width: 4),
+          AnimatedSwitcher(duration: Motion.base, switchInCurve: Motion.spring, transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+            child: Text(faNum(value), key: ValueKey<int>(value), style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w900))),
+        ]),
+      ));
+
   Widget _arioPageShell(String title, Widget body, {bool hideHeaderOnScroll = true, VoidCallback? headerAction}) => Directionality(
     textDirection: TextDirection.rtl,
     child: ScrollAwarePageShell(
@@ -6011,6 +6037,9 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
           ),
+          _arioResourcePill(icon: LucideIcons.heart, value: arioGame.lives, color: pal.accent),
+          const SizedBox(width: 5),
+          _arioResourcePill(icon: LucideIcons.zap, value: arioGame.energy, color: pal.sel),
           if (title == 'نمایه')
             Pressable(
               onTap: accountBusy ? null : _showAccountDialog,
@@ -6291,6 +6320,61 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     ]);
   }
 
+  String _arioLevelName(int points) {
+    const thresholds = <int>[0, 100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000];
+    const names = <String>['نوآموز', 'واژه‌جو', 'واژه‌آموز', 'سخن‌دان', 'زبان‌یار', 'واژه‌پرداز', 'سخنور', 'استاد واژه', 'فرزانه', 'خردمند'];
+    final index = thresholds.lastIndexWhere((value) => points >= value).clamp(0, names.length - 1);
+    return names[index];
+  }
+
+  void _buyArioItem(String id, int cost) {
+    if (arioGame.coins < cost) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سکهٔ کافی نداری.'))); return; }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    setState(() {
+      arioGame.coins -= cost;
+      switch (id) {
+        case 'heart_refill': arioGame.lives = ArioGamificationState.maxLives; break;
+        case 'streak_keeper': arioGame.streakKeepers++; break;
+        case 'double_points': arioGame.doublePointsUntil = (arioGame.doublePointsUntil > now ? arioGame.doublePointsUntil : now) + const Duration(hours: 24).inMilliseconds; break;
+        case 'profile_frame': arioGame.ownedShopItems.add(id); arioGame.profileFrame = 'royal'; break;
+        case 'special_avatar': arioGame.ownedShopItems.add(id); arioGame.avatarId = 'special'; break;
+        case 'color_theme': arioGame.ownedShopItems.add(id); arioGame.colorTheme = 'sunrise'; break;
+      }
+    });
+    _saveArioProgress();
+    showTopBanner(context, title: 'خرید انجام شد', message: 'آیتم با ${faNum(cost)} سکه فعال شد.');
+  }
+
+  void _buyResource({required bool life, required bool withCoins}) {
+    final cost = withCoins ? 50 : 150;
+    if (withCoins ? arioGame.coins < cost : arioGame.points < cost) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('موجودی کافی نیست.'))); return; }
+    setState(() {
+      if (withCoins) arioGame.coins -= cost; else arioGame.points -= cost;
+      if (life) arioGame.lives = (arioGame.lives + 1).clamp(0, ArioGamificationState.maxLives);
+      else { arioGame.refreshEnergy(); arioGame.energy = (arioGame.energy + 1).clamp(0, ArioGamificationState.maxEnergy); if (arioGame.energy == ArioGamificationState.maxEnergy) arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch; }
+    });
+    _saveArioProgress();
+  }
+
+  Widget _arioShop() {
+    arioGame.refreshEnergy();
+    final items = <({String id, String title, String detail, int cost, IconData icon})>[
+      (id: 'heart_refill', title: 'بازیابی جان‌ها', detail: 'جان‌ها را تا پنج پر می‌کند.', cost: 50, icon: LucideIcons.heart),
+      (id: 'streak_keeper', title: 'نگه‌دارندهٔ زنجیره', detail: 'یک روز وقفه را بدون شکستن زنجیره جبران می‌کند.', cost: 100, icon: LucideIcons.shield),
+      (id: 'double_points', title: 'دوبرابرکنندهٔ امتیاز', detail: 'برای ۲۴ ساعت، امتیازهای دریافتی دو برابر می‌شوند.', cost: 80, icon: LucideIcons.zap),
+      (id: 'profile_frame', title: 'قاب نمایه', detail: 'قاب ویژه برای نمایهٔ یادگیری.', cost: 150, icon: LucideIcons.square),
+      (id: 'special_avatar', title: 'پیکرک ویژه', detail: 'پیکرک کمیاب آریو را آزاد می‌کند.', cost: 200, icon: LucideIcons.sparkles),
+      (id: 'color_theme', title: 'رنگ‌مایهٔ تازه', detail: 'رنگ‌مایهٔ ویژهٔ نمایه و فروشگاه.', cost: 120, icon: LucideIcons.palette),
+    ];
+    return _arioPageShell('فروشگاه', edgeFade(child: ListView(padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance), children: [
+      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(48))), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('دارایی‌های تو', style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 12)), const SizedBox(height: 6), Text('${faNum(arioGame.coins)} سکه', style: TextStyle(color: pal.bg, fontSize: 25, fontWeight: FontWeight.w900)), Text('${faNum(arioGame.points)} امتیاز', style: TextStyle(color: pal.bg.withValues(alpha: .85), fontSize: 12))]), Icon(LucideIcons.shoppingBag, color: pal.bg, size: 34)])),
+      const SizedBox(height: 12), Text('همهٔ آیتم‌ها با بازی و یادگیری به دست می‌آیند؛ خرید پولی وجود ندارد.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)), const SizedBox(height: 18),
+      for (final item in items) Builder(builder: (context) { final owned = arioGame.ownedShopItems.contains(item.id); final repeatable = item.id == 'heart_refill' || item.id == 'streak_keeper' || item.id == 'double_points'; final disabled = arioGame.coins < item.cost || (owned && !repeatable) || (item.id == 'heart_refill' && arioGame.lives == ArioGamificationState.maxLives); return Padding(padding: const EdgeInsets.only(bottom: 10), child: Pressable(onTap: disabled ? null : () => _buyArioItem(item.id, item.cost), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42)), border: Border.all(color: owned ? pal.sel.withValues(alpha: .45) : pal.div)), child: Row(children: [Container(width: 46, height: 46, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(item.icon, color: pal.ink, size: 21)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)), const SizedBox(height: 4), Text(item.detail, style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.5))])), const SizedBox(width: 8), Column(children: [Text(owned && !repeatable ? 'دریافت‌شده' : '${faNum(item.cost)} سکه', style: TextStyle(color: disabled ? pal.muted : pal.sel, fontWeight: FontWeight.w800, fontSize: 11)), if (!owned || repeatable) Icon(LucideIcons.arrowLeft, color: disabled ? pal.faint : pal.sel, size: 16)])])))); }),
+      const SizedBox(height: 12), Text('خرید جان و انرژی', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)), const SizedBox(height: 8),
+      for (final life in [true, false]) Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(38))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(life ? 'یک جان اضافه' : 'یک واحد انرژی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)), const SizedBox(height: 8), Row(children: [Expanded(child: OutlinedButton(onPressed: (life ? arioGame.lives >= 5 : arioGame.energy >= 5) || arioGame.coins < 50 ? null : () => _buyResource(life: life, withCoins: true), child: const Text('۵۰ سکه'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: (life ? arioGame.lives >= 5 : arioGame.energy >= 5) || arioGame.points < 150 ? null : () => _buyResource(life: life, withCoins: false), child: const Text('۱۵۰ امتیاز')))])])),
+    ])));
+  }
+
   Widget _arioWorkshopAction(String title, IconData icon, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(
@@ -6374,6 +6458,20 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   void _openArioLesson(Dictionary d, int lesson) {
+    arioGame.refreshEnergy();
+    if (arioGame.lives <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('جان کافی نداری؛ از فروشگاه جان بگیر.')));
+      return;
+    }
+    if (arioGame.energy <= 0) {
+      final remaining = DateTime.fromMillisecondsSinceEpoch(arioGame.energyUpdatedAt).add(ArioGamificationState.energyInterval).difference(DateTime.now());
+      final minutes = remaining.inMinutes.clamp(1, 60);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('انرژی تمام شده؛ ${faNum(minutes)} دقیقهٔ دیگر یک واحد انرژی برمی‌گردد.')));
+      _saveArioProgress();
+      return;
+    }
+    arioGame.spendEnergy();
+    _saveArioProgress();
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
     final stage = stages.firstWhere((item) => item.level == lesson + 1);
     final allWords = d.entries.where((entry) => entry.hasFa).toList();
@@ -6385,6 +6483,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final practice = lessonPlan.sections.firstWhere((section) => section.type == 'practice');
     setState(() => arioLastLesson = lesson);
     _saveArioProgress();
+    var lessonNoMistakes = false;
     _open(ArioLessonPage(
       lesson: stage.level,
       stageTitle: stage.title,
@@ -6392,7 +6491,18 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       words: words,
       exercisePool: allWords,
       exercises: practice.exercises,
+      onAnswer: (correct) {
+        setState(() => arioGame.recordAnswer(correct));
+        _saveArioProgress();
+        if (correct && arioGame.correctStreak % 5 == 0) {
+          showTopBanner(context, title: 'پاداش زنجیرهٔ پاسخ', message: arioGame.correctStreak % 10 == 0 ? 'یک جان و یک انرژی به دست آوردی.' : 'یک جان به دست آوردی.');
+        } else if (!correct && arioGame.lives == 0) {
+          showTopBanner(context, title: 'جان‌ها تمام شد', message: 'مرحله متوقف شد؛ می‌توانی از فروشگاه جان بخری.');
+        }
+        return arioGame.lives > 0;
+      },
       onResult: (reviewed, missed) async {
+        lessonNoMistakes = missed.isEmpty;
         setState(() {
           arioReviewWords.removeAll(reviewed.difference(missed));
           arioReviewWords.addAll(missed);
@@ -6417,6 +6527,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           arioKnownWords.addAll(words.map((e) => e.ar));
           arioLab.ensureWords(words.map((e) => e.ar));
           arioGame.recordActivity(DateTime.now(), lessons: 1);
+          arioGame.awardLesson(noMistakes: lessonNoMistakes);
           arioGame.refreshAchievements(knownWords: arioKnownWords.length, completedLessons: arioCompletedLessons.length);
         });
         await _saveArioProgress();
@@ -6438,6 +6549,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       exercises: const <ArioExercisePlan>[],
       onResult: (reviewed, missed) async {
         setState(() {
+          arioGame.awardReview();
           arioReviewWords.removeAll(reviewed.difference(missed));
           arioReviewWords.addAll(missed);
           arioLab.ensureWords(reviewed);
@@ -6468,6 +6580,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         answers: reviewed.length,
         correctAnswers: reviewed.difference(missed).length,
       );
+      arioGame.awardLesson(noMistakes: missed.isEmpty);
       arioGame.refreshAchievements(
         knownWords: arioKnownWords.length,
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
@@ -6526,6 +6639,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   IconData _arioAvatarIcon(String id) => switch (id) {
+    'special' => LucideIcons.sparkles,
     'explorer' => LucideIcons.compass,
     'scholar' => LucideIcons.award,
     'writer' => LucideIcons.pencil,
