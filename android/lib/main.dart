@@ -6412,7 +6412,7 @@ class _ShellState extends State<Shell> {
                             }
                           });
                         },
-                        icon: const Icon(LucideIcons.dumbbell, size: 18),
+                        icon: const Icon(LucideIcons.arrowLeft, size: 18),
                         label: const Text('شروع تمرین این واژه'),
                       ),
                     ],
