@@ -1715,27 +1715,23 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   }
 }
 
-enum ArioChallengeMode { speed, dailyBoss, ghost }
+enum ArioChallengeMode { speed, ghostBattle }
 
 class ArioSpeedChallengePage extends StatefulWidget {
   final List<Entry> entries;
   final int initialBestStreak;
   final ValueChanged<int>? onBestStreak;
   final ArioChallengeMode mode;
-  final int initialDailyBest;
-  final List<int> initialGhostTrack;
-  final ValueChanged<int>? onDailyBossCompleted;
-  final ValueChanged<List<int>>? onGhostRunCompleted;
+  final List<int> initialBattleTrack;
+  final ValueChanged<List<int>>? onBattleCompleted;
   const ArioSpeedChallengePage({
     super.key,
     required this.entries,
     this.initialBestStreak = 0,
     this.onBestStreak,
     this.mode = ArioChallengeMode.speed,
-    this.initialDailyBest = 0,
-    this.initialGhostTrack = const <int>[],
-    this.onDailyBossCompleted,
-    this.onGhostRunCompleted,
+    this.initialBattleTrack = const <int>[],
+    this.onBattleCompleted,
   });
 
   @override
@@ -1788,10 +1784,8 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
       _running = false;
       _finished = true;
     });
-    if (widget.mode == ArioChallengeMode.ghost) {
-      widget.onGhostRunCompleted?.call(List<int>.unmodifiable(_runTrack));
-    } else if (widget.mode == ArioChallengeMode.dailyBoss) {
-      widget.onDailyBossCompleted?.call(_score);
+    if (widget.mode == ArioChallengeMode.ghostBattle) {
+      widget.onBattleCompleted?.call(List<int>.unmodifiable(_runTrack));
     }
   }
 
@@ -1856,12 +1850,11 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   @override
   Widget build(BuildContext context) {
     final current = _current;
-    final previousGhostBest = widget.initialGhostTrack.isEmpty ? 0 : widget.initialGhostTrack.last;
-    final ghostQuestionScore = widget.initialGhostTrack.isEmpty
+    final previousBattleBest = widget.initialBattleTrack.isEmpty ? 0 : widget.initialBattleTrack.last;
+    final battleQuestionScore = widget.initialBattleTrack.isEmpty
         ? 0
-        : widget.initialGhostTrack[_question.clamp(0, widget.initialGhostTrack.length - 1).toInt()];
-    final isGhost = widget.mode == ArioChallengeMode.ghost;
-    final isDailyBoss = widget.mode == ArioChallengeMode.dailyBoss;
+        : widget.initialBattleTrack[_question.clamp(0, widget.initialBattleTrack.length - 1).toInt()];
+    final isGhostBattle = widget.mode == ArioChallengeMode.ghostBattle;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -1871,11 +1864,12 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
             child: Column(children: [
               Row(children: [
-                Pressable(onTap: () => Navigator.of(context).maybePop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 23)),
-                const SizedBox(width: 12),
-                Expanded(child: Text(isGhost ? 'چالش شبح' : isDailyBoss ? 'Daily Boss · غول روزانه' : 'چالش سرعتی', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
-                if (_running || _finished)
+                Expanded(child: Text(isGhostBattle ? 'نبرد شبح' : 'چالش سرعتی', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
+                Pressable(onTap: () => Navigator.of(context).maybePop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 23)),
+                if (_running || _finished) ...[
+                  const SizedBox(width: 12),
                   Text('${faNum(_seconds)} ثانیه', style: TextStyle(color: _seconds <= 8 ? pal.accent : pal.sel, fontWeight: FontWeight.w800)),
+                ],
               ]),
               const SizedBox(height: 12),
               if (!_running && !_finished) ...[
@@ -1885,21 +1879,18 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                     child: Column(
                       children: [
                         const SizedBox(height: 8),
-                        Icon(isGhost ? LucideIcons.target : isDailyBoss ? LucideIcons.award : LucideIcons.zap, color: pal.sel, size: 42),
+                        Icon(isGhostBattle ? LucideIcons.target : LucideIcons.zap, color: pal.sel, size: 42),
                         const SizedBox(height: 8),
                         Text('۳۰ ثانیه؛ تا می‌توانی درست پاسخ بده', textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
-                        Text(isGhost
-                            ? 'این چالش انفرادی است و نتیجهٔ هر پرسش با همان بخش از بهترین اجرای قبلی خودت مقایسه می‌شود.'
-                            : isDailyBoss
-                                ? 'در ۳۰ ثانیه امتیاز بگیر و بهترین نتیجهٔ روز و رکورد شخصی خودت را ثبت کن.'
-                                : 'هر پاسخ درست امتیاز می‌دهد؛ پاسخ‌های درست پیاپی رکوردت را می‌سازند.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8, fontSize: 12.5)),
+                        Text(isGhostBattle
+                            ? 'در ۳۰ ثانیه پاسخ بده و نتیجهٔ هر پرسش را با همان بخش از بهترین اجرای قبلی خودت مقایسه کن.'
+                            : 'هر پاسخ درست امتیاز می‌دهد؛ پاسخ‌های درست پیاپی رکوردت را می‌سازند.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8, fontSize: 12.5)),
                         const SizedBox(height: 8),
                         Text('بهترین زنجیره: ${faNum(_bestStreak)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
-                        if (isDailyBoss) Text('بهترین امتیاز امروز: ${faNum(widget.initialDailyBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
-                        if (isGhost) Text('رکورد قبلی خودت: ${faNum(previousGhostBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
+                        if (isGhostBattle) Text('رکورد قبلی خودت: ${faNum(previousBattleBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
                         const SizedBox(height: 12),
-                        SizedBox(width: double.infinity, child: FilledButton(onPressed: widget.entries.isEmpty ? null : _start, child: Text(isGhost ? 'شروع چالش شبح' : isDailyBoss ? 'شروع Daily Boss' : 'شروع چالش'))),
+                        SizedBox(width: double.infinity, child: FilledButton(onPressed: widget.entries.isEmpty ? null : _start, child: Text(isGhostBattle ? 'شروع نبرد شبح' : 'شروع چالش'))),
                       ],
                     ),
                   ),
@@ -1918,12 +1909,13 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                         Text('امتیاز: ${faNum(_score)}', style: TextStyle(color: pal.sel, fontSize: 30, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 8),
                         Text('بهترین زنجیرهٔ پاسخ درست: ${faNum(_bestStreak)}', style: TextStyle(color: pal.muted)),
-                        if (isGhost) ...[
+                        if (isGhostBattle) ...[
                           const SizedBox(height: 6),
-                          Text('رکورد قبلی خودت: ${faNum(previousGhostBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
-                          Text(_score > previousGhostBest ? 'رکورد شخصی تازه‌ای ثبت شد.' : 'این اجرا با رکورد قبلی خودت مقایسه شد.', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
+                          Text('رکورد قبلی خودت: ${faNum(previousBattleBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
+                          Text(_score > previousBattleBest ? 'رکورد شخصی تازه‌ای ثبت شد.' : 'این اجرا با رکورد قبلی خودت مقایسه شد.', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 10),
+                          Text('پاداش این نبرد: ۲۰ امتیاز و ۱۰ سکه', style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800)),
                         ],
-                        if (isDailyBoss) Text('بهترین امتیاز امروز: ${faNum(_score > widget.initialDailyBest ? _score : widget.initialDailyBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
                         const SizedBox(height: 22),
                         SizedBox(width: double.infinity, child: FilledButton(onPressed: _start, child: const Text('تلاش دوباره'))),
                       ],
@@ -1940,18 +1932,18 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           Expanded(child: Text('امتیاز ${faNum(_score)}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800))),
                           Text('پیاپی ${faNum(_streak)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
                         ]),
-                        if (isGhost) ...[
+                        if (isGhostBattle) ...[
                           const SizedBox(height: 6),
                           Row(children: [
                             Expanded(child: Text('امتیاز اجرای تو', style: TextStyle(color: pal.muted, fontSize: 11))),
-                            Text('رکورد قبلی در این پرسش: ${faNum(ghostQuestionScore)}', style: TextStyle(color: pal.sel, fontSize: 11, fontWeight: FontWeight.w700)),
+                            Text('رکورد قبلی در این پرسش: ${faNum(battleQuestionScore)}', style: TextStyle(color: pal.sel, fontSize: 11, fontWeight: FontWeight.w700)),
                           ]),
                         ],
                         const SizedBox(height: 12),
                         ClipRRect(borderRadius: BorderRadius.circular(12), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
                         const SizedBox(height: 16),
                         Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
-                          Text(isGhost ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
+                          Text(isGhostBattle ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
                           const SizedBox(height: 18),
                           Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900)),
                         ])),
@@ -4850,8 +4842,7 @@ class _ShellState extends State<Shell> {
         'واژه‌های آموخته‌شده: ${faNum(learnedWords)}',
         'اصلاح‌های پذیرفته‌شده: ${faNum(learnedCorrections)}',
         'بهترین استریک آریو: ${faNum(arioGame.bestStreak)} روز',
-        'رکورد Daily Boss: ${faNum(arioGame.bestDailyBossScore)}',
-        'رکورد چالش شبح: ${faNum(arioGame.bestGhostScore)}',
+        'رکورد نبرد شبح: ${faNum(arioGame.bestBattleScore)}',
       ],
       caption: 'نمایهٔ آفلاین سورن و آریو · داده‌های ذخیره‌شده روی همین دستگاه',
       isProfile: true,
@@ -4963,8 +4954,7 @@ class _ShellState extends State<Shell> {
               child: Column(children: [
                 _statRow('بهترین استریک آریو', arioGame.bestStreak),
                 _statRow('رکورد زنجیرهٔ پاسخ درست', arioBestStreak),
-                _statRow('بهترین امتیاز Daily Boss', arioGame.bestDailyBossScore),
-                _statRow('رکورد شخصی چالش شبح', arioGame.bestGhostScore, last: true),
+                _statRow('رکورد نبرد شبح', arioGame.bestBattleScore, last: true),
               ]),
             ),
             const SizedBox(height: 18),
@@ -5581,7 +5571,7 @@ class _ShellState extends State<Shell> {
         _openArioLabReview(current);
         break;
       case 'quick_challenge':
-        _openArioDailyBoss(current.entries.where((entry) => entry.hasFa).toList(growable: false));
+        _openArioGhostBattle(current.entries.where((entry) => entry.hasFa).toList(growable: false));
         break;
       case 'weekly_report':
         _open(_arioReport());
@@ -5627,9 +5617,9 @@ class _ShellState extends State<Shell> {
     _saveArioProgress();
   }
 
-  void _recordArioDailyBoss(int score) {
+  void _recordArioGhostBattle(List<int> scoreTrack) {
     setState(() {
-      arioGame.recordDailyBoss(DateTime.now(), score);
+      arioGame.recordGhostBattle(DateTime.now(), scoreTrack);
       arioGame.refreshAchievements(
         knownWords: arioKnownWords.length,
         completedLessons: arioCompletedLessons.length,
@@ -5638,39 +5628,13 @@ class _ShellState extends State<Shell> {
     _saveArioProgress();
   }
 
-  void _recordArioGhostRun(List<int> scoreTrack) {
-    setState(() {
-      arioGame.recordGhostRun(DateTime.now(), scoreTrack);
-      arioGame.refreshAchievements(
-        knownWords: arioKnownWords.length,
-        completedLessons: arioCompletedLessons.length,
-      );
-    });
-    _saveArioProgress();
-  }
-
-  void _openArioDailyBoss(List<Entry> entries) {
+  void _openArioGhostBattle(List<Entry> entries) {
     _open(ArioSpeedChallengePage(
       entries: entries,
-      mode: ArioChallengeMode.dailyBoss,
+      mode: ArioChallengeMode.ghostBattle,
       initialBestStreak: arioBestStreak,
-      initialDailyBest: arioGame.recordFor(DateTime.now()).dailyBossBest,
-      onDailyBossCompleted: _recordArioDailyBoss,
-      onBestStreak: (value) {
-        if (value <= arioBestStreak) return;
-        setState(() => arioBestStreak = value);
-        _saveArioProgress();
-      },
-    ));
-  }
-
-  void _openArioGhostChallenge(List<Entry> entries) {
-    _open(ArioSpeedChallengePage(
-      entries: entries,
-      mode: ArioChallengeMode.ghost,
-      initialBestStreak: arioBestStreak,
-      initialGhostTrack: arioGame.ghostBestTrack,
-      onGhostRunCompleted: _recordArioGhostRun,
+      initialBattleTrack: arioGame.battleBestTrack,
+      onBattleCompleted: _recordArioGhostBattle,
       onBestStreak: (value) {
         if (value <= arioBestStreak) return;
         setState(() => arioBestStreak = value);
@@ -5737,7 +5701,7 @@ class _ShellState extends State<Shell> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(LucideIcons.zap, color: pal.ink, size: 16),
                   const SizedBox(width: 6),
-                  Text('چالش روزانه', style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  Text('نبرد شبح', style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),
@@ -6366,8 +6330,7 @@ class _ShellState extends State<Shell> {
         _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
         _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
         const SizedBox(height: 8),
-        _arioAction('چالش روزانه', 'چالش ۳۰ ثانیه‌ای با ثبت بهترین امتیاز روز و رکورد کلی', LucideIcons.award, () => _openArioDailyBoss(entries)),
-        _arioAction('چالش شبح', 'فقط با رکورد قبلی خودت؛ انفرادی و کاملاً آفلاین', LucideIcons.target, () => _openArioGhostChallenge(entries)),
+        _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً آفلاین', LucideIcons.target, () => _openArioGhostBattle(entries)),
         _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
         _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
         _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
@@ -6678,8 +6641,7 @@ class _ShellState extends State<Shell> {
         _statCard('استریک فعلی', arioGame.streakOn(DateTime.now())),
         _statCard('بهترین استریک', arioGame.bestStreak),
         _statCard('بهترین زنجیرهٔ پاسخ درست', arioBestStreak),
-        _statCard('بهترین امتیاز Daily Boss', arioGame.bestDailyBossScore),
-        _statCard('رکورد شخصی چالش شبح', arioGame.bestGhostScore),
+        _statCard('رکورد نبرد شبح', arioGame.bestBattleScore),
         const SizedBox(height: 12),
         Text('گزارش هفتگی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         _statCard('روزهای فعال', week.activeDays),
@@ -6687,7 +6649,7 @@ class _ShellState extends State<Shell> {
         _statCard('تمرین‌های پاسخ‌داده‌شده', week.answers),
         _statCard('پاسخ‌های درست', week.correctAnswers),
         _statCard('تمرین‌های موضوعی', week.topicAnswers),
-        _statCard('تعداد دورهای Daily Boss', week.bossAttempts),
+        _statCard('تعداد نبردهای شبح', week.battleAttempts),
         const SizedBox(height: 12),
         Text('گزارش ماهانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         _statCard('روزهای فعال', month.activeDays),
@@ -6695,7 +6657,7 @@ class _ShellState extends State<Shell> {
         _statCard('تمرین‌های پاسخ‌داده‌شده', month.answers),
         _statCard('پاسخ‌های درست', month.correctAnswers),
         _statCard('تمرین‌های موضوعی', month.topicAnswers),
-        _statCard('تعداد دورهای Daily Boss', month.bossAttempts),
+        _statCard('تعداد نبردهای شبح', month.battleAttempts),
         const SizedBox(height: 16),
         Text('دستاوردها', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
@@ -6838,6 +6800,14 @@ class _ShellState extends State<Shell> {
   // The former word catalogue tab is now the learner profile.
 
 
+  Widget _rowStatCards(String firstLabel, int firstValue, String secondLabel, int secondValue) => Row(
+    children: [
+      Expanded(child: _statCard(firstLabel, firstValue)),
+      const SizedBox(width: 10),
+      Expanded(child: _statCard(secondLabel, secondValue)),
+    ],
+  );
+
   Widget _arioProfile(Dictionary d) {
     final words = d.entries.where((e) => e.hasFa).length;
     final completed = arioCompletedLessons.length;
@@ -6853,6 +6823,8 @@ class _ShellState extends State<Shell> {
             Text(accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
           ]),
         ),
+        const SizedBox(height: 12),
+        _rowStatCards('امتیاز', arioGame.points, 'سکه', arioGame.coins),
         const SizedBox(height: 12),
         _statCard('درس‌های گذرانده‌شده', completed),
         _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
