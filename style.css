@@ -1,8 +1,8 @@
 /* ============================================================
-   سورن — زبان طراحی برنامهٔ اندروید:
-   کرم #F7F1E3، کارت #EFE7D4، قرص #EEE6D2، جوهر #2B2620،
-   کم‌رنگ #8A8172، لهجهٔ تیرهٔ نرم #6E6455، جداکننده #E2D8C2
-   فونت آراد، گوشه‌های بزرگ و گرد، سایه‌های نرم، فاصلهٔ سخاوتمندانه
+   Souren — Android app design language:
+   cream #F7F1E3, card #EFE7D4, pill #EEE6D2, ink #2B2620,
+   muted #8A8172, soft dark accent #6E6455, divider #E2D8C2
+   Arad font, large rounded corners, soft shadows, generous spacing
    ============================================================ */
 
 @font-face {
@@ -69,7 +69,7 @@ a {
     background: var(--card);
 }
 
-/* ---------- انیمیشن پیدا شدن ---------- */
+/* ---------- Reveal animation ---------- */
 .reveal {
     opacity: 0;
     transform: translateY(16px);
@@ -80,7 +80,7 @@ a {
     transform: none;
 }
 
-/* ---------- ناوبری کپسولی ---------- */
+/* ---------- Capsule navigation ---------- */
 .capsule-nav {
     position: sticky;
     top: 14px;
@@ -137,7 +137,7 @@ a {
     color: var(--cream);
 }
 
-/* ---------- پیشگاه ---------- */
+/* ---------- Home hub ---------- */
 .hero {
     width: 100%;
     max-width: 920px;
@@ -227,7 +227,7 @@ a {
     margin: 0 4px;
 }
 
-/* ---------- بخش‌ها ---------- */
+/* ---------- Sections ---------- */
 main {
     width: 100%;
     max-width: 920px;
@@ -252,7 +252,7 @@ main {
     font-weight: 700;
 }
 
-/* ---------- دیکشنری ---------- */
+/* ---------- Dictionary ---------- */
 .word-count {
     background: var(--pill);
     border-radius: 22px;
@@ -326,10 +326,10 @@ main {
     margin: 30px 4px 8px;
 }
 
-/* محو شدن نرمِ لبه‌های فهرست هنگام پیمایش — مانند برنامه؛
-   محو فقط وقتی معنا دارد: بالا پس از اسکرول (کلاس fade-top) و
-   پایین وقتی هنوز ادامه‌ای هست (کلاس fade-bottom)؛ هر دو کلاس را
-   script.js بر پایهٔ جای اسکرول می‌گذارد و برمی‌دارد. */
+/* Soft list-edge fades while scrolling, matching the app;
+   fade the top only after scrolling (fade-top class),
+   and the bottom while more content remains (fade-bottom class); both classes are
+   toggled by script.js according to the scroll position. */
 .dict-list-wrap {
     max-height: 430px;
     overflow-y: auto;
@@ -365,8 +365,8 @@ main {
     border-radius: 14px;
     transition: background 0.2s ease;
 }
-/* انیمیشن ورود فقط برای نخستین رندر فهرست (کلاس row-in را script.js
-   فقط همان یک بار می‌گذارد) تا رندرهای جستجو چشمک نزنند */
+/* Entry animation is used only for the initial list render (script.js adds
+   the row-in class once) so search results do not flash on every update. */
 .dict-row.row-in {
     animation: rowIn 0.35s ease both;
 }
@@ -377,7 +377,7 @@ main {
     background: var(--card);
 }
 
-/* برابر فارسی: پررنگ و درشت‌تر — مهم‌تر از عربی (سلسله‌مراتب برنامه) */
+/* Persian equivalent: larger and bolder than the Arabic headword (app hierarchy). */
 .row-fa {
     font-weight: 700;
     font-size: 1.12rem;
@@ -386,7 +386,7 @@ main {
 .row-fa .fa-alt {
     font-weight: 500;
 }
-/* واژهٔ عربی: کوچک‌تر و کم‌رنگ */
+/* Arabic headword: smaller and muted. */
 .row-ar {
     color: var(--muted);
     font-size: 0.92rem;
@@ -416,7 +416,7 @@ main {
     margin: 14px 4px 0;
 }
 
-/* ---------- قابلیت‌ها ---------- */
+/* ---------- Features ---------- */
 .features-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -454,7 +454,7 @@ main {
     font-size: 0.96rem;
 }
 
-/* ---------- دانلود ---------- */
+/* ---------- Download ---------- */
 .download-section {
     padding-bottom: 30px;
 }
@@ -499,7 +499,7 @@ main {
     margin-top: 20px;
 }
 
-/* ---------- مودال ---------- */
+/* ---------- Modal ---------- */
 .modal {
     display: none;
     position: fixed;
@@ -523,7 +523,7 @@ main {
     position: relative;
     box-shadow: var(--shadow-lift);
     animation: slideDown 0.3s cubic-bezier(0.22, 0.8, 0.32, 1);
-    /* روی صفحه‌های کوتاه، محتوا زیر لبه نرود: سقف ارتفاع + اسکرول داخلی */
+    /* On short screens, keep content above the bottom edge with a max height and internal scrolling. */
     max-height: 86vh;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -580,7 +580,7 @@ main {
     margin-bottom: 4px;
 }
 
-/* ---------- فوتر ---------- */
+/* ---------- Footer ---------- */
 footer {
     width: 100%;
     max-width: 920px;
@@ -611,7 +611,7 @@ footer a:hover {
     background: var(--divider);
 }
 
-/* ---------- حساب کاربری در ناوبری ---------- */
+/* ---------- Account controls in navigation ---------- */
 .nav-account {
     display: flex;
     align-items: center;
@@ -650,7 +650,7 @@ footer a:hover {
     font-weight: 500;
 }
 
-/* ---------- فرم‌های ورود و پروفایل ---------- */
+/* ---------- Login and profile forms ---------- */
 .auth-content {
     max-width: 440px;
 }
@@ -752,7 +752,7 @@ footer a:hover {
     color: var(--ink);
 }
 
-/* ---------- نشان‌کردن واژه ---------- */
+/* ---------- Bookmark a word ---------- */
 .fav-btn {
     display: inline-flex;
     align-items: center;
@@ -792,7 +792,7 @@ footer a:hover {
     stroke: currentColor;
 }
 
-/* ---------- واکنش‌گرا ---------- */
+/* ---------- Responsive layout ---------- */
 @media (max-width: 640px) {
     body {
         padding: 12px 14px 0;
@@ -811,8 +811,8 @@ footer a:hover {
     .capsule-nav .brand {
         font-size: 1.25rem;
     }
-    /* پیوندها ردیف دومِ باریک با اسکرول افقی؛ ناو فشرده می‌ماند و
-       ارتفاعش ثابت و پیش‌بینی‌پذیر است */
+    /* Links use a compact second row with horizontal scrolling; the navigation stays compact and
+       its height remains stable and predictable. */
     .nav-links {
         order: 3;
         width: 100%;
@@ -834,7 +834,7 @@ footer a:hover {
     }
     .section {
         padding: 44px 0 4px;
-        /* هماهنگ با ارتفاع واقعی ناوِ دو ردیفه + فاصلهٔ چسبان بالا */
+        /* Match the actual two-row navigation height plus the sticky top offset. */
         scroll-margin-top: 128px;
     }
     .section-head {
@@ -865,7 +865,7 @@ footer a:hover {
     }
 }
 
-/* ---------- پالایهٔ دسته‌بندی ---------- */
+/* ---------- Category filter ---------- */
 .cat-chips {
     display: flex;
     flex-wrap: wrap;
@@ -894,7 +894,7 @@ footer a:hover {
     font-weight: 700;
 }
 
-/* ---------- پسند در فهرست و مودال ---------- */
+/* ---------- Likes in the list and modal ---------- */
 .row-side {
     display: inline-flex;
     align-items: baseline;
@@ -956,8 +956,8 @@ footer a:hover {
     font-weight: 700;
 }
 
-/* ---------- فوکوس کیبورد ---------- */
-/* حلقهٔ فوکوس ظریف و هم‌زبان طراحی برای عناصر تعاملی */
+/* ---------- Keyboard focus ---------- */
+/* A subtle focus ring that matches the design language of interactive elements. */
 a:focus-visible,
 button:focus-visible,
 .nav-link:focus-visible,
@@ -968,7 +968,7 @@ button:focus-visible,
 }
 
 
-/* ---------- ورود با کد یک‌بارمصرف ---------- */
+/* ---------- One-time-code sign-in ---------- */
 .auth-otp-divider {
     display: flex;
     align-items: center;

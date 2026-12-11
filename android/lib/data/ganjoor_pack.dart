@@ -34,7 +34,7 @@ class GanjoorPack {
       throw const FormatException('Ganjoor index decompression failed');
     }
     final index = jsonDecode(utf8.decode(decoded)) as Map<String, dynamic>;
-    if (index['format'] != 1) return null;
+    if (index['format'] != 2) return null;
     _index = index;
     return index;
   }
@@ -223,8 +223,8 @@ class GanjoorPack {
       await file.close();
     }
     final decoded = await _zstandard.decompress(compressed);
-    if (decoded == null ||
-        decoded.length != (chunk['raw_length'] as num).toInt()) {
+    final rawLength = (chunk['raw_length'] as num).toInt();
+    if (decoded == null || decoded.length != rawLength) {
       throw const FormatException('Ganjoor frame decompression failed');
     }
     _cachedChunkId = chunkId;

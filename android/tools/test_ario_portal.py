@@ -12,11 +12,11 @@ class ArioPortalNavigationTests(unittest.TestCase):
             SOURCE,
         )
         expected = [
-            "(Symbols.home_rounded, 'پیشگاه')",
-            "(Symbols.event_note_rounded, 'فعالیت‌ها')",
-            "(Symbols.science_rounded, 'کارگاه')",
-            "(Symbols.person_rounded, 'نمایه')",
-            "(Symbols.settings_rounded, 'پیکربندی')",
+            "(Symbols.home_rounded, '\u067e\u06cc\u0634\u06af\u0627\u0647')",
+            "(Symbols.event_note_rounded, '\u0641\u0639\u0627\u0644\u06cc\u062a‌\u0647\u0627')",
+            "(Symbols.science_rounded, '\u06a9\u0627\u0631\u06af\u0627\u0647')",
+            "(Symbols.person_rounded, '\u0646\u0645\u0627\u06cc\u0647')",
+            "(Symbols.settings_rounded, '\u067e\u06cc\u06a9\u0631\u0628\u0646\u062f\u06cc')",
         ]
         start = SOURCE.index("Widget _navBar()")
         end = SOURCE.index("Widget navItem(int i)", start)
@@ -27,7 +27,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
 
     def test_learning_is_a_route_not_a_tab(self):
         self.assertIn("_open(_arioLearning(d))", SOURCE)
-        self.assertIn("_arioPageShell('مسیر یادگیری'", SOURCE)
+        self.assertIn("_arioPageShell('\u0645\u0633\u06cc\u0631 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc'", SOURCE)
         pages = SOURCE.split("final pages = arioMode", 1)[1].split(": <Widget>", 1)[0]
         self.assertNotIn("_arioLearning(d)", pages)
 
@@ -35,24 +35,24 @@ class ArioPortalNavigationTests(unittest.TestCase):
         start = SOURCE.index("Widget _arioHome(Dictionary d)")
         end = SOURCE.index("Widget _arioLearning(Dictionary d)", start)
         home = SOURCE[start:end]
-        self.assertIn("ادامهٔ یادگیری", home)
-        self.assertIn("مأموریت روزانه", home)
-        self.assertIn("تمرین امروز", home)
+        self.assertIn("\u0627\u062f\u0627\u0645\u0647\u0654 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc", home)
+        self.assertIn("\u0645\u0623\u0645\u0648\u0631\u06cc\u062a \u0631\u0648\u0632\u0627\u0646\u0647", home)
+        self.assertIn("\u062a\u0645\u0631\u06cc\u0646 \u0627\u0645\u0631\u0648\u0632", home)
         self.assertIn("headerAction: () => _openArioDailyBoss(words)", home)
 
     def test_workshop_contains_independent_practice_and_review(self):
         start = SOURCE.index("Widget _arioWorkshop(Dictionary d)")
         end = SOURCE.index("Widget _arioPractice(", start)
         workshop = SOURCE[start:end]
-        self.assertIn("تمرین آزاد واژگان", workshop)
-        self.assertIn("مرور آموخته‌ها", workshop)
+        self.assertIn("\u062a\u0645\u0631\u06cc\u0646 \u0622\u0632\u0627\u062f \u0648\u0627\u0698\u06af\u0627\u0646", workshop)
+        self.assertIn("\u0645\u0631\u0648\u0631 \u0622\u0645\u0648\u062e\u062a\u0647‌\u0647\u0627", workshop)
         for feature in (
-            "مرور هوشمند",
-            "چالش ترکیبی",
-            "فلش‌کارت واژگان",
-            "کاوشگر واژگان",
-            "گروه‌بندی موضوعی",
-            "فارسی‌نویسی و ادبیات",
+            "\u0645\u0631\u0648\u0631 \u0647\u0648\u0634\u0645\u0646\u062f",
+            "\u0686\u0627\u0644\u0634 \u062a\u0631\u06a9\u06cc\u0628\u06cc",
+            "\u0641\u0644\u0634‌\u06a9\u0627\u0631\u062a \u0648\u0627\u0698\u06af\u0627\u0646",
+            "\u06a9\u0627\u0648\u0634\u06af\u0631 \u0648\u0627\u0698\u06af\u0627\u0646",
+            "\u06af\u0631\u0648\u0647‌\u0628\u0646\u062f\u06cc \u0645\u0648\u0636\u0648\u0639\u06cc",
+            "\u0641\u0627\u0631\u0633\u06cc‌\u0646\u0648\u06cc\u0633\u06cc \u0648 \u0627\u062f\u0628\u06cc\u0627\u062a",
         ):
             self.assertIn(feature, workshop)
 
@@ -67,7 +67,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
             self.assertNotIn(forbidden, model)
 
     def test_no_social_tab_or_social_feature_remains(self):
-        for forbidden in ("_arioCommunity", "_arioTopic(", "Ghost Challenge", "اجتماع", "گروه‌های موضوعی", "ghostMode"):
+        for forbidden in ("_arioCommunity", "_arioTopic(", "Ghost Challenge", "\u0627\u062c\u062a\u0645\u0627\u0639", "\u06af\u0631\u0648\u0647‌\u0647\u0627\u06cc \u0645\u0648\u0636\u0648\u0639\u06cc", "ghostMode"):
             self.assertNotIn(forbidden, SOURCE)
 
     def test_gamification_and_ghost_challenge_are_local_only(self):
@@ -79,7 +79,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
         self.assertIn("_openArioGhostChallenge", SOURCE)
         self.assertIn("initialGhostTrack: arioGame.ghostBestTrack", SOURCE)
         self.assertIn("onGhostRunCompleted: _recordArioGhostRun", SOURCE)
-        self.assertIn("چالش شبح", SOURCE)
+        self.assertIn("\u0686\u0627\u0644\u0634 \u0634\u0628\u062d", SOURCE)
         for forbidden in ("HttpClient", "AccountApi", "Uri.parse", "workers.dev", "http://", "https://"):
             self.assertNotIn(forbidden, model)
             self.assertNotIn(forbidden, challenge)

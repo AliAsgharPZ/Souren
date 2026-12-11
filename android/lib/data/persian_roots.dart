@@ -25,14 +25,14 @@ class PersianLexeme {
 /// as a proven linguistic origin.
 class PersianRoots {
   static const _suffixes = <String>[
-    'هایشان', 'هایمان', 'هایتان', 'هایش', 'هایم', 'هایت',
-    'ترین', 'های', 'گان', 'ها',
+    '\u0647\u0627\u06cc\u0634\u0627\u0646', '\u0647\u0627\u06cc\u0645\u0627\u0646', '\u0647\u0627\u06cc\u062a\u0627\u0646', '\u0647\u0627\u06cc\u0634', '\u0647\u0627\u06cc\u0645', '\u0647\u0627\u06cc\u062a',
+    '\u062a\u0631\u06cc\u0646', '\u0647\u0627\u06cc', '\u06af\u0627\u0646', '\u0647\u0627',
   ];
 
   static String normalize(String value) => value
       .trim()
-      .replaceAll('ي', 'ی')
-      .replaceAll('ك', 'ک')
+      .replaceAll('\u064a', '\u06cc')
+      .replaceAll('\u0643', '\u06a9')
       .replaceAll('\u200c', '')
       .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
       .replaceAll(RegExp(r'\s+'), ' ');

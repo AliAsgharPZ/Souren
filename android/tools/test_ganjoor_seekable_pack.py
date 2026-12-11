@@ -17,25 +17,25 @@ class SeekablePackTests(unittest.TestCase):
             output = root / "output"
             (source / "poets" / "test-poet").mkdir(parents=True)
             (source / "manifest.json").write_text(
-                json.dumps({"SchemaVersion": 4, "GeneratedAtUtc": "2026-11-20T14:18:42Z", "PersonIndexShardSize": 500, "Poets": [{"Name": "آزمایشی"}]}), encoding="utf-8"
+                json.dumps({"SchemaVersion": 4, "GeneratedAtUtc": "2026-11-20T14:18:42Z", "PersonIndexShardSize": 500, "Poets": [{"Name": "\u0622\u0632\u0645\u0627\u06cc\u0634\u06cc"}]}), encoding="utf-8"
             )
             (source / "poets" / "test-poet" / "poet.json").write_text(
-                json.dumps({"Id": 1, "Name": "آزمایشی"}), encoding="utf-8"
+                json.dumps({"Id": 1, "Name": "\u0622\u0632\u0645\u0627\u06cc\u0634\u06cc"}), encoding="utf-8"
             )
             (source / "poets" / "test-poet" / "_cat.json").write_text(
-                json.dumps({"Id": 2, "PoetId": 1, "Title": "دیوان", "FullUrl": "test-poet/cat"}),
+                json.dumps({"Id": 2, "PoetId": 1, "Title": "\u062f\u06cc\u0648\u0627\u0646", "FullUrl": "test-poet/cat"}),
                 encoding="utf-8",
             )
             (source / "literary-devices.json").write_text(
-                json.dumps([{"Id": 1, "Name": "تشبیه", "Slots": []}], ensure_ascii=False),
+                json.dumps([{"Id": 1, "Name": "\u062a\u0634\u0628\u06cc\u0647", "Slots": []}], ensure_ascii=False),
                 encoding="utf-8",
             )
             (source / "literary-concepts.json").write_text(
-                json.dumps([{"Id": 1, "Name": "ماه"}], ensure_ascii=False),
+                json.dumps([{"Id": 1, "Name": "\u0645\u0627\u0647"}], ensure_ascii=False),
                 encoding="utf-8",
             )
             (source / "people.json").write_text(
-                json.dumps([{"Id": 1, "Name": "حافظ"}], ensure_ascii=False),
+                json.dumps([{"Id": 1, "Name": "\u062d\u0627\u0641\u0638"}], ensure_ascii=False),
                 encoding="utf-8",
             )
             for name in (
@@ -56,12 +56,20 @@ class SeekablePackTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (source / "index" / "literary-tags" / "1.json").write_text("[]", encoding="utf-8")
-            poem = {"Id": 3, "Title": "شعر آزمایشی", "Verses": [{"Text": "بیت اول"}]}
+            poem = {"Id": 3, "Title": "\u0634\u0639\u0631 \u0622\u0632\u0645\u0627\u06cc\u0634\u06cc", "Verses": [{"Text": "\u0628\u06cc\u062a \u0627\u0648\u0644"}]}
             (source / "poets" / "test-poet" / "3.json").write_text(
                 json.dumps(poem, ensure_ascii=False), encoding="utf-8"
             )
 
             report = build(source, output, chunk_mib=8, max_total_mib=20)
+            self.assertEqual(report["chunk_mib"], 8)
+            self.assertEqual(report["compression"], "zstandard")
+            self.assertEqual(report["compression_level"], 22)
+            self.assertLessEqual(report["max_frame_raw_bytes"], 8 * 1024 * 1024)
+            self.assertTrue(all(c["raw_length"] <= 8 * 1024 * 1024 for c in json.loads(subprocess.run(
+                ["zstd", "-q", "-d", "-c", str(output / "souren-ganjoor-index.json.zst")],
+                check=True, capture_output=True,
+            ).stdout.decode("utf-8"))["chunks"]))
             self.assertTrue(report["all_frames_round_trip_verified"])
             self.assertTrue(report["all_source_ranges_sha256_verified"])
 
@@ -93,7 +101,7 @@ class SeekablePackTests(unittest.TestCase):
             self.assertIn("literary-devices.json", index["files"])
             self.assertIn("literary-concepts.json", index["files"])
             self.assertIn("people.json", index["files"])
-            self.assertEqual(index["format"], 1)
+            self.assertEqual(index["format"], 2)
             self.assertEqual(index["schema_version"], 4)
             self.assertEqual(index["generated_at_utc"], "2026-11-20T14:18:42Z")
 

@@ -2,25 +2,25 @@
 ///
 /// Orthography rules (researched from Persian orthography references —
 /// academy-style ZWNJ rules):
-///  1. Arabic-script letters normalized to Persian (ي ك ة أ إ …).
-///  2. «می/نمی» + verb stem joined with ZWNJ (guarded by a stem list so
-///     nouns like میدان/میراث are untouched): میرم → می‌رم، میخام → می‌خوام.
-///  3. Superlative/comparative suffixes with ZWNJ: عالیترین → عالی‌ترین،
-///     گرمتر → گرم‌تر — except the five fused words بهتر، کمتر، بیشتر،
-///     مهتر، کهتر (and their ترین forms) which stay attached.
-///  4. Attached plural «ها» split with ZWNJ: کتابها → کتاب‌ها (تنها exempt).
-///  5. Past-perfect endings after ه: رفتهام → رفته‌ام، خوابیدهاید → خوابیده‌اید.
-///  6. Possessive clitics after ه/ی-final stems: خانهاش → خانه‌اش،
-///     کشتیشان → کشتی‌شان.
-///  7. «شده» compounds: گمشده → گم‌شده.
-///  8. «بی» prefix before known stems: بینهایت → بی‌نهایت، بیابرو → بی‌آبرو.
-///  9. Standalone «ها/های» merged to the previous word with ZWNJ.
-/// 10. Ezafe after ه-final heads: همه افراد → همهٔ افراد (also همه‌ی → همهٔ).
+///  1. Normalize Arabic-script letters to their Persian equivalents.
+///  2. Join the mi/nemi prefixes to verb stems with a ZWNJ, guarded by a stem list so
+///     nouns are left unchanged.
+///  3. Add a ZWNJ before superlative and comparative suffixes.
+///     Keep the five lexicalized exceptions and their superlative forms attached.
+///
+///  4. Separate attached plural suffixes with a ZWNJ, except for listed exceptions.
+///  5. Separate past-perfect endings after heh-final stems with a ZWNJ.
+///  6. Separate possessive clitics after heh- or yeh-final stems with a ZWNJ.
+///
+///  7. Separate compounds containing the past participle shode with a ZWNJ.
+///  8. Add a ZWNJ after the bi- prefix before recognized stems.
+///  9. Merge standalone plural suffixes with the preceding word using a ZWNJ.
+/// 10. Add the ezafe mark after heh-final heads when followed by a noun.
 /// 11. Optional Arabic→Persian replacement from the dictionary.
 library;
 
 const String zwnj = '\u200C';
-const String hamzaAbove = '\u0654'; // ٔ
+const String hamzaAbove = '\u0654'; // Combining hamza above.
 
 const Map<String, String> _letterFix = {
   'ي': 'ی', 'ى': 'ی', 'ك': 'ک', 'ة': 'ه', 'ۀ': 'هٔ',
@@ -40,12 +40,12 @@ const Map<String, String> _stemFix = {
   'خام': 'خوام', 'خاد': 'خواهد', 'خان': 'خوان',
 };
 
-/// Words that start with می/نمی but are NOT verbs.
+/// Words beginning with mi/nemi that are not verbs.
 const Set<String> miExceptions = {
   'میدان', 'میدون', 'میخک', 'میهن', 'میان', 'میوه', 'میراث',
 };
 
-/// Present-tense verb stem beginnings used to recognize می/نمی verbs.
+/// Present-tense verb-stem beginnings used to recognize mi/nemi verbs.
 const List<String> verbStemStarts = [
   'خواه', 'خوا', 'آی', 'آور', 'آفرین', 'افکن', 'فکن', 'انداز', 'انگیز',
   'دون', 'دان', 'تون', 'توان', 'بین', 'گیر', 'ذار', 'زار', 'گذار', 'گزار',
@@ -68,7 +68,7 @@ const Set<String> fusedComparatives = {
 
 const Set<String> haExceptions = {'تنها', 'آنها', 'اینها'};
 
-/// ه/ی-final stems whose possessive clitics split with ZWNJ.
+/// Heh- or yeh-final stems whose possessive clitics are separated with a ZWNJ.
 const Set<String> cliticStems = {
   'خانه', 'سایه', 'صفحه', 'نامه', 'واژه', 'جمله', 'قصه', 'لحظه', 'هفته',
   'پنجره', 'خاطره', 'مسئله', 'بهانه', 'نشانه', 'کشتی', 'همه', 'مدرسه',
@@ -84,7 +84,7 @@ const List<String> clitics = [
   'شان', 'تان', 'مان', 'شون', 'تون', 'مون', 'اش', 'ام', 'ات', 'م', 'ت', 'ش',
 ];
 
-/// Stems after «بی» that take a ZWNJ.
+/// Stems that take a ZWNJ after the bi- prefix.
 const Set<String> biStems = {
   'آبرو', 'ابرو', 'نهایت', 'پایان', 'فرهنگ', 'ادب', 'انصاف', 'سواد',
   'شمار', 'اندازه', 'رحم', 'مزه', 'خبر', 'نام', 'نشان', 'رنگ', 'بو',
@@ -101,7 +101,7 @@ const Set<String> biStems = {
   'واسطه', 'وفا', 'وقفه', 'سر',
 };
 
-/// Words ending in ه that take an ezafe (ٔ) before a following noun.
+/// Words ending in heh that take an ezafe mark before a following noun.
 const Set<String> ezafeHeads = {
   'همه', 'خانه', 'صفحه', 'نامه', 'سایه', 'پنجره', 'هفته', 'لحظه',
   'نکته', 'واژه', 'جمله', 'قصه', 'خاطره', 'مسئله', 'بهانه', 'نشانه',
@@ -140,17 +140,17 @@ WordFix correctWord(
   var w = normalizeLetters(word);
   final suggestions = <String>[];
 
-  // ه‌ی → هٔ
+  // Normalize the heh-yeh sequence to heh plus the ezafe mark.
   if (w.endsWith('ه‌ی')) {
     w = '${w.substring(0, w.length - 2)}ه$hamzaAbove';
   }
-  // Attached ezafe ی after a known ه-final head: همهی → همهٔ
+  // Handle an attached ezafe marker after a known heh-final head.
   if (w.length > 2 && w.endsWith('ی') && !w.contains(hamzaAbove)) {
     final stem = w.substring(0, w.length - 1);
     if (ezafeHeads.contains(stem)) w = '$stem$hamzaAbove';
   }
 
-  // می/نمی + verb stem (guarded).
+  // Handle the mi/nemi prefix plus a verb stem (guarded).
   if (!miExceptions.contains(w)) {
     for (final prefix in ['نمی', 'می']) {
       if (w.startsWith(prefix) &&
@@ -165,14 +165,14 @@ WordFix correctWord(
       }
     }
   }
-  // Stem fix inside an existing ZWNJ form: می‌خام → می‌خوام
+  // Correct a stem inside an existing ZWNJ-separated form.
   final parts = w.split(zwnj);
   if (parts.length == 2 && (parts[0] == 'می' || parts[0] == 'نمی')) {
     final stem = _stemFix[parts[1]];
     if (stem != null) w = '${parts[0]}$zwnj$stem';
   }
 
-  // ترین / تر suffixes.
+  // Handle superlative and comparative suffixes.
   if (!fusedComparatives.contains(w) && !w.contains(zwnj)) {
     if (w.endsWith('ترین') && w.length > 5) {
       w = _splitBefore(w, 'ترین');
@@ -181,7 +181,7 @@ WordFix correctWord(
     }
   }
 
-  // Attached ها plural.
+  // Handle an attached plural suffix.
   if (!haExceptions.contains(w) &&
       w.endsWith('ها') &&
       w.length > 3 &&
@@ -189,7 +189,7 @@ WordFix correctWord(
     w = _splitBefore(w, 'ها');
   }
 
-  // Past-perfect endings after ه: رفته‌ام pattern.
+  // Handle past-perfect endings after heh-final stems.
   if (!w.contains(zwnj)) {
     for (final ending in ['است', 'ایم', 'اید', 'اند', 'ام', 'ای']) {
       if (w.endsWith(ending)) {
@@ -202,7 +202,7 @@ WordFix correctWord(
     }
   }
 
-  // Possessive clitics after known ه/ی stems.
+  // Handle possessive clitics after known heh- or yeh-final stems.
   if (!w.contains(zwnj)) {
     for (final c in clitics) {
       if (w.endsWith(c) && w.length > c.length + 2) {
@@ -215,12 +215,12 @@ WordFix correctWord(
     }
   }
 
-  // شده compounds.
+  // Handle compounds with the past participle shode.
   if (w.endsWith('شده') && w.length - 3 >= 2 && !w.contains(zwnj)) {
     w = _splitBefore(w, 'شده');
   }
 
-  // بی prefix before known stems.
+  // Handle the bi- prefix before recognized stems.
   if (w.startsWith('بی') && w.length > 4 && !w.contains(zwnj)) {
     final rest = w.substring(2);
     if (biStems.contains(rest)) w = 'بی$zwnj$rest';
@@ -228,7 +228,7 @@ WordFix correctWord(
 
   // Dictionary: Arabic word → Persian equivalents. Replacement used to
   // require exactly ONE equivalent, so any word with two or more
-  // equivalents (اتفاق ← رویداد/پیشامد) never got replaced. Now the
+  // equivalents for “event” (occurrence/incident) were never replaced. Now the
   // first single-word equivalent wins; phrasal ones stay suggestions.
   final eq = dictionary[w] ?? dictionary[word] ?? dictionary[normalizeLetters(word)];
   if (eq != null && eq.isNotEmpty) {
@@ -256,7 +256,7 @@ WordFix correctWord(
   return WordFix(w, suggestions);
 }
 
-/// Correct a full [text]: word fixes + ها-merge + ezafe + spacing.
+/// Correct a full [text]: word fixes, plural-suffix merging, ezafe, and spacing.
 String correctText(
   String text, {
   Map<String, List<String>> dictionary = const {},
@@ -264,7 +264,7 @@ String correctText(
   Map<String, int> learnedPairs = const {},
 }) {
   var t = normalizeLetters(text);
-  // Contextual phrase: in a time question, «ساعت چند» means «چه زمانی».
+  // In a time question, the phrase “what hour” means “when”.
   t = t.replaceAll(RegExp(r'ساعت\s+چند'), 'چه زمانی');
   t = t.replaceAllMapped(
     RegExp(r'\s+([،.؟!؛:])'),

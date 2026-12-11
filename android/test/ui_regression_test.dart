@@ -13,12 +13,12 @@ void main() {
   test('daily word selection is stable and tolerates empty translations', () {
     final date = DateTime(2026, 11, 16);
     final entries = [
-      const Entry('كتاب', ['کتاب']),
-      const Entry('قلم', []),
-      const Entry('بيت', ['خانه']),
+      const Entry('\u0643\u062a\u0627\u0628', ['\u06a9\u062a\u0627\u0628']),
+      const Entry('\u0642\u0644\u0645', []),
+      const Entry('\u0628\u064a\u062a', ['\u062e\u0627\u0646\u0647']),
     ];
     expect(dailyWordFor(const [], date), isNull);
-    expect(dailyWordFor([const Entry('قلم', [])], date), isNull);
+    expect(dailyWordFor([const Entry('\u0642\u0644\u0645', [])], date), isNull);
     expect(dailyWordFor(entries, date), same(dailyWordFor(entries, date)));
   });
 

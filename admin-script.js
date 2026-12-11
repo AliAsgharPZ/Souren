@@ -1,13 +1,13 @@
-// ===== تنظیمات گیت‌هاب =====
-// آپلودها از مسیر /api/upload روی خود سایت انجام می‌شوند؛ توکن گیت‌هاب به‌صورت Secret
-// در Worker کلادفلر نگه‌داری می‌شود و هرگز به مرورگر نمی‌رسد.
+// ===== GitHub configuration =====
+// Uploads go through the site's /api/upload route; the GitHub token is stored as a Secret
+// in the Cloudflare Worker and is never exposed to the browser.
 
 const ADMIN_API_BASE = 'https://souren.aliasgharpanahizare.workers.dev';
 
-// ===== سیستم احراز هویت =====
+// ===== Authentication =====
 let currentAdmin = null;
 
-// ===== آپلود فایل در گیت‌هاب (از مسیر امن سایت) =====
+// ===== Upload a file to GitHub through the site's secure route =====
 async function uploadToGitHub(filename, data) {
     if (!currentAdmin) return { success: false, error: { message: 'ابتدا وارد شوید.' } };
     if (filename !== 'dictionary.json') return { success: false, error: { message: 'فقط دیکشنری قابل انتشار است.' } };
@@ -18,19 +18,19 @@ async function uploadToGitHub(filename, data) {
         return { success: false, error: { message: out.error === 'unauthorized' ? 'نشست مدیریت منقضی شده؛ دوباره وارد شوید.' : (out.error || 'خطای سرور') } };
     } catch (_) { return { success: false, error: { message: 'ارتباط امن با سرور برقرار نشد.' } }; }
 }
-// ===== بارگذاری دیکشنری =====
+// ===== Load the dictionary =====
 async function loadAllData() {
     try {
         const response = await fetch(ADMIN_API_BASE + '/api/dictionary', { credentials: 'include', cache: 'no-store' });
         if (response.ok) { const data = await response.json(); if (Array.isArray(data.dictionary)) { dictionary = data.dictionary; return; } }
-    } catch (_) { /* fallback به فایل عمومی دیکشنری */ }
+    } catch (_) { /* Fall back to the public dictionary file. */ }
     try {
         const response = await fetch('dictionary.json?' + Date.now(), { cache: 'no-store' });
         if (!response.ok) throw new Error('dictionary_unavailable');
         const data = await response.json(); dictionary = Array.isArray(data.dictionary) ? data.dictionary : [];
     } catch (_) { dictionary = []; }
 }
-// ===== انتشار دیکشنری =====
+// ===== Publish the dictionary =====
 async function publishChanges() {
     if (!currentAdmin) { showAdminMessage('لطفاً ابتدا وارد شوید.', 'error'); return; }
     showAdminMessage('⏳ در حال انتشار دیکشنری...', 'success');
@@ -64,7 +64,7 @@ const resetLogoBtn = document.getElementById('resetLogoBtn');
 const logoPreview = document.getElementById('logoPreview');
 const logoMessage = document.getElementById('logoMessage');
 
-// ===== توابع کمکی =====
+// ===== Helper functions =====
 function showAdminMessage(text, type = 'success') {
     adminMessage.style.display = 'block';
     adminMessage.className = `message ${type}`;
@@ -98,7 +98,7 @@ function escapeAdminHtml(value) {
     })[char]);
 }
 
-// ===== نمایش امن دیکشنری =====
+// ===== Safely render the dictionary =====
 function renderTable(words) {
     if (!tableBody) return;
 
@@ -141,7 +141,7 @@ function renderTable(words) {
     });
 }
 
-// ===== توابع مدیریت =====
+// ===== Admin functions =====
 async function addNewWord() {
     if (!currentAdmin) {
         showAdminMessage('لطفاً ابتدا وارد شوید.', 'error');
@@ -191,7 +191,7 @@ async function addNewWord() {
     showAdminMessage(`✅ کلمه "${word}" اضافه شد. برای ذخیره روی انتشار کلیک کن.`, 'success');
 }
 
-// ===== سیستم لاگین =====
+// ===== Login =====
 async function login() {
     const username = loginUsername.value.trim(); const password = loginPassword.value;
     if (!username || !password) { showLoginMessage('نام کاربری و گذرواژه را وارد کنید.', 'error'); return; }
@@ -227,7 +227,7 @@ function filterTable() {
     renderTable(filtered);
 }
 
-// ===== بخش‌های قابل جمع شدن =====
+// ===== Collapsible sections =====
 function setupCollapsibleSections() {
     document.querySelectorAll('.toggle-section').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -239,7 +239,7 @@ function setupCollapsibleSections() {
     });
 }
 
-// ===== مدیریت لوگو =====
+// ===== Logo management =====
 function uploadLogo() {
     if (!currentAdmin) {
         showLogoMessage('لطفاً ابتدا وارد شوید.', 'error');
@@ -304,7 +304,7 @@ function loadLogo() {
     } catch (e) {}
 }
 
-// ===== دانلود فایل‌ها (برای پشتیبان) =====
+// ===== Download backup files =====
 function downloadDictionaryFile() {
     const data = { dictionary: dictionary };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -319,7 +319,7 @@ function downloadDictionaryFile() {
     showAdminMessage('✅ فایل dictionary.json دانلود شد.', 'success');
 }
 
-// ===== رویدادها =====
+// ===== Event handlers =====
 document.addEventListener('DOMContentLoaded', async function() {
     console.log('🚀 شروع بارگذاری...');
     

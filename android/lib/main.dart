@@ -13,6 +13,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'lucide.dart';
 import 'share.dart';
+import 'scroll_header.dart';
+import 'liquid_glass.dart';
+import 'popup_sheet.dart';
+import 'answer_celebration.dart';
 
 import 'data/store.dart';
 import 'data/ario_curriculum.dart';
@@ -67,34 +71,109 @@ class Pal {
 
 Pal pal = Pal.light;
 
-/// Souren motion tokens: concise, purposeful and driven by direct
-/// manipulation. Keep timings consistent; avoid decorative movement.
-/// Souren's own visual language with purposeful, restrained motion:
-/// short ease-out transitions, subtle press feedback and no decorative bounce.
+/// Shared spring tokens for continuous, interruptible motion. Interactive
+/// controls preserve current position and velocity when their target changes.
 class Motion {
-  static const fast = Duration(milliseconds: 180);
-  static const base = Duration(milliseconds: 320);
-  static const slow = Duration(milliseconds: 420);
-  static const curve = Cubic(0.22, 1.0, 0.36, 1.0);
-  static const pop = Curves.easeOutBack;
+  static const fast = Duration(milliseconds: 220);
+  static const base = Duration(milliseconds: 420);
+  static const slow = Duration(milliseconds: 560);
+  static const curve = _SpringCurve(SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1), 0.56);
+  static const snappy = _SpringCurve(SpringDescription(mass: 1, stiffness: 157.9, damping: 21.4), 0.52);
+  static const bouncy = _SpringCurve(SpringDescription(mass: 1, stiffness: 157.9, damping: 17.6), 0.62);
+  static const interactive = _SpringCurve(SpringDescription(mass: 1, stiffness: 1755, damping: 72), 0.24);
   static const staggerStep = Duration(milliseconds: 22);
-
-  /// Short, interrupt-friendly interaction timings inspired by Apple's
-  /// continuity-first motion guidance. Keep overshoot subtle and optional.
   static const pressDown = Duration(milliseconds: 100);
   static const pressUp = Duration(milliseconds: 300);
-  static const spring = Cubic(0.2, 1.08, 0.32, 1.0);
+  static const spring = bouncy;
 }
 
-/// Keep pushed pages on the known-good v0.4.1.1 route behavior.
-/// The app theme supplies the same restrained page transition; do not add
-/// a second custom fade/slide/scale layer here.
+class _SpringCurve extends Curve {
+  final SpringDescription description;
+  final double durationSeconds;
+  const _SpringCurve(this.description, this.durationSeconds);
+  @override
+  double transformInternal(double t) => SpringSimulation(description, 0, 1, 0).x(t * durationSeconds);
+}
+
+class SpringPageTransitionsBuilder extends PageTransitionsBuilder {
+  const SpringPageTransitionsBuilder();
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final incoming = CurvedAnimation(parent: animation, curve: Motion.curve);
+    final outgoing = CurvedAnimation(parent: secondaryAnimation, curve: Motion.snappy);
+    return SlideTransition(
+      position: Tween<Offset>(begin: const Offset(0.085, 0), end: Offset.zero).animate(incoming),
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.965, end: 1).animate(incoming),
+        child: SlideTransition(
+          position: Tween<Offset>(begin: Offset.zero, end: const Offset(-0.035, 0)).animate(outgoing),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 1, end: 0.985).animate(outgoing),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<T?> showSpringBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    isDismissible: barrierDismissible,
+    enableDrag: barrierDismissible,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.34),
+    sheetAnimationStyle: const AnimationStyle(
+      curve: Motion.bouncy,
+      reverseCurve: Motion.snappy,
+      duration: Motion.slow,
+      reverseDuration: Motion.base,
+    ),
+    builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      radius: capR(56),
+      refraction: 2.6,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 560,
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.92,
+        ),
+        child: builder(sheetContext),
+      ),
+    ))),
+  );
+}
+
 PageRoute<T> _softRoute<T>(Widget page) =>
     MaterialPageRoute<T>(builder: (_) => page);
 
 /// Radius at 90% of the maximum possible roundness for a supplied
 /// diameter (half the diameter is the maximum radius).
 double capR(double maximumDiameter) => maximumDiameter * 0.45;
+
+/// Clips a card to exactly 90% of its maximum possible corner roundness.
+class _NinetyPercentRoundClipper extends CustomClipper<Path> {
+  const _NinetyPercentRoundClipper();
+
+  @override
+  Path getClip(Size size) {
+    final radius = size.shortestSide * 0.45;
+    return Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        Offset.zero & size,
+        Radius.circular(radius),
+      ));
+  }
+
+  @override
+  bool shouldReclip(covariant _NinetyPercentRoundClipper oldClipper) => false;
+}
 
 /// Return a deterministic daily word, or null when no translated entries exist.
 Entry? dailyWordFor(Iterable<Entry> entries, DateTime date) {
@@ -136,15 +215,12 @@ class _SwipePageTransition extends StatelessWidget {
     animation: Listenable.merge([animation, direction]),
     child: child,
     builder: (context, child) {
-      final progress = animation.value.clamp(0.0, 1.0).toDouble();
+      final progress = Motion.curve.transform(animation.value).clamp(0.0, 1.0).toDouble();
       final exiting = animation.status == AnimationStatus.reverse;
       final sign = direction.value * (exiting ? -1 : 1);
-      return Opacity(
-        opacity: progress,
-        child: FractionalTranslation(
-          translation: Offset(sign * 0.06 * (1 - progress), 0),
-          child: child,
-        ),
+      return Transform.translate(
+        offset: Offset(sign * 0.10 * (1 - progress) * MediaQuery.sizeOf(context).width, 0),
+        child: Transform.scale(scale: 0.975 + (0.025 * progress), child: child),
       );
     },
   );
@@ -155,39 +231,16 @@ class _SwipePageTransition extends StatelessWidget {
 /// ~116px above the viewport floor to never hide behind the bar.
 const double kNavClearance = 116;
 
-/// Shared fade+rise transition for AnimatedSwitchers (tab switches,
-/// auth form, settings switches) — the same entrance the routes use.
+/// Shared spring-and-travel transition for tab and local content changes.
 Widget enterTransition(Widget child, Animation<double> animation) {
   final curved = CurvedAnimation(parent: animation, curve: Motion.curve);
-  return FadeTransition(
-    opacity: curved,
-    child: SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(0, 0.014),
-        end: Offset.zero,
-      ).animate(curved),
-      child: ScaleTransition(
-        scale: Tween<double>(begin: 0.985, end: 1.0).animate(curved),
-        child: child,
-      ),
+  return SlideTransition(
+    position: Tween<Offset>(begin: const Offset(0, 0.045), end: Offset.zero).animate(curved),
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 0.975, end: 1).animate(curved),
+      child: child,
     ),
   );
-}
-
-/// The ONE page-enter transition: fade + gentle rise, ~280ms easeOutCubic.
-/// Replaces the old FadeForwardsPageTransitionsBuilder.
-class FadeRisePageTransitionsBuilder extends PageTransitionsBuilder {
-  const FadeRisePageTransitionsBuilder();
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return enterTransition(child, animation);
-  }
 }
 
 /// A double that animates smoothly from its previous value (profile
@@ -203,31 +256,51 @@ class AnimatedValue extends StatefulWidget {
 class _AnimatedValueState extends State<AnimatedValue>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
-  late Animation<double> _anim;
-  double _current = 0;
+  bool _reduceMotion = false;
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: Motion.slow);
-    _anim = Tween(
-      begin: 0.0,
-      end: widget.value,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Motion.curve));
-    _ctrl.addListener(() => _current = _anim.value);
-    _ctrl.forward();
+    _ctrl = AnimationController.unbounded(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (!_initialized) {
+      _initialized = true;
+      if (_reduceMotion) {
+        _ctrl.value = widget.value;
+      } else if (widget.value != 0) {
+        _animateTo(widget.value);
+      }
+    } else if (_reduceMotion) {
+      _ctrl.stop();
+      _ctrl.value = widget.value;
+    }
+  }
+
+  void _animateTo(double target) {
+    if (_reduceMotion) {
+      _ctrl.value = target;
+      return;
+    }
+    _ctrl.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 157.9, damping: 17.6),
+        _ctrl.value,
+        target,
+        _ctrl.velocity,
+      ),
+    );
   }
 
   @override
   void didUpdateWidget(covariant AnimatedValue old) {
     super.didUpdateWidget(old);
-    if (old.value != widget.value) {
-      _anim = Tween(
-        begin: _current,
-        end: widget.value,
-      ).animate(CurvedAnimation(parent: _ctrl, curve: Motion.curve));
-      _ctrl.forward(from: 0);
-    }
+    if (old.value != widget.value) _animateTo(widget.value);
   }
 
   @override
@@ -239,8 +312,8 @@ class _AnimatedValueState extends State<AnimatedValue>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _anim,
-      builder: (_, __) => widget.builder(_anim.value),
+      animation: _ctrl,
+      builder: (_, __) => widget.builder(_ctrl.value),
     );
   }
 }
@@ -353,9 +426,8 @@ class _ScrollFadeState extends State<ScrollFade> {
   }
 }
 
-/// Horizontal progression through every Souren level. The current level is
-/// brought into view on entry; edge masks hint that more levels continue both ways.
-class _LevelProgressionStrip extends StatefulWidget {
+/// Compatibility wrapper for the shared continuous collapsing header.
+class ScrollAwarePageShell extends StatelessWidget {
   final List<(int, String)> levels;
   final int currentIndex;
 
@@ -496,60 +568,11 @@ class ScrollAwarePageShell extends StatefulWidget {
   });
 
   @override
-  State<ScrollAwarePageShell> createState() => _ScrollAwarePageShellState();
-}
-
-class _ScrollAwarePageShellState extends State<ScrollAwarePageShell> {
-  bool _headerVisible = true;
-  double _directionDistance = 0;
-
-  bool _onScroll(ScrollNotification n) {
-    if (!widget.autoHide || n.depth != 0 || n is! ScrollUpdateNotification) return false;
-    final delta = n.scrollDelta ?? 0;
-    if (delta == 0) return false;
-    final toward = delta > 0; // down hides; up reveals
-    if ((!toward) == _headerVisible) {
-      _directionDistance = 0;
-      return false;
-    }
-    _directionDistance += delta.abs();
-    if (_directionDistance >= 7) {
-      setState(() {
-        _headerVisible = toward ? false : true;
-        _directionDistance = 0;
-      });
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      ClipRect(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 360),
-          curve: Curves.easeInOutQuart,
-          height: _headerVisible ? widget.headerHeight : 0,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOutCubic,
-            opacity: _headerVisible ? 1 : 0,
-            child: AnimatedSlide(
-              duration: const Duration(milliseconds: 360),
-              curve: Curves.easeInOutQuart,
-              offset: Offset(0, _headerVisible ? 0 : -0.08),
-              child: widget.header,
-            ),
-          ),
-        ),
-      ),
-      Expanded(
-        child: NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
-          child: widget.body,
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => ScrollCollapsingHeader(
+    header: header,
+    body: body,
+    headerHeight: headerHeight,
+    enabled: autoHide,
   );
 }
 
@@ -601,6 +624,7 @@ class _PressableState extends State<Pressable>
 
   void _set(bool value) {
     if (_pressed == value) return;
+    if (value) AppHaptics.press();
     final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     setState(() => _pressed = value);
     if (reduceMotion) {
@@ -612,8 +636,8 @@ class _PressableState extends State<Pressable>
       SpringSimulation(
         const SpringDescription(
           mass: 1,
-          stiffness: 420,
-          damping: 30,
+          stiffness: 1755,
+          damping: 72,
         ),
         _scaleController.value,
         target,
@@ -631,9 +655,6 @@ class _PressableState extends State<Pressable>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final duration = reduceMotion
-        ? Duration.zero
-        : (_pressed ? Motion.pressDown : Motion.pressUp);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -644,11 +665,7 @@ class _PressableState extends State<Pressable>
       onLongPress: widget.onLongPress ?? widget.onTap,
       child: AnimatedBuilder(
         animation: _scaleController,
-        child: AnimatedOpacity(
-          opacity: reduceMotion ? 1.0 : (_pressed ? 0.84 : 1.0),
-          duration: duration,
-          child: widget.child,
-        ),
+        child: widget.child,
         builder: (context, child) => Transform.scale(
           scale: reduceMotion ? 1.0 : _scaleController.value,
           child: child,
@@ -707,17 +724,13 @@ class LikeBookmarkButtons extends StatelessWidget {
     }) {
       action();
       if (!wasActive) return;
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 10),
-          content: Text(message),
-          action: SnackBarAction(
-            label: 'واگردانی',
-            onPressed: action,
-          ),
-        ),
+      showTopBanner(
+        context,
+        title: 'تغییر پسند',
+        message: message,
+        duration: const Duration(seconds: 10),
+        actionLabel: 'واگردانی',
+        onAction: action,
       );
     }
 
@@ -755,6 +768,11 @@ void showTopBanner(
   BuildContext context, {
   required String title,
   required String message,
+  Duration duration = const Duration(seconds: 3),
+  String? actionLabel,
+  VoidCallback? onAction,
+  int rewardPoints = 0,
+  int rewardCoins = 0,
 }) {
   final overlay = Overlay.of(context);
   var gone = false;
@@ -763,6 +781,11 @@ void showTopBanner(
     builder: (ctx) => _TopBanner(
       title: title,
       message: message,
+      duration: duration,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      rewardPoints: rewardPoints,
+      rewardCoins: rewardCoins,
       onDone: () {
         if (!gone) {
           gone = true;
@@ -777,10 +800,19 @@ void showTopBanner(
 class _TopBanner extends StatefulWidget {
   final String title;
   final String message;
+  final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final int rewardPoints, rewardCoins;
   final VoidCallback onDone;
   const _TopBanner({
     required this.title,
     required this.message,
+    required this.duration,
+    required this.actionLabel,
+    required this.onAction,
+    required this.rewardPoints,
+    required this.rewardCoins,
     required this.onDone,
   });
   @override
@@ -789,6 +821,14 @@ class _TopBanner extends StatefulWidget {
 
 class _TopBannerState extends State<_TopBanner> {
   bool _visible = false;
+  bool _dismissScheduled = false;
+
+  void _dismiss() {
+    if (_dismissScheduled) return;
+    _dismissScheduled = true;
+    if (mounted) setState(() => _visible = false);
+    Future.delayed(Motion.base, widget.onDone);
+  }
 
   @override
   void initState() {
@@ -796,39 +836,32 @@ class _TopBannerState extends State<_TopBanner> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _visible = true);
     });
-    Future.delayed(const Duration(milliseconds: 2600), () {
-      if (mounted) setState(() => _visible = false);
-    });
-    Future.delayed(const Duration(milliseconds: 3000), () {
-      if (mounted) widget.onDone();
-    });
+    Future.delayed(widget.duration, _dismiss);
   }
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      top: MediaQuery.of(context).padding.top + 8,
+      top: 0,
       left: 16,
       right: 16,
-      child: AnimatedSlide(
-        offset: _visible ? Offset.zero : const Offset(0, -1.2),
-        duration: Motion.base,
-        curve: Motion.curve,
-        child: AnimatedOpacity(
-          opacity: _visible ? 1 : 0,
-          duration: Motion.fast,
+      child: SafeArea(
+        bottom: false,
+        minimum: const EdgeInsets.only(top: 8),
+        child: AnimatedSlide(
+          offset: _visible ? Offset.zero : const Offset(0, -1.2),
+          duration: Motion.base,
+          curve: Motion.spring,
           child: GestureDetector(
-            onTap: () {
-              setState(() => _visible = false);
-              Future.delayed(Motion.base, widget.onDone);
+            behavior: HitTestBehavior.opaque,
+            onTap: _dismiss,
+            onVerticalDragEnd: (details) {
+              if ((details.primaryVelocity ?? 0) < -120) _dismiss();
             },
             child: Material(
               color: Colors.transparent,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
                   color: pal.cardC,
                   borderRadius: BorderRadius.circular(capR(52)),
@@ -849,26 +882,46 @@ class _TopBannerState extends State<_TopBanner> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            widget.title,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: pal.ink,
-                            ),
-                          ),
+                          Text(widget.title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: pal.ink)),
                           const SizedBox(height: 2),
-                          Text(
-                            widget.message,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: pal.muted,
-                              height: 1.5,
+                          Text(widget.message, style: TextStyle(fontSize: 12.5, color: pal.muted, height: 1.5)),
+                          if (widget.rewardPoints > 0 || widget.rewardCoins > 0) ...[
+                            const SizedBox(height: 9),
+                            AnimatedSlide(
+                              offset: _visible ? Offset.zero : const Offset(0, .8),
+                              duration: Motion.base,
+                              curve: Motion.bouncy,
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                if (widget.rewardPoints > 0) AnswerRewardChip(
+                                  label: '+${faNum(widget.rewardPoints)}',
+                                  icon: Icons.stars_rounded,
+                                  color: pal.sel,
+                                  foreground: pal.bg,
+                                ),
+                                if (widget.rewardPoints > 0 && widget.rewardCoins > 0)
+                                  const SizedBox(width: 7),
+                                if (widget.rewardCoins > 0) AnswerRewardChip(
+                                  label: '+${faNum(widget.rewardCoins)}',
+                                  icon: Icons.monetization_on_rounded,
+                                  color: pal.accent,
+                                  foreground: pal.bg,
+                                ),
+                              ]),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
+                    if (widget.actionLabel != null && widget.onAction != null) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () {
+                          widget.onAction!();
+                          _dismiss();
+                        },
+                        child: Text(widget.actionLabel!),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -932,9 +985,7 @@ class _DetailSheetState extends State<DetailSheet> {
   Future<void> _copyText(String value, String message) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    showTopBanner(context, title: 'انجام شد', message: message);
   }
 
   @override
@@ -1105,13 +1156,21 @@ class _DetailSheetState extends State<DetailSheet> {
                   onTap: () {
                     showModalBottomSheet<void>(
                       context: context,
-                      backgroundColor: pal.bg,
+                      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
+      isScrollControlled: true,
+                      useSafeArea: true,
+                      backgroundColor: Colors.transparent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(capR(58)),
                         ),
                       ),
-                      builder: (_) => _ShareSheet(card: widget.card),
+                      builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: widget.card)))),
                     );
                   },
                   child: Container(
@@ -1146,12 +1205,10 @@ class _DetailSheetState extends State<DetailSheet> {
                       : widget.copyableLines.join('\n');
                   await Clipboard.setData(ClipboardData(text: copyText));
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          widget.copyableLines.isEmpty ? 'کپی شد' : 'بیت کپی شد',
-                        ),
-                      ),
+                    showTopBanner(
+                      context,
+                      title: 'کپی شد',
+                      message: widget.copyableLines.isEmpty ? 'متن کپی شد' : 'بیت کپی شد',
                     );
                   }
                 },
@@ -1365,7 +1422,7 @@ class ShareCardImage extends StatelessWidget {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  '، دیکشنری عربی به فارسی',
+                  '، واژه‌نامه عربی به فارسی',
                   textDirection: TextDirection.rtl,
                   style: TextStyle(fontSize: 12, color: pal.muted),
                 ),
@@ -1452,12 +1509,10 @@ class _ShareSheetState extends State<_ShareSheet> {
           ok = true;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ok ? _doneMessage(action) : 'انجام نشد؛ دوباره تلاش کنید',
-          ),
-        ),
+      showTopBanner(
+        context,
+        title: ok ? 'انجام شد' : 'ناموفق',
+        message: ok ? _doneMessage(action) : 'انجام نشد؛ دوباره تلاش کنید',
       );
       if (ok) Navigator.of(context).pop();
     } catch (_) {
@@ -1796,18 +1851,21 @@ class ArioLessonPage extends StatefulWidget {
   final List<ArioExercisePlan> exercises;
   final Future<void> Function(Set<String>, Set<String>)? onResult;
   final Future<void> Function() onComplete;
-  const ArioLessonPage({super.key, required this.lesson, required this.stageTitle, required this.unitTitle, required this.words, required this.exercisePool, required this.exercises, this.onResult, required this.onComplete});
+  final bool Function(bool correct)? onAnswer;
+  const ArioLessonPage({super.key, required this.lesson, required this.stageTitle, required this.unitTitle, required this.words, required this.exercisePool, required this.exercises, this.onResult, this.onAnswer, required this.onComplete});
   @override
   State<ArioLessonPage> createState() => _ArioLessonPageState();
 }
 
 class _ArioLessonPageState extends State<ArioLessonPage> {
   int phase = 0, index = 0, recallIndex = 0, exerciseIndex = 0;
-  bool revealed = false, recallRevealed = false;
+  int _correctStreak = 0;
+  bool revealed = false, recallRevealed = false, _outOfLives = false;
   String? selectedAnswer;
   bool? exerciseCorrect;
   final TextEditingController typedAnswer = TextEditingController();
   final Set<String> reviewedWords = {}, missedWords = {};
+  final Map<String, List<String>> _optionOrders = {};
 
   List<ArioExercisePlan> get activeExercises => widget.exercises.isNotEmpty
       ? widget.exercises
@@ -1816,8 +1874,8 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   Entry get exerciseEntry => wordMap[activeExercises[exerciseIndex].entryId] ?? widget.words.first;
 
   String _normalizeRecallAnswer(String value) => value
-      .replaceAll('ي', 'ی')
-      .replaceAll('ك', 'ک')
+      .replaceAll('\u064a', '\u06cc')
+      .replaceAll('\u0643', '\u06a9')
       .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
       .replaceAll(RegExp(r'\s+'), '')
       .replaceAll(String.fromCharCode(0x200c), '')
@@ -1826,12 +1884,15 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   void _checkTypedRecall(Entry entry) {
     if (selectedAnswer != null || typedAnswer.text.trim().isEmpty) return;
     final correct = _normalizeRecallAnswer(typedAnswer.text) == _normalizeRecallAnswer(entry.ar);
+    AppHaptics.answer(correct);
     setState(() {
       selectedAnswer = typedAnswer.text.trim();
       exerciseCorrect = correct;
+      _correctStreak = correct ? _correctStreak + 1 : 0;
       reviewedWords.add(entry.ar);
       if (!correct) missedWords.add(entry.ar);
     });
+    if (widget.onAnswer?.call(correct) == false && mounted) setState(() => _outOfLives = true);
   }
 
   @override
@@ -1841,28 +1902,38 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   }
 
   List<String> _optionsFor(ArioExercisePlan exercise, Entry target) {
-    final reverse = exercise.type == 'persian_to_arabic_recall';
-    final meaningRecall = exercise.type == 'meaning_recall';
-    final answer = reverse || meaningRecall ? target.ar : target.fa.first;
-    final options = <String>{answer};
-    for (final candidate in widget.exercisePool) {
-      if (candidate.ar == target.ar || !candidate.hasFa) continue;
-      options.add(reverse || meaningRecall ? candidate.ar : candidate.fa.first);
-      if (options.length >= 4) break;
-    }
-    final shuffled = options.toList()..shuffle();
-    return shuffled;
+    return _optionOrders.putIfAbsent(exercise.id, () {
+      final reverse = exercise.type == 'persian_to_arabic_recall';
+      final meaningRecall = exercise.type == 'meaning_recall';
+      final answer = reverse || meaningRecall ? target.ar : target.fa.first;
+      final options = <String>{answer};
+      final distractors = widget.exercisePool
+          .where((candidate) => candidate.ar != target.ar && candidate.hasFa)
+          .toList()
+        ..shuffle();
+      for (final candidate in distractors) {
+        options.add(reverse || meaningRecall ? candidate.ar : candidate.fa.first);
+        if (options.length >= 4) break;
+      }
+      return options.toList()..shuffle();
+    });
   }
 
   void _rateRecall(bool remembered) {
     final entry = widget.words[recallIndex];
     reviewedWords.add(entry.ar);
     if (!remembered) missedWords.add(entry.ar);
+    if (widget.onAnswer?.call(remembered) == false && mounted) { setState(() => _outOfLives = true); return; }
     if (recallIndex + 1 < widget.words.length) {
       setState(() { recallIndex++; recallRevealed = false; });
     } else {
       setState(() { phase = 2; exerciseIndex = 0; selectedAnswer = null; exerciseCorrect = null; });
     }
+  }
+
+  Future<void> _leaveOutOfLives() async {
+    await widget.onResult?.call(reviewedWords, missedWords);
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _finish() async {
@@ -1887,10 +1958,10 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
       backgroundColor: pal.bg,
       body: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(22, 12, 22, 24), child: Column(children: [
         Row(children: [
-          Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 24)),
-          const SizedBox(width: 12),
           Expanded(child: Text('${widget.stageTitle} · ${widget.unitTitle} · درس ${faNum(widget.lesson)}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 16))),
           Text(phase == 0 ? 'آموزش' : phase == 1 ? 'یادآوری' : 'تمرین', style: TextStyle(color: pal.muted, fontSize: 12)),
+          const SizedBox(width: 12),
+          Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 24)),
         ]),
         const SizedBox(height: 14),
         ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: progress.clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
@@ -1902,7 +1973,10 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               const SizedBox(height: 10),
               Text('واژهٔ عربی', style: TextStyle(color: pal.muted, fontSize: 13)),
               const SizedBox(height: 12),
-              Text(entry.ar, style: TextStyle(color: pal.ink, fontSize: 36, fontWeight: FontWeight.w800)),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: Text(entry.ar, style: TextStyle(color: pal.ink, fontSize: 36, fontWeight: FontWeight.w800))),
+                ArioWordAudioButton(wordId: entry.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
+              ]),
               const SizedBox(height: 18),
               if (revealed) ...[
                 Divider(color: pal.div), const SizedBox(height: 10),
@@ -1918,15 +1992,30 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               Text('معادل فارسی را ببین و شکل عربی را از حافظه به یاد بیاور.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.7)),
               const SizedBox(height: 12),
               Text(entry.fa.join('، '), textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800, height: 1.7)),
-              if (recallRevealed) ...[const SizedBox(height: 16), Divider(color: pal.div), Text(entry.ar, style: TextStyle(color: pal.sel, fontSize: 28, fontWeight: FontWeight.w800))],
+              if (recallRevealed) ...[
+                const SizedBox(height: 16),
+                Divider(color: pal.div),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(entry.ar, style: TextStyle(color: pal.sel, fontSize: 28, fontWeight: FontWeight.w800)),
+                  ArioWordAudioButton(wordId: entry.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
+                ]),
+              ],
             ]))
           else
-            Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))), child: Column(children: [
+            AnswerCelebration(
+              trigger: exerciseCorrect == true ? exerciseIndex + 1 : 0,
+              streak: _correctStreak,
+              accent: pal.accent, secondary: pal.sel, foreground: pal.ink, surface: pal.bg,
+              child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))), child: Column(children: [
               Text('تمرین ${faNum(exerciseIndex + 1)} از ${faNum(activeExercises.length)}', style: TextStyle(color: pal.sel, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               Text(meaningRecall == true ? 'این تعریف به کدام واژه مربوط است؟' : reverse == true ? 'معادل عربی این واژه کدام است؟' : 'معادل فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
               const SizedBox(height: 8),
-              Text(meaningRecall == true ? (entry.concept.isNotEmpty ? entry.concept : entry.fa.join('، ')) : reverse == true ? entry.fa.join('، ') : entry.ar, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: meaningRecall == true ? 17 : 30, height: 1.8, fontWeight: FontWeight.w800)),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: Text(meaningRecall == true ? (entry.concept.isNotEmpty ? entry.concept : entry.fa.join('، ')) : reverse == true ? entry.fa.join('، ') : entry.ar, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: meaningRecall == true ? 17 : 30, height: 1.8, fontWeight: FontWeight.w800))),
+                if (meaningRecall != true && reverse != true)
+                  ArioWordAudioButton(wordId: entry.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
+              ]),
               const SizedBox(height: 16),
               if (reverse) ...[
                 TextField(
@@ -1952,21 +2041,29 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                 for (final choice in options) Padding(padding: const EdgeInsets.only(bottom: 8), child: Pressable(
                   onTap: selectedAnswer == null ? () {
                     final correct = choice == (meaningRecall == true ? entry.ar : entry.fa.first);
+                    AppHaptics.answer(correct);
                     setState(() {
-                      selectedAnswer = choice; exerciseCorrect = correct; reviewedWords.add(entry.ar);
+                      selectedAnswer = choice; exerciseCorrect = correct;
+                      _correctStreak = correct ? _correctStreak + 1 : 0;
+                      reviewedWords.add(entry.ar);
                       if (!correct) missedWords.add(entry.ar);
                     });
+                    if (widget.onAnswer?.call(correct) == false && mounted) setState(() => _outOfLives = true);
                   } : null,
                   child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                    decoration: BoxDecoration(color: selectedAnswer == choice ? (exerciseCorrect == true ? pal.sel : pal.accent) : pal.pillC, borderRadius: BorderRadius.circular(capR(28)), border: Border.all(color: pal.div)),
-                    child: Text(choice, textAlign: TextAlign.center, style: TextStyle(color: selectedAnswer == choice ? pal.bg : pal.ink, fontWeight: FontWeight.w600))),
+                    decoration: BoxDecoration(color: selectedAnswer == choice && exerciseCorrect == true ? pal.sel : pal.pillC, borderRadius: BorderRadius.circular(capR(28)), border: Border.all(color: selectedAnswer == choice && exerciseCorrect != true ? pal.accent : pal.div)),
+                    child: Text(choice, textAlign: TextAlign.center, style: TextStyle(color: selectedAnswer == choice ? (exerciseCorrect == true ? pal.bg : pal.accent) : pal.ink, fontWeight: FontWeight.w600))),
                 )),
               if (selectedAnswer != null)
                 Text(exerciseCorrect == true ? 'پاسخ درست است.' : 'پاسخ درست: ${reverse == true || meaningRecall == true ? entry.ar : entry.fa.first}', textAlign: TextAlign.center, style: TextStyle(color: exerciseCorrect == true ? pal.sel : pal.accent, fontWeight: FontWeight.w700)),
-            ])),
+              if (_outOfLives)
+                Padding(padding: const EdgeInsets.only(top: 12), child: Text('جان‌هایت تمام شد؛ این مرحله متوقف شد.', textAlign: TextAlign.center, style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800))),
+            ]))),
         ]))),
         const SizedBox(height: 12),
-        if (phase == 1 && recallRevealed)
+        if (_outOfLives)
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: _leaveOutOfLives, child: const Text('پایان مرحله')))
+        else if (phase == 1 && recallRevealed)
           Row(children: [
             Expanded(child: OutlinedButton(onPressed: () => _rateRecall(false), child: const Text('نیاز به مرور'))),
             const SizedBox(width: 10),
@@ -1998,27 +2095,25 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   }
 }
 
-enum ArioChallengeMode { speed, dailyBoss, ghost }
+enum ArioChallengeMode { speed, ghostBattle }
 
 class ArioSpeedChallengePage extends StatefulWidget {
   final List<Entry> entries;
   final int initialBestStreak;
   final ValueChanged<int>? onBestStreak;
   final ArioChallengeMode mode;
-  final int initialDailyBest;
-  final List<int> initialGhostTrack;
-  final ValueChanged<int>? onDailyBossCompleted;
-  final ValueChanged<List<int>>? onGhostRunCompleted;
+  final int initialBattleBest;
+  final List<int> initialBattleTrack;
+  final ValueChanged<List<int>>? onBattleCompleted;
   const ArioSpeedChallengePage({
     super.key,
     required this.entries,
     this.initialBestStreak = 0,
     this.onBestStreak,
     this.mode = ArioChallengeMode.speed,
-    this.initialDailyBest = 0,
-    this.initialGhostTrack = const <int>[],
-    this.onDailyBossCompleted,
-    this.onGhostRunCompleted,
+    this.initialBattleBest = 0,
+    this.initialBattleTrack = const <int>[],
+    this.onBattleCompleted,
   });
 
   @override
@@ -2034,6 +2129,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   int _question = 0;
   String? _selected;
   bool? _correct;
+  final Map<int, List<String>> _questionOptions = {};
   bool _running = false;
   bool _finished = false;
   final List<int> _runTrack = [];
@@ -2053,14 +2149,20 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   Entry? get _current => widget.entries.isEmpty ? null : widget.entries[_question % widget.entries.length];
 
   List<String> get _options {
-    final current = _current;
-    if (current == null) return const [];
-    final choices = <String>{current.fa.first};
-    for (var offset = 1; choices.length < 4 && offset < widget.entries.length; offset++) {
-      final candidate = widget.entries[(_question * 11 + offset * 7) % widget.entries.length];
-      if (candidate.fa.isNotEmpty) choices.add(candidate.fa.first);
-    }
-    return choices.toList(growable: false);
+    return _questionOptions.putIfAbsent(_question, () {
+      final current = _current;
+      if (current == null) return const <String>[];
+      final choices = <String>{current.fa.first};
+      final distractors = widget.entries
+          .where((entry) => entry.ar != current.ar && entry.fa.isNotEmpty)
+          .toList()
+        ..shuffle();
+      for (final candidate in distractors) {
+        choices.add(candidate.fa.first);
+        if (choices.length >= 4) break;
+      }
+      return choices.toList()..shuffle();
+    });
   }
 
   void _finishRun() {
@@ -2071,10 +2173,8 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
       _running = false;
       _finished = true;
     });
-    if (widget.mode == ArioChallengeMode.ghost) {
-      widget.onGhostRunCompleted?.call(List<int>.unmodifiable(_runTrack));
-    } else if (widget.mode == ArioChallengeMode.dailyBoss) {
-      widget.onDailyBossCompleted?.call(_score);
+    if (widget.mode == ArioChallengeMode.ghostBattle) {
+      widget.onBattleCompleted?.call(List<int>.unmodifiable(_runTrack));
     }
   }
 
@@ -2086,6 +2186,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
       _score = 0;
       _streak = 0;
       _question = 0;
+      _questionOptions.clear();
       _runTrack.clear();
       _selected = null;
       _correct = null;
@@ -2110,6 +2211,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
     final current = _current;
     if (current == null) return;
     final correct = current.fa.contains(answer);
+    AppHaptics.answer(correct);
     setState(() {
       _selected = answer;
       _correct = correct;
@@ -2139,12 +2241,12 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   @override
   Widget build(BuildContext context) {
     final current = _current;
-    final previousGhostBest = widget.initialGhostTrack.isEmpty ? 0 : widget.initialGhostTrack.last;
-    final ghostQuestionScore = widget.initialGhostTrack.isEmpty
+    final trackBest = widget.initialBattleTrack.isEmpty ? 0 : widget.initialBattleTrack.last;
+    final previousBattleBest = widget.initialBattleBest > trackBest ? widget.initialBattleBest : trackBest;
+    final battleQuestionScore = widget.initialBattleTrack.isEmpty
         ? 0
-        : widget.initialGhostTrack[_question.clamp(0, widget.initialGhostTrack.length - 1).toInt()];
-    final isGhost = widget.mode == ArioChallengeMode.ghost;
-    final isDailyBoss = widget.mode == ArioChallengeMode.dailyBoss;
+        : widget.initialBattleTrack[_question.clamp(0, widget.initialBattleTrack.length - 1).toInt()];
+    final isGhostBattle = widget.mode == ArioChallengeMode.ghostBattle;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -2154,11 +2256,12 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
             child: Column(children: [
               Row(children: [
-                Pressable(onTap: () => Navigator.of(context).maybePop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 23)),
-                const SizedBox(width: 12),
-                Expanded(child: Text(isGhost ? 'چالش شبح' : isDailyBoss ? 'Daily Boss · غول روزانه' : 'چالش سرعتی', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
-                if (_running || _finished)
+                Expanded(child: Text(isGhostBattle ? 'نبرد شبح' : 'نبرد سرعتی', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
+                Pressable(onTap: () => Navigator.of(context).maybePop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 23)),
+                if (_running || _finished) ...[
+                  const SizedBox(width: 12),
                   Text('${faNum(_seconds)} ثانیه', style: TextStyle(color: _seconds <= 8 ? pal.accent : pal.sel, fontWeight: FontWeight.w800)),
+                ],
               ]),
               const SizedBox(height: 12),
               if (!_running && !_finished) ...[
@@ -2168,21 +2271,36 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                     child: Column(
                       children: [
                         const SizedBox(height: 8),
-                        Icon(isGhost ? LucideIcons.target : isDailyBoss ? LucideIcons.award : LucideIcons.zap, color: pal.sel, size: 42),
+                        Icon(isGhostBattle ? LucideIcons.target : LucideIcons.zap, color: pal.sel, size: 42),
                         const SizedBox(height: 8),
                         Text('۳۰ ثانیه؛ تا می‌توانی درست پاسخ بده', textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
-                        Text(isGhost
-                            ? 'این چالش انفرادی است و نتیجهٔ هر پرسش با همان بخش از بهترین اجرای قبلی خودت مقایسه می‌شود.'
-                            : isDailyBoss
-                                ? 'در ۳۰ ثانیه امتیاز بگیر و بهترین نتیجهٔ روز و رکورد شخصی خودت را ثبت کن.'
-                                : 'هر پاسخ درست امتیاز می‌دهد؛ پاسخ‌های درست پیاپی رکوردت را می‌سازند.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8, fontSize: 12.5)),
+                        Text(isGhostBattle
+                            ? 'در ۳۰ ثانیه پاسخ بده و نتیجهٔ هر پرسش را با همان بخش از بهترین اجرای قبلی خودت مقایسه کن.'
+                            : 'هر پاسخ درست امتیاز می‌دهد؛ پاسخ‌های درست پیاپی رکوردت را می‌سازند.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8, fontSize: 12.5)),
                         const SizedBox(height: 8),
                         Text('بهترین زنجیره: ${faNum(_bestStreak)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
-                        if (isDailyBoss) Text('بهترین امتیاز امروز: ${faNum(widget.initialDailyBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
-                        if (isGhost) Text('رکورد قبلی خودت: ${faNum(previousGhostBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
+                        if (isGhostBattle) Text('رکورد قبلی خودت: ${faNum(previousBattleBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
                         const SizedBox(height: 12),
-                        SizedBox(width: double.infinity, child: FilledButton(onPressed: widget.entries.isEmpty ? null : _start, child: Text(isGhost ? 'شروع چالش شبح' : isDailyBoss ? 'شروع Daily Boss' : 'شروع چالش'))),
+                        Pressable(
+                          onTap: widget.entries.isEmpty ? null : _start,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              color: widget.entries.isEmpty ? pal.pillC : pal.sel,
+                              borderRadius: BorderRadius.circular(capR(48)),
+                            ),
+                            child: Text(
+                              isGhostBattle ? 'شروع نبرد شبح' : 'شروع نبرد',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: widget.entries.isEmpty ? pal.muted : pal.bg,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -2196,19 +2314,35 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                       children: [
                         Icon(LucideIcons.award, color: pal.sel, size: 48),
                         const SizedBox(height: 12),
-                        Text('پایان چالش', style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800)),
+                        Text(isGhostBattle ? 'پایان نبرد شبح' : 'پایان نبرد', style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 12),
                         Text('امتیاز: ${faNum(_score)}', style: TextStyle(color: pal.sel, fontSize: 30, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 8),
                         Text('بهترین زنجیرهٔ پاسخ درست: ${faNum(_bestStreak)}', style: TextStyle(color: pal.muted)),
-                        if (isGhost) ...[
+                        if (isGhostBattle) ...[
                           const SizedBox(height: 6),
-                          Text('رکورد قبلی خودت: ${faNum(previousGhostBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
-                          Text(_score > previousGhostBest ? 'رکورد شخصی تازه‌ای ثبت شد.' : 'این اجرا با رکورد قبلی خودت مقایسه شد.', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
+                          Text('رکورد قبلی خودت: ${faNum(previousBattleBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
+                          Text(_score > previousBattleBest ? 'رکورد شخصی تازه‌ای ثبت شد.' : 'این اجرا با رکورد قبلی خودت مقایسه شد.', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 10),
+                          Text('پاداش این نبرد: ۲۰ امتیاز و ۱۰ سکه', style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800)),
                         ],
-                        if (isDailyBoss) Text('بهترین امتیاز امروز: ${faNum(_score > widget.initialDailyBest ? _score : widget.initialDailyBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
                         const SizedBox(height: 22),
-                        SizedBox(width: double.infinity, child: FilledButton(onPressed: _start, child: const Text('تلاش دوباره'))),
+                        Pressable(
+                          onTap: _start,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              color: pal.sel,
+                              borderRadius: BorderRadius.circular(capR(48)),
+                            ),
+                            child: Text(
+                              'تلاش دوباره',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: pal.bg, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -2223,30 +2357,38 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           Expanded(child: Text('امتیاز ${faNum(_score)}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800))),
                           Text('پیاپی ${faNum(_streak)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
                         ]),
-                        if (isGhost) ...[
+                        if (isGhostBattle) ...[
                           const SizedBox(height: 6),
                           Row(children: [
                             Expanded(child: Text('امتیاز اجرای تو', style: TextStyle(color: pal.muted, fontSize: 11))),
-                            Text('رکورد قبلی در این پرسش: ${faNum(ghostQuestionScore)}', style: TextStyle(color: pal.sel, fontSize: 11, fontWeight: FontWeight.w700)),
+                            Text('رکورد قبلی در این پرسش: ${faNum(battleQuestionScore)}', style: TextStyle(color: pal.sel, fontSize: 11, fontWeight: FontWeight.w700)),
                           ]),
                         ],
                         const SizedBox(height: 12),
                         ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
                         const SizedBox(height: 16),
-                        Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
-                          Text(isGhost ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
+                        AnswerCelebration(
+                          trigger: _correct == true ? _question + 1 : 0,
+                          streak: _streak,
+                          points: _correct == true ? 1 : 0,
+                          accent: pal.accent, secondary: pal.sel, foreground: pal.ink, surface: pal.bg,
+                          child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
+                          Text(isGhostBattle ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
                           const SizedBox(height: 18),
-                          Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900)),
-                        ])),
+                          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900))),
+                            ArioWordAudioButton(wordId: current.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
+                          ]),
+                        ]))),
                         const SizedBox(height: 14),
                         for (final option in _options)
                           Padding(padding: const EdgeInsets.only(bottom: 8), child: Pressable(
                             onTap: _selected == null ? () => _answer(option) : null,
                             child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(
-                              color: _selected == option ? (_correct == true ? pal.sel : pal.accent) : pal.cardC,
+                              color: _selected == option && _correct == true ? pal.sel : pal.cardC,
                               borderRadius: BorderRadius.circular(capR(36)),
-                              border: Border.all(color: pal.div),
-                            ), child: Text(option, textAlign: TextAlign.center, style: TextStyle(color: _selected == option ? pal.bg : pal.ink, fontWeight: FontWeight.w700))),
+                              border: Border.all(color: _selected == option && _correct != true ? pal.accent : pal.div),
+                            ), child: Text(option, textAlign: TextAlign.center, style: TextStyle(color: _selected == option ? (_correct == true ? pal.bg : pal.accent) : pal.ink, fontWeight: FontWeight.w700))),
                           )),
                         if (_selected != null) ...[
                           const SizedBox(height: 4),
@@ -2259,7 +2401,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                   ),
                 ),
               ] else ...[
-                const Expanded(child: Center(child: Text('برای این چالش هنوز واژه‌ای در دسترس نیست.'))),
+                const Expanded(child: Center(child: Text('برای این نبرد هنوز واژه‌ای در دسترس نیست.'))),
               ],
             ]),
           ),
@@ -2332,7 +2474,7 @@ class _SourenAppState extends State<SourenApp> {
         brightness: st.dark ? Brightness.dark : Brightness.light,
         scaffoldBackgroundColor: pal.bg,
         pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {TargetPlatform.android: FadeRisePageTransitionsBuilder()},
+          builders: {TargetPlatform.android: SpringPageTransitionsBuilder()},
         ),
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: pal.sel,
@@ -2340,7 +2482,6 @@ class _SourenAppState extends State<SourenApp> {
           selectionHandleColor: pal.sel,
         ),
         progressIndicatorTheme: ProgressIndicatorThemeData(color: pal.sel),
-        snackBarTheme: SnackBarThemeData(backgroundColor: pal.sel),
         textTheme: TextTheme(
           bodyMedium: TextStyle(color: pal.ink, fontSize: 15),
           bodySmall: TextStyle(color: pal.muted, fontSize: 13),
@@ -2401,7 +2542,7 @@ class _SourenLogoState extends State<SourenLogo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: Motion.slow,
     value: widget.animate ? 0 : 1,
   );
 
@@ -2429,7 +2570,7 @@ class _SourenLogoState extends State<SourenLogo>
         builder: (context, _) => CustomPaint(
           painter: _SourenLogoPainter(
             progress: widget.animate
-                ? Curves.easeInOutCubic.transform(_controller.value)
+                ? Motion.curve.transform(_controller.value)
                 : 1.0,
             color: widget.color ?? pal.ink,
           ),
@@ -2500,12 +2641,9 @@ class Enter extends StatelessWidget {
       tween: Tween(begin: 0, end: 1),
       duration: Motion.base + Duration(milliseconds: (index % 10) * 22),
       curve: Motion.curve,
-      builder: (_, v, c) => Opacity(
-        opacity: v,
-        child: Transform.translate(
-          offset: Offset(0, 8 * (1 - v)),
-          child: Transform.scale(scale: 0.99 + (0.01 * v), child: c),
-        ),
+      builder: (_, v, c) => Transform.translate(
+        offset: Offset(0, 12 * (1 - v)),
+        child: Transform.scale(scale: 0.975 + (0.025 * v), child: c),
       ),
       child: child,
     );
@@ -2519,7 +2657,7 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with TickerProviderStateMixin {
   Dictionary? dict;
   Settings settings = SettingsStore.current;
   Set<String> favorites = {};
@@ -2544,6 +2682,10 @@ class _ShellState extends State<Shell> {
   int _likedFilter = 0; // words, proverbs, poems, books, roots
   int _favoritesFilter = 0; // words, proverbs, poems, books, roots
   final ValueNotifier<int> _savedFilterDirection = ValueNotifier<int>(1);
+  late final AnimationController _savedFilterDrag = AnimationController.unbounded(vsync: this)
+    ..addListener(() { if (mounted) setState(() {}); });
+  late final AnimationController _metricDrag = AnimationController.unbounded(vsync: this)
+    ..addListener(() { if (mounted) setState(() {}); });
 
   // Search focus state (home): the word column expands and the back control appears.
   final _searchCtl = TextEditingController();
@@ -2551,6 +2693,7 @@ class _ShellState extends State<Shell> {
   bool _searchFocused = false;
   Map<String, dynamic>? accountUser;
   bool accountBusy = false;
+  Timer? _energyTicker;
 
   bool arioEnabled = false;
   bool dbSyncing = false;
@@ -2570,6 +2713,7 @@ class _ShellState extends State<Shell> {
   int arioLastLesson = 0;
   int arioQuizIndex = 0;
   int arioBestStreak = 0;
+  int arioCorrectStreak = 0;
   String? arioSelectedAnswer;
   bool? arioAnswerCorrect;
   String? _pendingWidgetAction;
@@ -2581,6 +2725,15 @@ class _ShellState extends State<Shell> {
     SharedFiles.setWidgetActionHandler(_handleWidgetAction);
     _searchFocus.addListener(() {
       if (mounted) setState(() => _searchFocused = _searchFocus.hasFocus);
+    });
+    _energyTicker = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted || dict == null) return;
+      final previous = arioGame.energy;
+      arioGame.refreshEnergy();
+      if (arioGame.energy != previous) {
+        setState(() {});
+        _saveArioProgress();
+      }
     });
     _load();
     _loadArioState();
@@ -2598,9 +2751,7 @@ class _ShellState extends State<Shell> {
       if (mounted) setState(() => arioEnabled = enabled);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تغییر وضعیت آریو انجام نشد')),
-      );
+      showTopBanner(context, title: 'ناموفق', message: 'تغییر وضعیت آریو انجام نشد');
     }
   }
 
@@ -2609,7 +2760,10 @@ class _ShellState extends State<Shell> {
     SharedFiles.clearWidgetActionHandler();
     _searchCtl.dispose();
     _searchFocus.dispose();
+    _energyTicker?.cancel();
     _savedFilterDirection.dispose();
+    _savedFilterDrag.dispose();
+    _metricDrag.dispose();
     super.dispose();
   }
 
@@ -2625,6 +2779,8 @@ class _ShellState extends State<Shell> {
     final ario = await SharedFiles.readJson('ario_learning.json');
     final savedGame = ArioGamificationState.fromJson(ario?['gamification']);
     final savedLab = ArioLabState.fromJson(ario?['lab']);
+    final energyBeforeRefresh = savedGame.energy;
+    savedGame.refreshEnergy();
     if (!mounted) return;
     setState(() {
       dict = d;
@@ -2694,6 +2850,7 @@ class _ShellState extends State<Shell> {
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
       );
     });
+    if (savedGame.energy != energyBeforeRefresh) await _saveArioProgress();
     if (!widget.initialArioMode) _syncDictionary(d);
     await _refreshWidgetSnapshot(d);
     if (!mounted) return;
@@ -2721,13 +2878,16 @@ class _ShellState extends State<Shell> {
   }
 
   Future<void> _restoreAccount() async {
+    if (accountBusy) return;
+    if (mounted) setState(() => accountBusy = true);
     try {
       final user = await AccountApi.me(identityOnly: widget.initialArioMode);
-      if (user == null || !mounted) return;
-      setState(() => accountUser = user);
+      if (user != null && mounted) setState(() => accountUser = user);
     } catch (_) {
       // Offline use remains available; the saved account session is retried
       // the next time the app starts or the profile is opened.
+    } finally {
+      if (mounted) setState(() => accountBusy = false);
     }
   }
 
@@ -2753,13 +2913,58 @@ class _ShellState extends State<Shell> {
     var message = '';
     var success = false;
 
-    await showDialog<void>(
+    String authError(Map<String, dynamic> result, String fallback) {
+      final raw = (result['error'] ?? result['message'] ?? '').toString().trim();
+      final error = raw.toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+      if (raw.isNotEmpty && RegExp(r'[\u0600-\u06FF]').hasMatch(raw)) return raw;
+      if (error.contains('invalid_credentials') || error.contains('invalid_password') || error.contains('invalid_username') || error.contains('wrong_password')) return 'نام کاربری یا گذرواژه نادرست است.';
+      if (error.contains('otp_expired') || error.contains('code_expired')) return 'مهلت این کد به پایان رسیده است؛ کد تازه‌ای درخواست کنید.';
+      if (error.contains('invalid_otp') || error.contains('otp_invalid') || error.contains('invalid_code') || error.contains('code_invalid')) return 'کد واردشده نادرست است.';
+      if (error.contains('email_exists') || error.contains('email_already')) return 'این رایانامه از قبل به یک حساب متصل است.';
+      if (error.contains('username_taken') || error.contains('username_exists')) return 'این نام کاربری قبلاً انتخاب شده است.';
+      if (error.contains('rate_limit') || error.contains('too_many') || result['status'] == 429) return 'درخواست‌های زیادی فرستاده‌اید؛ کمی بعد دوباره تلاش کنید.';
+      if (error.contains('unauthorized') || error.contains('session_expired')) return 'نشست شما معتبر نیست؛ دوباره وارد شوید.';
+      if (error.contains('password_too_short') || error.contains('weak_password')) return 'گذرواژهٔ تازه باید دست‌کم ۸ نویسه داشته باشد.';
+      switch (result['status']) {
+        case 400:
+        case 422: return fallback;
+        case 401: return 'اطلاعات ورود یا کد تأیید معتبر نیست.';
+        case 403: return 'این درخواست برای حساب شما مجاز نیست.';
+        case 404: return 'حساب یا مسیر درخواستی پیدا نشد.';
+        case 409: return 'این اطلاعات قبلاً در حساب دیگری ثبت شده است.';
+        case 410: return 'مهلت این کد یا پیوند به پایان رسیده است.';
+        case 429: return 'درخواست‌های زیادی فرستاده‌اید؛ کمی بعد دوباره تلاش کنید.';
+        case 500:
+        case 502:
+        case 503: return 'سرویس حساب موقتاً دچار مشکل شده است؛ بعداً دوباره تلاش کنید.';
+      }
+      return fallback;
+    }
+
+    String requestFailure(Object error) {
+      if (error is SocketException || error is TimeoutException || error is HandshakeException) return 'اتصال به سرویس حساب برقرار نشد؛ اینترنت را بررسی کنید و دوباره تلاش کنید.';
+      if (error is FormatException) return 'پاسخ سرویس حساب قابل خواندن نیست؛ این مورد باید در سرور بررسی شود.';
+      return 'درخواست انجام نشد؛ کمی بعد دوباره تلاش کنید.';
+    }
+
+    void showSessionPersistenceNotice(Map<String, dynamic> result) {
+      if (result['sessionPersistenceFailed'] == true && mounted) {
+        showTopBanner(
+          context,
+          title: 'ورود انجام شد',
+          message: 'ذخیرهٔ امن نشست روی این دستگاه ناموفق بود؛ ممکن است پس از بستن برنامه دوباره به ورود نیاز داشته باشید.',
+        );
+      }
+    }
+
+    await showSpringBottomSheet<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
           Future<void> requestCode() async {
-            if (email.text.trim().isEmpty) {
-              setDialogState(() { message = 'نشانی ایمیل را وارد کنید.'; success = false; });
+            final address = email.text.trim();
+            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(address)) {
+              setDialogState(() { message = 'نشانی رایانامه را به‌درستی وارد کنید.'; success = false; });
               return;
             }
             setDialogState(() { busy = true; message = ''; });
@@ -2773,13 +2978,13 @@ class _ShellState extends State<Shell> {
                 success = sent;
                 message = sent
                     ? ((mode == 'loginOtp' || mode == 'reset')
-                        ? 'اگر این ایمیل به حساب تأییدشده‌ای متصل باشد، کد ارسال می‌شود؛ صندوق ورودی و هرزنامه را بررسی کنید.'
-                        : 'کد به ایمیل شما فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کنید.')
-                    : (result['error']?.toString() ?? 'ارسال کد انجام نشد.');
+                        ? 'اگر این رایانامه به حساب تأییدشده‌ای متصل باشد، کد ارسال می‌شود؛ صندوق ورودی و هرزنامه را بررسی کنید.'
+                        : 'کد به رایانامه شما فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کنید.')
+                    : (authError(result, 'ارسال کد انجام نشد.'));
               });
-            } catch (_) {
+            } catch (error) {
               if (!dialogContext.mounted) return;
-              setDialogState(() { busy = false; message = 'ارتباط با سرویس حساب برقرار نشد.'; success = false; });
+              setDialogState(() { busy = false; message = requestFailure(error); success = false; });
             }
           }
 
@@ -2787,7 +2992,7 @@ class _ShellState extends State<Shell> {
             setDialogState(() { busy = true; message = ''; });
             try {
               if (mode == 'loginOtp') {
-                if (!sent || code.text.trim().length != 6) {
+                if (!sent || !RegExp(r'^\d{6}$').hasMatch(code.text.trim())) {
                   setDialogState(() { busy = false; message = 'کد شش‌رقمی را وارد کنید.'; success = false; });
                   return;
                 }
@@ -2795,9 +3000,10 @@ class _ShellState extends State<Shell> {
                 final user = result['user'];
                 if (result['status'] == 200 && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'ورود با کد انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'ورود با کد انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2814,9 +3020,10 @@ class _ShellState extends State<Shell> {
                 final user = result['user'];
                 if (result['status'] == 200 && result['success'] == true && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'تغییر گذرواژه انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2826,29 +3033,30 @@ class _ShellState extends State<Shell> {
                 final user = result['user'];
                 if ((result['status'] == 200) && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (result['passwordSetupRequired'] == true && mounted) {
-                    ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('حساب ساخته شد؛ برای ورودهای بعدی از بازیابی گذرواژه، گذرواژه تعیین کنید.')));
+                    showTopBanner(this.context, title: 'حساب ساخته شد', message: 'برای ورودهای بعدی از بازیابی گذرواژه، گذرواژه تعیین کنید.');
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'نام کاربری یا گذرواژه نادرست است.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'نام کاربری یا گذرواژه نادرست است.'); success = false; });
                 }
                 return;
               }
 
-              if (!sent || code.text.trim().length != 6) {
+              if (!sent || !RegExp(r'^\d{6}$').hasMatch(code.text.trim())) {
                 setDialogState(() { busy = false; message = 'کد شش‌رقمی را وارد کنید.'; success = false; });
                 return;
               }
 
               if (mode == 'register') {
-                if (displayName.text.trim().isEmpty || username.text.trim().length < 3) {
+                if (displayName.text.trim().isEmpty || username.text.trim().length < 3 || username.text.trim().length > 24) {
                   setDialogState(() { busy = false; message = 'نام نمایشی و نام کاربری معتبر را وارد کنید.'; success = false; });
                   return;
                 }
                 final verified = await AccountApi.verifyOtp(email.text, code.text, purpose: 'register');
                 if (verified['status'] != 200 || verified['verificationToken'] is! String) {
-                  if (dialogContext.mounted) setDialogState(() { busy = false; message = verified['error']?.toString() ?? 'کد تأیید معتبر نیست.'; success = false; });
+                  if (dialogContext.mounted) setDialogState(() { busy = false; message = authError(verified, 'کد تأیید معتبر نیست.'); success = false; });
                   return;
                 }
                 final result = await AccountApi.register(
@@ -2860,9 +3068,10 @@ class _ShellState extends State<Shell> {
                 final user = result['user'];
                 if ((result['status'] == 201 || result['status'] == 200) && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'ساخت حساب انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'ساخت حساب انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2872,9 +3081,10 @@ class _ShellState extends State<Shell> {
                 final user = result['user'];
                 if (result['status'] == 200 && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'تأیید ایمیل انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'تأیید رایانامه انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2885,7 +3095,7 @@ class _ShellState extends State<Shell> {
               }
               final verified = await AccountApi.verifyOtp(email.text, code.text, purpose: 'reset');
               if (verified['status'] != 200 || verified['passwordResetToken'] is! String) {
-                if (dialogContext.mounted) setDialogState(() { busy = false; message = verified['error']?.toString() ?? 'کد بازیابی معتبر نیست.'; success = false; });
+                if (dialogContext.mounted) setDialogState(() { busy = false; message = authError(verified, 'کد بازیابی معتبر نیست.'); success = false; });
                 return;
               }
               final result = await AccountApi.resetPassword(
@@ -2897,6 +3107,7 @@ class _ShellState extends State<Shell> {
               if (result['status'] == 200 && result['success'] == true) {
                 if (resetUser is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(resetUser));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
                   setDialogState(() {
@@ -2915,12 +3126,12 @@ class _ShellState extends State<Shell> {
                 setDialogState(() {
                   busy = false;
                   success = false;
-                  message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.';
+                  message = authError(result, 'تغییر گذرواژه انجام نشد.');
                 });
               }
-            } catch (_) {
+            } catch (error) {
               if (!dialogContext.mounted) return;
-              setDialogState(() { busy = false; message = 'ارتباط با سرویس حساب برقرار نشد.'; success = false; });
+              setDialogState(() { busy = false; message = requestFailure(error); success = false; });
             }
           }
 
@@ -2932,14 +3143,32 @@ class _ShellState extends State<Shell> {
                   obscureText: obscure,
                   keyboardType: keyboard,
                   autocorrect: false,
-                  decoration: InputDecoration(labelText: label),
+                  decoration: InputDecoration(
+                    labelText: label,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      borderSide: BorderSide(color: pal.div),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      borderSide: BorderSide(color: pal.div),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      borderSide: BorderSide(color: pal.sel, width: 1.5),
+                    ),
+                  ),
                 ),
               );
 
           return AlertDialog(
-            backgroundColor: pal.cardC,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(capR(56)),
+            ),
             title: Text(
-              mode == 'register' ? 'ساخت حساب سورن' : mode == 'link' ? 'اتصال ایمیل به حساب' : mode == 'reset' ? 'بازیابی گذرواژه' : mode == 'changePassword' ? 'تغییر گذرواژه' : mode == 'loginOtp' ? 'ورود با کد یک‌بارمصرف' : 'ورود به حساب سورن',
+              mode == 'register' ? 'ساخت حساب سورن' : mode == 'link' ? 'اتصال رایانامه به حساب' : mode == 'reset' ? 'بازیابی گذرواژه' : mode == 'changePassword' ? 'تغییر گذرواژه' : mode == 'loginOtp' ? 'ورود با کد یک‌بارمصرف' : 'ورود به حساب سورن',
               style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800),
             ),
             content: SingleChildScrollView(
@@ -2948,45 +3177,70 @@ class _ShellState extends State<Shell> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(
                     mode == 'login'
-                        ? 'با نام کاربری یا ایمیل و گذرواژه وارد شوید.'
+                        ? 'با نام کاربری یا رایانامه و گذرواژه وارد شوید.'
                         : mode == 'loginOtp'
-                            ? 'کد یک‌بارمصرف به ایمیل حساب شما فرستاده می‌شود.'
+                            ? 'کد یک‌بارمصرف به رایانامه حساب شما فرستاده می‌شود.'
                             : mode == 'changePassword'
                                 ? 'برای امنیت بیشتر، گذرواژهٔ فعلی و گذرواژهٔ تازه را وارد کنید.'
                                 : mode == 'register'
-                            ? 'برای ساخت حساب، ایمیل را تأیید کنید؛ هنگام ثبت‌نام گذرواژه لازم نیست.'
+                            ? 'برای ساخت حساب، رایانامه را تأیید کنید؛ هنگام ثبت‌نام گذرواژه لازم نیست.'
                             : mode == 'reset'
-                                ? 'برای تغییر گذرواژه، کد تأیید به ایمیل حساب فرستاده می‌شود.'
-                                : 'برای اتصال یا تغییر ایمیل حساب، کد را به نشانی تازه می‌فرستیم.',
+                                ? 'برای تغییر گذرواژه، کد تأیید به رایانامه حساب فرستاده می‌شود.'
+                                : 'برای اتصال یا تغییر رایانامه حساب، کد را به نشانی تازه می‌فرستیم.',
                     style: TextStyle(color: pal.muted, height: 1.7, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
+                  if (busy) ...[
+                    const LinearProgressIndicator(minHeight: 2),
+                    const SizedBox(height: 10),
+                  ],
                   if (accountUser == null && (mode == 'login' || mode == 'loginOtp' || mode == 'register'))
                     Wrap(spacing: 8, children: [
-                      ChoiceChip(label: const Text('ورود با گذرواژه'), selected: mode == 'login', onSelected: busy ? null : (_) => setDialogState(() { mode = 'login'; sent = false; message = ''; code.clear(); })),
-                      ChoiceChip(label: const Text('ورود با کد'), selected: mode == 'loginOtp', onSelected: busy ? null : (_) => setDialogState(() { mode = 'loginOtp'; sent = false; message = ''; code.clear(); })),
-                      ChoiceChip(label: const Text('ثبت‌نام'), selected: mode == 'register', onSelected: busy ? null : (_) => setDialogState(() { mode = 'register'; sent = false; message = ''; code.clear(); })),
+                      ChoiceChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(capR(40)),
+                        ),
+                        label: const Text('ورود با گذرواژه'),
+                        selected: mode == 'login',
+                        onSelected: busy ? null : (_) => setDialogState(() { mode = 'login'; sent = false; message = ''; code.clear(); }),
+                      ),
+                      ChoiceChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(capR(40)),
+                        ),
+                        label: const Text('ورود با کد'),
+                        selected: mode == 'loginOtp',
+                        onSelected: busy ? null : (_) => setDialogState(() { mode = 'loginOtp'; sent = false; message = ''; code.clear(); }),
+                      ),
+                      ChoiceChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(capR(40)),
+                        ),
+                        label: const Text('ثبت‌نام'),
+                        selected: mode == 'register',
+                        onSelected: busy ? null : (_) => setDialogState(() { mode = 'register'; sent = false; message = ''; code.clear(); }),
+                      ),
                     ]),
                   if (mode == 'login') ...[
-                    field(identifier, 'نام کاربری یا ایمیل'),
+                    field(identifier, 'نام کاربری یا رایانامه'),
                     field(password, 'گذرواژه', obscure: true),
                     Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: busy ? null : () => setDialogState(() { mode = 'reset'; sent = false; message = ''; }), child: const Text('گذرواژه را فراموش کرده‌اید؟'))),
                   ] else if (mode == 'loginOtp') ...[
-                    field(email, 'نشانی ایمیل حساب', keyboard: TextInputType.emailAddress),
-                    if (sent) field(code, 'کد شش‌رقمی ایمیل', keyboard: TextInputType.number),
+                    field(email, 'نشانی رایانامه حساب', keyboard: TextInputType.emailAddress),
+                    if (sent) field(code, 'کد شش‌رقمی رایانامه', keyboard: TextInputType.number),
                   ] else if (mode == 'changePassword') ...[
                     field(currentPassword, 'گذرواژهٔ فعلی', obscure: true),
                     field(newPassword, 'گذرواژهٔ تازه (حداقل ۸ نویسه)', obscure: true),
                   ] else if (mode == 'register') ...[
                     field(displayName, 'نام نمایشی'),
                     field(username, 'نام کاربری (۳ تا ۲۴ نویسه)'),
-                    field(email, 'نشانی ایمیل', keyboard: TextInputType.emailAddress),
-                    if (sent) field(code, 'کد شش‌رقمی ایمیل', keyboard: TextInputType.number),
+                    field(email, 'نشانی رایانامه', keyboard: TextInputType.emailAddress),
+                    if (sent) field(code, 'کد شش‌رقمی رایانامه', keyboard: TextInputType.number),
                   ] else if (mode == 'link') ...[
-                    field(email, 'نشانی ایمیل', keyboard: TextInputType.emailAddress),
-                    if (sent) field(code, 'کد شش‌رقمی ایمیل', keyboard: TextInputType.number),
+                    field(email, 'نشانی رایانامه', keyboard: TextInputType.emailAddress),
+                    if (sent) field(code, 'کد شش‌رقمی رایانامه', keyboard: TextInputType.number),
                   ] else ...[
-                    field(email, 'نشانی ایمیل حساب', keyboard: TextInputType.emailAddress),
+                    field(email, 'نشانی رایانامه حساب', keyboard: TextInputType.emailAddress),
                     if (sent) ...[
                       field(code, 'کد شش‌رقمی بازیابی', keyboard: TextInputType.number),
                       field(newPassword, 'گذرواژهٔ تازه (دست‌کم ۸ نویسه)', obscure: true),
@@ -3000,13 +3254,53 @@ class _ShellState extends State<Shell> {
               ),
             ),
             actions: [
-              TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text('بستن')),
+              Pressable(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(capR(40)),
+                    ),
+                  ),
+                  onPressed: busy ? null : () => Navigator.pop(dialogContext),
+                  child: const Text('بستن'),
+                ),
+              ),
               if (mode == 'login' || mode == 'changePassword')
-                FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'در حال بررسی…' : mode == 'changePassword' ? 'تغییر گذرواژه' : 'ورود'))
+                Pressable(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(capR(40)),
+                      ),
+                    ),
+                    onPressed: busy ? null : submit,
+                    child: Text(busy ? 'در حال بررسی…' : mode == 'changePassword' ? 'تغییر گذرواژه' : 'ورود'),
+                  ),
+                )
               else if (!sent)
-                FilledButton(onPressed: busy ? null : requestCode, child: Text(busy ? 'در حال ارسال…' : 'ارسال کد'))
+                Pressable(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(capR(40)),
+                      ),
+                    ),
+                    onPressed: busy ? null : requestCode,
+                    child: Text(busy ? 'در حال ارسال…' : 'ارسال کد'),
+                  ),
+                )
               else
-                FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'در حال بررسی…' : mode == 'register' ? 'تأیید و ساخت حساب' : mode == 'link' ? 'تأیید و اتصال' : mode == 'loginOtp' ? 'تأیید و ورود' : 'تأیید و تغییر گذرواژه')),
+                Pressable(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(capR(40)),
+                      ),
+                    ),
+                    onPressed: busy ? null : submit,
+                    child: Text(busy ? 'در حال بررسی…' : mode == 'register' ? 'تأیید و ساخت حساب' : mode == 'link' ? 'تأیید و اتصال' : mode == 'loginOtp' ? 'تأیید و ورود' : 'تأیید و تغییر گذرواژه'),
+                  ),
+                ),
             ],
           );
         },
@@ -3023,10 +3317,25 @@ class _ShellState extends State<Shell> {
   }
 
   Future<void> _logoutAccount() async {
-    try { await AccountApi.logout(); } catch (_) {}
+    if (accountBusy) return;
+    setState(() => accountBusy = true);
+    var serverLogoutFailed = false;
+    try {
+      await AccountApi.logout();
+    } catch (_) {
+      serverLogoutFailed = true;
+    }
     if (!mounted) return;
-    // Signing out only ends the shared account session; device-local data stays.
-    setState(() => accountUser = null);
+    // Local credentials are cleared even offline; the server session may remain
+    // valid until its own expiry if the logout request could not reach the Worker.
+    setState(() { accountUser = null; accountBusy = false; });
+    if (serverLogoutFailed) {
+      showTopBanner(
+        context,
+        title: 'خروج انجام شد',
+        message: 'ارتباط با سرور برقرار نشد و نشست سمت سرور ممکن است تا پایان اعتبارش فعال بماند.',
+      );
+    }
   }
 
   Future<void> _toggleFav(String word) async {
@@ -3043,7 +3352,11 @@ class _ShellState extends State<Shell> {
     await SharedFiles.writeJson('liked.json', {'words': liked.toList()});
   }
 
-  void _go(int i) => setState(() => tab = i);
+  void _go(int i) {
+    if (tab == i) return;
+    AppHaptics.selection();
+    setState(() => tab = i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3052,7 +3365,7 @@ class _ShellState extends State<Shell> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final pages = arioMode
-        ? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioProfile(d), _arioSettings()]
+        ? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioShop(), _arioProfile(d), _arioSettings()]
         : <Widget>[_home(d), _likedPage(d), _sectionsPage(d), _favoritesPage(d), _profilePage(d), _settingsPage(d)];
     return Scaffold(
       extendBody: true,
@@ -3062,11 +3375,15 @@ class _ShellState extends State<Shell> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            KeyedSubtree(
-              key: ValueKey(
-                '${tab}_${settings.direction}_${settings.textSize}',
+            AnimatedSwitcher(
+              duration: Motion.base,
+              switchInCurve: Motion.curve,
+              switchOutCurve: Motion.snappy,
+              transitionBuilder: enterTransition,
+              child: KeyedSubtree(
+                key: ValueKey('${tab}_${settings.direction}_${settings.textSize}'),
+                child: pages[tab],
               ),
-              child: pages[tab],
             ),
           ],
         ),
@@ -3118,6 +3435,7 @@ class _ShellState extends State<Shell> {
             (Symbols.home_rounded, 'پیشگاه'),
             (Symbols.event_note_rounded, 'فعالیت‌ها'),
             (Symbols.science_rounded, 'کارگاه'),
+            (LucideIcons.shoppingCart, 'فروشگاه'),
             (Symbols.person_rounded, 'نمایه'),
             (Symbols.settings_rounded, 'پیکربندی'),
           ]
@@ -3155,10 +3473,11 @@ class _ShellState extends State<Shell> {
                 duration: Motion.fast,
                 switchInCurve: Motion.curve,
                 switchOutCurve: Motion.curve,
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
+                transitionBuilder: (child, anim) => SlideTransition(
+                  position: Tween<Offset>(begin: const Offset(0, 0.18), end: Offset.zero)
+                      .animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
                   child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.8, end: 1).animate(anim),
+                    scale: Tween<double>(begin: 0.82, end: 1).animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
                     child: child,
                   ),
                 ),
@@ -3174,11 +3493,11 @@ class _ShellState extends State<Shell> {
                 ),
               ),
               if (tab == i)
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
+                TweenAnimationBuilder<Offset>(
+                  tween: Tween(begin: const Offset(0, 0.16), end: Offset.zero),
                   duration: Motion.base,
                   curve: Motion.curve,
-                  builder: (_, v, c) => Opacity(opacity: v, child: c),
+                  builder: (_, offset, child) => FractionalTranslation(translation: offset, child: child),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -3204,12 +3523,14 @@ class _ShellState extends State<Shell> {
     final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
     return Container(
       margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(capR(63)),
+      child: LiquidGlass(
+        radius: capR(63),
+        refraction: 3.2,
+        tint: pal.cardC.withValues(alpha: 0.12),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: pal.cardC,
+            color: pal.cardC.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(capR(63)),
             border: Border.all(color: pal.div.withValues(alpha: 0.6)),
           ),
@@ -3218,8 +3539,8 @@ class _ShellState extends State<Shell> {
             clipBehavior: Clip.hardEdge,
             children: [
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
+                duration: Motion.base,
+                curve: Motion.curve,
                 left: _indLeft,
                 top: 0,
                 bottom: 0,
@@ -3243,11 +3564,11 @@ class _ShellState extends State<Shell> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: arioMode
-                          ? [navItem(1), navItem(2), navItem(3)]
+                          ? [navItem(1), navItem(2), navItem(3), navItem(4)]
                           : [navItem(1), navItem(2), navItem(3), navItem(4)],
                     ),
                   ),
-                  navItem(arioMode ? 4 : 5),
+                  navItem(5),
                 ],
               ),
             ],
@@ -3257,7 +3578,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- پیشگاه ----------
+  // ---------- Learning hub ----------
   void _openHomeCollection(Dictionary d, int collection) {
     _searchFocus.unfocus();
     setState(() {
@@ -3358,13 +3679,31 @@ class _ShellState extends State<Shell> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(section.$1, size: 25, color: index == 0 ? pal.accent : pal.ink),
-                          const SizedBox(height: 10),
-                          Text(
-                            section.$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: pal.ink, fontSize: 14, fontWeight: FontWeight.w800),
+                          Expanded(
+                            child: Padding(
+                              // Keep the list just a little shorter than the action column;
+                              // in search mode let it use the full screen height.
+                              padding: EdgeInsets.only(bottom: _searchFocused ? 0 : 5),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _homeCollectionHeader(),
+                                  const SizedBox(height: 6),
+                                  Expanded(
+                                    child: AnimatedSwitcher(
+                                    duration: Motion.slow,
+                                    switchInCurve: Motion.curve,
+                                    switchOutCurve: Motion.snappy,
+                                    transitionBuilder: enterTransition,
+                                    child: KeyedSubtree(
+                                      key: ValueKey('home-$_homeCollection-$_searchFocused'),
+                                      child: _homeCollectionView(d, results),
+                                    ),
+                                  ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -3373,13 +3712,129 @@ class _ShellState extends State<Shell> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: pal.muted, fontSize: 10.5, height: 1.45),
                           ),
+                          AnimatedContainer(
+                            duration: Motion.slow,
+                            curve: Motion.spring,
+                            width: _searchFocused ? 0 : 124,
+                            child: ClipRect(
+                                child: AnimatedSlide(
+                                  offset: _searchFocused ? const Offset(-0.22, 0) : Offset.zero,
+                                  duration: Motion.slow,
+                                  curve: Motion.interactive,
+                                  child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.topCenter,
+                                  child: SizedBox(
+                                    width: 124,
+                                    child: Column(
+                                      children: [
+                                        _sidePill(
+                                          'گنجینهٔ واژه‌ها',
+                                          () => _open(
+                                            LexiconPage(
+                                              dict: d,
+                                              onTapEntry: _showEntry,
+                                            ),
+                                          ),
+                                        ),
+                                        _sidePill(
+                                          'درست‌نویسی',
+                                          () => _open(CorrectorPage(dict: d)),
+                                        ),
+                                        _sidePill(
+                                          'پندواژه',
+                                          () => _open(_pandvazhePage(d)),
+                                        ),
+                                        _sidePill(
+                                          'واژه‌های تازه',
+                                          () => _open(_freshPage(d)),
+                                        ),
+                                        _sidePill(
+                                          'واژهٔ روز',
+                                          () => _pushPage(_dailyPage(d)),
+                                        ),
+                                        _sidePill(
+                                          'کتابخانهٔ شعر',
+                                          () => _open(_ganjoorPage(d)),
+                                        ),
+                                        _sidePill(
+                                          'ریشه‌شناسی',
+                                          () => _open(EtymologyPage(
+                                            dict: d,
+                                            liked: liked,
+                                            favorites: favorites,
+                                            onToggleLike: _toggleLike,
+                                            onToggleBookmark: _toggleFav,
+                                          )),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        SizedBox(
+                                          height: 118,
+                                          child: _homeMetrics(d),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
                         ],
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                ],
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: logoBottom,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: SourenLogo(
+                      width: 112,
+                      animate: false,
+                      color: pal.sel,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: searchTop,
+                left: 0,
+                right: 0,
+                child: _searchCapsule(),
+              ),
+              Positioned(
+                top: 20,
+                right: 0,
+                child: AnimatedSwitcher(
+                  duration: Motion.fast,
+                  transitionBuilder: (child, anim) => SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0.24, 0), end: Offset.zero)
+                        .animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 0.86, end: 1).animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
+                      child: child,
+                    ),
+                  ),
+                  child: _searchFocused
+                      ? IconButton(
+                          key: const ValueKey('back'),
+                          icon: Icon(
+                            LucideIcons.arrowLeft,
+                            color: pal.ink,
+                            size: 24,
+                          ),
+                          onPressed: () => _searchFocus.unfocus(),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('none')),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -3426,141 +3881,100 @@ class _ShellState extends State<Shell> {
       Symbols.menu_book_rounded,
       Symbols.format_quote_rounded,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Pressable(
-          onTap: () => setState(
-            () => _homeCollectionMenuOpen = !_homeCollectionMenuOpen,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              textDirection: TextDirection.rtl,
-              children: [
-                Expanded(
-                  child: Text(
-                    labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: TextDirection.rtl,
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      color: pal.ink,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                AnimatedRotation(
-                  turns: _homeCollectionMenuOpen ? 0.5 : 0,
-                  duration: Motion.base,
-                  curve: Motion.spring,
-                  child: Icon(
-                    Symbols.expand_more_rounded,
-                    size: 20,
-                    color: pal.muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
+    return Pressable(
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        sheetAnimationStyle: const AnimationStyle(
+          curve: Motion.bouncy,
+          reverseCurve: Motion.snappy,
+          duration: Motion.slow,
+          reverseDuration: Motion.base,
         ),
-        ClipRect(
-          child: AnimatedSize(
-            duration: Motion.slow,
-            curve: Motion.spring,
-            alignment: Alignment.topCenter,
-            child: _homeCollectionMenuOpen
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 6),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: pal.cardC,
-                        borderRadius: BorderRadius.circular(capR(54)),
-                        border: Border.all(color: pal.div),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var i = 0; i < labels.length; i++)
-                            Pressable(
-                              onTap: () {
-                                setState(() {
-                                  _homeCollection = i;
-                                  _homeCollectionMenuOpen = false;
-                                  if (i == 2) {
-                                    _homePoets = _loadHomePoets();
-                                  } else if (i == 3) {
-                                    _homeBooks = GanjoorData.bookCatalog();
-                                  }
-                                });
-                              },
-                              child: AnimatedContainer(
-                                duration: Motion.base,
-                                curve: Motion.spring,
-                                width: double.infinity,
-                                height: 48,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: i == _homeCollection
-                                      ? pal.pillC
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    capR(46),
-                                  ),
-                                ),
-                                child: Row(
-                                  textDirection: TextDirection.rtl,
-                                  children: [
-                                    Icon(
-                                      icons[i],
-                                      size: 19,
-                                      color: i == _homeCollection
-                                          ? pal.sel
-                                          : pal.muted,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        labels[i],
-                                        textDirection: TextDirection.rtl,
-                                        textAlign: TextAlign.right,
-                                        style: TextStyle(
-                                          color: i == _homeCollection
-                                              ? pal.ink
-                                              : pal.muted,
-                                          fontSize: 13.5,
-                                          fontWeight: i == _homeCollection
-                                              ? FontWeight.w800
-                                              : FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                    if (i == _homeCollection) ...[
-                                      const SizedBox(width: 8),
-                                      Icon(
-                                        Symbols.check_rounded,
-                                        size: 18,
-                                        color: pal.sel,
-                                      ),
-                                    ],
-                                  ],
+        builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+          radius: capR(56),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < labels.length; i++)
+                    Pressable(
+                      onTap: () {
+                        setState(() {
+                          _homeCollection = i;
+                          if (i == 2) {
+                            _homePoets = _loadHomePoets();
+                          } else if (i == 3) {
+                            _homeBooks = GanjoorData.bookCatalog();
+                          }
+                        });
+                        Navigator.of(sheetContext).pop();
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 52),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: i == _homeCollection ? pal.pillC : Colors.transparent,
+                          borderRadius: BorderRadius.circular(capR(52)),
+                        ),
+                        child: Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            Icon(icons[i], size: 20, color: i == _homeCollection ? pal.sel : pal.muted),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                labels[i],
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  color: i == _homeCollection ? pal.ink : pal.muted,
+                                  fontSize: 14,
+                                  fontWeight: i == _homeCollection ? FontWeight.w800 : FontWeight.w500,
                                 ),
                               ),
                             ),
-                        ],
+                            if (i == _homeCollection) ...[
+                              const SizedBox(width: 8),
+                              Icon(Symbols.check_rounded, size: 18, color: pal.sel),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
-                  )
-                : const SizedBox(width: double.infinity),
+                ],
+              ),
+            ),
           ),
+        ))),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Expanded(
+              child: Text(
+                labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: TextStyle(color: pal.ink, fontSize: 14.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Icon(Symbols.expand_more_rounded, size: 20, color: pal.muted),
+          ],
         ),
-      ],
+      ),
+      ),
     );
   }
 
@@ -3736,7 +4150,7 @@ class _ShellState extends State<Shell> {
       return _homeEntityList(_homeBooks ??= GanjoorData.bookCatalog(), poets: false);
     }
     final future = _homePoems ??= query.isEmpty
-        ? GanjoorData.searchPoemsForTerms(['عشق', 'دل', 'زندگی'])
+        ? GanjoorData.searchPoemsForTerms(['\u0639\u0634\u0642', '\u062f\u0644', '\u0632\u0646\u062f\u06af\u06cc'])
         : GanjoorData.searchPoems(query);
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: future,
@@ -3811,9 +4225,13 @@ class _ShellState extends State<Shell> {
   Widget _searchCapsule() {
     return SizedBox(
       height: 58,
-      child: TextField(
-        scrollPadding: EdgeInsets.zero,
-        controller: _searchCtl,
+      child: LiquidGlass(
+        radius: capR(58),
+        refraction: 2.5,
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: TextField(
+          scrollPadding: EdgeInsets.zero,
+          controller: _searchCtl,
         focusNode: _searchFocus,
         onChanged: (v) => setState(() {
           query = v.trim();
@@ -3832,8 +4250,7 @@ class _ShellState extends State<Shell> {
             offset: const Offset(-4, 0),
             child: Icon(LucideIcons.search, color: pal.muted, size: 20),
           ),
-          filled: true,
-          fillColor: pal.cardC,
+          filled: false,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 18),
           border: OutlineInputBorder(
@@ -3855,6 +4272,204 @@ class _ShellState extends State<Shell> {
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(capR(58)),
             borderSide: BorderSide.none,
+          ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _homeMetrics(Dictionary d) {
+    return SizedBox(
+      width: 124,
+      child: FutureBuilder<Map<String, int>>(
+        future: GanjoorData.stats(),
+        builder: (context, snapshot) {
+          // Show the last published corpus totals while remote stats load.
+          // Never flash a misleading zero for the poem count.
+          final stats = snapshot.data ?? GanjoorData.fallbackStats;
+          final values = <(String, int)>[
+            ('واژه', d.entries.length),
+            ('برابر', d.pairCount),
+            ('پندواژه', proverbs.length),
+            ('شاعر', stats['poets'] ?? 0),
+            ('کتاب', stats['books'] ?? 0),
+            ('شعر', stats['poems'] ?? 0),
+            ('شخص', stats['people'] ?? 0),
+            ('مکان', stats['locations'] ?? 0),
+            ('آرایه', stats['literaryDevices'] ?? 0),
+            ('مفهوم', stats['literaryConcepts'] ?? 0),
+            ('برچسب ادبی', stats['literaryTags'] ?? 0),
+            ('ریشه', PersianRoots.index(d).length),
+            ('دسته', catOrder.length),
+          ];
+          final selected = _metricIndex % values.length;
+          final item = values[selected];
+          void step(int delta) => setState(() {
+            _metricIndex =
+                (_metricIndex + delta + values.length) % values.length;
+          });
+          return Pressable(
+            onTap: () => step(1),
+            child: GestureDetector(
+              onHorizontalDragStart: (_) => _metricDrag.stop(),
+              onHorizontalDragUpdate: (details) {
+                _metricDrag.value = (_metricDrag.value + details.delta.dx)
+                    .clamp(-120.0, 120.0).toDouble();
+              },
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                final drag = _metricDrag.value;
+                if (velocity.abs() >= 80 || drag.abs() >= 36) {
+                  step((velocity.abs() >= 80 ? velocity : drag) < 0 ? -1 : 1);
+                }
+                _metricDrag.animateWith(SpringSimulation(
+                  const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+                  _metricDrag.value, 0, velocity,
+                ));
+              },
+              onHorizontalDragCancel: () => _metricDrag.animateWith(SpringSimulation(
+                const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+                _metricDrag.value, 0, 0,
+              )),
+              child: Transform.translate(
+                offset: Offset(_metricDrag.value, 0),
+                child: Container(
+                width: double.infinity,
+                height: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: pal.cardC,
+                  borderRadius: BorderRadius.circular(capR(68)),
+                ),
+                child: Column(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Center(
+                        child: AnimatedSwitcher(
+                          duration: Motion.base,
+                          switchInCurve: Motion.curve,
+                          switchOutCurve: Motion.snappy,
+                          transitionBuilder: (child, animation) => SlideTransition(
+                            position: Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero)
+                                .animate(CurvedAnimation(parent: animation, curve: Motion.bouncy)),
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 0.92, end: 1).animate(
+                                CurvedAnimation(parent: animation, curve: Motion.bouncy),
+                              ),
+                              child: child,
+                            ),
+                          ),
+                          child: FittedBox(
+                            key: ValueKey(item.$2),
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              faNum(item.$2),
+                              textDirection: TextDirection.ltr,
+                              style: TextStyle(
+                                color: pal.ink,
+                                fontSize: 27,
+                                fontWeight: FontWeight.w800,
+                                height: 1.05,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                item.$1,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: pal.muted,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var i = 0; i < values.length; i++)
+                                  AnimatedContainer(
+                                    duration: Motion.base,
+                                    curve: Motion.spring,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 1.5,
+                                    ),
+                                    width: i == selected ? 8 : 3,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: i == selected
+                                          ? pal.sel
+                                          : pal.faint.withValues(alpha: .55),
+                                      borderRadius: BorderRadius.circular(capR(9)),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _sidePill(
+    String label,
+    VoidCallback onTap, {
+    bool compact = false,
+  }) {
+    final height = compact ? 29.0 : 51.0;
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? 0 : 11),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Pressable(
+          onTap: onTap,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Container(
+              width: double.infinity,
+              height: constraints.maxHeight,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: pal.pillC,
+                borderRadius: BorderRadius.circular(
+                  capR(constraints.maxHeight),
+                ),
+              ),
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: pal.ink),
+              ),
+            ),
           ),
         ),
       ),
@@ -3887,7 +4502,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  /// عربی درشت و پررنگ (سر‌واژه)، فارسی کوچک و کم‌رنگ (برابر).
+  /// Large, bold Arabic headword with a smaller, lighter Persian equivalent.
   Widget _pairRow(Entry e, {bool singleLine = false}) {
     final wordStyle = TextStyle(
       fontWeight: FontWeight.w700,
@@ -3904,51 +4519,47 @@ class _ShellState extends State<Shell> {
       onToggleLike: () => _toggleLike(e.ar),
       onToggleBookmark: () => _toggleFav(e.ar),
     );
-    if (singleLine) {
-      return InkWell(
-        onTap: () => _showEntry(e),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: Text(
-                  e.ar,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: wordStyle,
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: singleLine
+            ? [
+                Expanded(
+                  flex: 5,
+                  child: Text(
+                    e.ar,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: wordStyle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 6,
-                child: Text(
-                  meaningText(e, single: true),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.left,
-                  style: meaningStyle,
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 6,
+                  child: Text(
+                    meaningText(e, single: true),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.left,
+                    style: meaningStyle,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    return InkWell(
-      onTap: () => _showEntry(e),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Text(e.ar, style: wordStyle),
-            const SizedBox(width: 12),
-            Expanded(child: Text(meaningText(e), style: meaningStyle)),
-            actions,
-          ],
-        ),
+              ]
+            : [
+                Text(e.ar, style: wordStyle),
+                ArioWordAudioButton(wordId: e.ar, enabled: settings.soundEnabled, color: pal.sel, size: 18),
+                const SizedBox(width: 12),
+                Expanded(child: Text(meaningText(e), style: meaningStyle)),
+                actions,
+              ],
+      ),
+    );
+    return Hero(
+      tag: 'entry:${e.ar}',
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(onTap: () => _showEntry(e), child: row),
       ),
     );
   }
@@ -4002,13 +4613,22 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: pal.bg,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
+      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4021,7 +4641,8 @@ class _ShellState extends State<Shell> {
             onToggleBookmark: () => _toggleFav(key),
           ),
         ),
-      ),
+      )
+      ))),
     );
   }
 
@@ -4040,13 +4661,22 @@ class _ShellState extends State<Shell> {
     ];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(62))),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4063,7 +4693,8 @@ class _ShellState extends State<Shell> {
             onToggleBookmark: () => _toggleFav(key),
           ),
         ),
-      ),
+      )
+      ))),
     );
   }
 
@@ -4081,19 +4712,32 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
         child: SingleChildScrollView(
-          child: DetailSheet(
-            card: card,
+          child: Hero(
+            tag: 'entry:${e.ar}',
+            child: Material(
+              type: MaterialType.transparency,
+              child: DetailSheet(
+                card: card,
         initialLiked: liked.contains(e.ar),
         initialBookmarked: favorites.contains(e.ar),
         onToggleLike: () => _toggleLike(e.ar),
@@ -4108,9 +4752,12 @@ class _ShellState extends State<Shell> {
             }
           });
         },
+              ),
+            ),
           ),
         ),
-      ),
+      )
+      ))),
     );
   }
 
@@ -4147,17 +4794,65 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  Widget _savedFilterContent(int index, Widget content) => AnimatedSwitcher(
-    duration: Motion.base,
-    switchInCurve: Motion.curve,
-    switchOutCurve: Curves.easeInCubic,
-    transitionBuilder: (child, animation) => _SwipePageTransition(
-      animation: animation,
-      direction: _savedFilterDirection,
-      child: child,
+  Widget _savedFilterContent(int index, Widget content) => Transform.translate(
+    offset: Offset(_savedFilterDrag.value, 0),
+    child: AnimatedSwitcher(
+      duration: Motion.base,
+      switchInCurve: Motion.curve,
+      switchOutCurve: Motion.snappy,
+      transitionBuilder: (child, animation) => _SwipePageTransition(
+        animation: animation,
+        direction: _savedFilterDirection,
+        child: child,
+      ),
+      child: KeyedSubtree(key: ValueKey<int>(index), child: content),
     ),
-    child: KeyedSubtree(key: ValueKey<int>(index), child: content),
   );
+
+  void _beginSavedFilterDrag() {
+    _savedFilterDrag.stop();
+  }
+
+  void _updateSavedFilterDrag(double delta) {
+    final next = _savedFilterDrag.value + delta;
+    const limit = 120.0;
+    final resisted = next.abs() <= limit
+        ? next
+        : next.sign * (limit + (next.abs() - limit) * 0.18);
+    _savedFilterDrag.value = resisted.clamp(-150.0, 150.0).toDouble();
+  }
+
+  void _endSavedFilterDrag({
+    required bool likedPage,
+    required double velocity,
+  }) {
+    final drag = _savedFilterDrag.value;
+    final effectiveVelocity = velocity.abs() >= 180
+        ? velocity
+        : drag.abs() >= 52
+            ? (drag < 0 ? -180.0 : 180.0)
+            : velocity;
+    final current = likedPage ? _likedFilter : _favoritesFilter;
+    final next = nextRtlSwipeFilterIndex(current, effectiveVelocity, 5);
+    if (next != current) {
+      _savedFilterDirection.value = effectiveVelocity < 0 ? 1 : -1;
+      setState(() {
+        if (likedPage) {
+          _likedFilter = next;
+        } else {
+          _favoritesFilter = next;
+        }
+      });
+    }
+    _savedFilterDrag.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+        _savedFilterDrag.value,
+        0,
+        velocity,
+      ),
+    );
+  }
 
   void _changeSavedFilter({required bool likedPage, required int value}) {
     final current = likedPage ? _likedFilter : _favoritesFilter;
@@ -4174,21 +4869,8 @@ class _ShellState extends State<Shell> {
     });
   }
 
-  void _swipeSavedFilter({required bool likedPage, required double velocity}) {
-    final current = likedPage ? _likedFilter : _favoritesFilter;
-    final next = nextRtlSwipeFilterIndex(current, velocity, 5);
-    if (next == current) return;
-    _savedFilterDirection.value = velocity < 0 ? 1 : -1;
-    setState(() {
-      if (likedPage) {
-        _likedFilter = next;
-      } else {
-        _favoritesFilter = next;
-      }
-    });
-  }
 
-  // ---------- پسندیده‌ها ----------
+  // ---------- Likes ----------
   Widget _likedPage(Dictionary d) {
     final mine = d.entries.where((e) => liked.contains(e.ar)).toList();
     final savedRoots = PersianRoots.index(d)
@@ -4213,9 +4895,16 @@ class _ShellState extends State<Shell> {
     return _pageShell(
       'پسندیده‌ها',
       GestureDetector(
-        onHorizontalDragEnd: (details) {
-          _swipeSavedFilter(likedPage: true, velocity: details.primaryVelocity ?? 0);
-        },
+        onHorizontalDragStart: (_) => _beginSavedFilterDrag(),
+        onHorizontalDragUpdate: (details) => _updateSavedFilterDrag(details.delta.dx),
+        onHorizontalDragEnd: (details) => _endSavedFilterDrag(
+          likedPage: true,
+          velocity: details.primaryVelocity ?? 0,
+        ),
+        onHorizontalDragCancel: () => _endSavedFilterDrag(
+          likedPage: true,
+          velocity: 0,
+        ),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -4261,7 +4950,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- نشان‌شده ----------
+  // ---------- Bookmarks ----------
   Widget _favoritesPage(Dictionary d) {
     final favs = d.entries.where((e) => favorites.contains(e.ar)).toList();
     final savedRoots = PersianRoots.index(d)
@@ -4286,9 +4975,16 @@ class _ShellState extends State<Shell> {
     return _pageShell(
       'نشان‌شده',
       GestureDetector(
-        onHorizontalDragEnd: (details) {
-          _swipeSavedFilter(likedPage: false, velocity: details.primaryVelocity ?? 0);
-        },
+        onHorizontalDragStart: (_) => _beginSavedFilterDrag(),
+        onHorizontalDragUpdate: (details) => _updateSavedFilterDrag(details.delta.dx),
+        onHorizontalDragEnd: (details) => _endSavedFilterDrag(
+          likedPage: false,
+          velocity: details.primaryVelocity ?? 0,
+        ),
+        onHorizontalDragCancel: () => _endSavedFilterDrag(
+          likedPage: false,
+          velocity: 0,
+        ),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -4499,7 +5195,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- بخش‌ها (همهٔ قابلیت‌ها) ----------
+  // ---------- Sections (all features) ----------
   Widget _ganjoorPage(Dictionary d) => GanjoorPage(
     dictionary: d,
     liked: liked,
@@ -4511,33 +5207,6 @@ class _ShellState extends State<Shell> {
 
   Widget _sectionsPage(Dictionary d) {
     final interactiveTiles = <(IconData, String, VoidCallback)>[
-      (
-        LucideIcons.notebookPen,
-        'گنجینهٔ واژه‌ها',
-        () => _open(LexiconPage(dict: d, onTapEntry: _showEntry)),
-      ),
-      (LucideIcons.type, 'درست‌نویسی', () => _open(CorrectorPage(dict: d))),
-      (LucideIcons.fileText, 'پندواژه', () => _open(_pandvazhePage(d))),
-      (
-        LucideIcons.gitBranch,
-        'ریشه‌شناسی',
-        () => _open(
-          EtymologyPage(
-            dict: d,
-            liked: liked,
-            favorites: favorites,
-            onToggleLike: _toggleLike,
-            onToggleBookmark: _toggleFav,
-          ),
-        ),
-      ),
-      (LucideIcons.sparkles, 'واژه‌های تازه', () => _open(_freshPage(d))),
-      (LucideIcons.star, 'واژهٔ روز', () => _pushPage(_dailyPage(d))),
-      (
-        LucideIcons.fileText,
-        'کتابخانهٔ شعر',
-        () => _open(_ganjoorPage(d)),
-      ),
       (LucideIcons.award, 'یادگیری من', () => _pushPage(_learningPage())),
     ];
     final utilityTiles = <(IconData, String, VoidCallback)>[
@@ -4548,7 +5217,7 @@ class _ShellState extends State<Shell> {
       ),
       (
         LucideIcons.keyboard,
-        'کیبورد سورن',
+        'صفحه‌کلید سورن',
         () => _open(const KeyboardGuidePage()),
       ),
       (
@@ -4716,7 +5385,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- دسته‌بندی‌ها ----------
+  // ---------- Categories ----------
   Widget _categoriesPage(Dictionary d) {
     return _pageShell(
       'دسته‌بندی‌ها',
@@ -4788,7 +5457,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- واژهٔ روز ----------
+  // ---------- Word of the day ----------
   Widget _dailyPage(Dictionary d) {
     final e = dailyWordFor(d.entries, DateTime.now());
     if (e == null) {
@@ -4873,7 +5542,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- یادگیری من ----------
+  // ---------- My learning ----------
   Widget _learningPage() {
     return _pageShell(
       'یادگیری من',
@@ -4886,7 +5555,7 @@ class _ShellState extends State<Shell> {
               child: Padding(
                 padding: const EdgeInsets.all(30),
                 child: Text(
-                  'کیبورد سورن از انتخاب‌ها و اصلاح‌های شما روی همین دستگاه یاد می‌گیرد.\nهنوز چیزی نیاموخته است؛ با کیبورد سورن بنویسید تا اینجا ببینید چه یاد گرفته.',
+                  'صفحه‌کلید سورن از انتخاب‌ها و اصلاح‌های شما روی همین دستگاه یاد می‌گیرد.\nهنوز چیزی نیاموخته است؛ با صفحه‌کلید سورن بنویسید تا اینجا ببینید چه یاد گرفته.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: pal.muted, height: 1.9),
                 ),
@@ -4968,7 +5637,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- نمایهٔ کاربری ----------
+  // ---------- User profile ----------
   static const _badgeMeta = <String, (IconData, String, String)>{
     'member': (LucideIcons.badgeCheck, 'عضو سورن', 'با نمایه وارد شده‌اید'),
     'firstLike': (LucideIcons.heart, 'نخستین پسند', 'نخستین واژه را بپسندید'),
@@ -4978,8 +5647,8 @@ class _ShellState extends State<Shell> {
     'liker': (LucideIcons.heart, 'دل‌باختهٔ واژه', '۱۰ واژه را بپسندید'),
     'keyboardStudent': (
       LucideIcons.keyboard,
-      'شاگرد کیبورد',
-      '۲۰ اصلاح کیبورد را بپذیرید',
+      'شاگرد صفحه‌کلید',
+      '۲۰ اصلاح صفحه‌کلید را بپذیرید',
     ),
     'hundred': (LucideIcons.star, 'باشگاه صدتایی‌ها', 'به ۱۰۰ امتیاز برسید'),
     'collector': (LucideIcons.archive, 'گنجینه‌دار', '۲۵ واژه نشان کنید'),
@@ -5070,11 +5739,10 @@ class _ShellState extends State<Shell> {
         'واژه‌های پسندیده: ${faNum(liked.length)}',
         'واژه‌های آموخته‌شده: ${faNum(learnedWords)}',
         'اصلاح‌های پذیرفته‌شده: ${faNum(learnedCorrections)}',
-        'بهترین استریک آریو: ${faNum(arioGame.bestStreak)} روز',
-        'رکورد Daily Boss: ${faNum(arioGame.bestDailyBossScore)}',
-        'رکورد چالش شبح: ${faNum(arioGame.bestGhostScore)}',
+        'بهترین زنجیره آریو: ${faNum(arioGame.bestStreak)} روز',
+        'رکورد نبرد شبح: ${faNum(arioGame.bestBattleScore)}',
       ],
-      caption: 'نمایهٔ آفلاین سورن و آریو · داده‌های ذخیره‌شده روی همین دستگاه',
+      caption: 'نمایهٔ بدون کلید ورودنت سورن و آریو · داده‌های ذخیره‌شده روی همین دستگاه',
       isProfile: true,
       profileScore: score,
       profileLevel: currentLevel.$2,
@@ -5102,37 +5770,59 @@ class _ShellState extends State<Shell> {
                     borderRadius: BorderRadius.circular(capR(tileHeight)),
                     border: Border.all(color: pal.div),
                   ),
-                  child: Row(children: [
+                ),
+                const SizedBox(width: 14),
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('نمایهٔ شخصی', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: pal.ink)),
+                    const SizedBox(height: 4),
+                    Text('پیکرک مشترک سورن و آریو', style: TextStyle(color: pal.muted, fontSize: 12.5)),
+                    const SizedBox(height: 8),
                     Pressable(
-                      onTap: () => _open(_arioAvatarPicker()),
+                      onTap: accountBusy ? null : _showAccountDialog,
                       child: Container(
-                        width: 68,
-                        height: 68,
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                         decoration: BoxDecoration(
-                          color: _arioAvatarColor(arioGame.avatarTone),
-                          borderRadius: BorderRadius.circular(capR(68)),
+                          color: pal.pillC,
+                          borderRadius: BorderRadius.circular(capR(34)),
                         ),
-                        alignment: Alignment.center,
-                        child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              accountUser == null ? LucideIcons.user : LucideIcons.badgeCheck,
+                              size: 15,
+                              color: accountUser == null ? pal.muted : pal.sel,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                accountBusy
+                                    ? 'در حال بررسی حساب…'
+                                    : accountUser == null
+                                        ? 'ورود یا ساخت حساب'
+                                        : (accountUser?['email']?.toString() ??
+                                            accountUser?['username']?.toString() ??
+                                            'حساب مشترک متصل است'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: accountUser == null ? pal.ink : pal.sel,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(LucideIcons.arrowLeft, size: 13, color: pal.muted),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        'حساب مشترک سورن و آریو',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: pal.ink),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'شخصی‌سازی آواتار',
-                      onPressed: () => _open(_arioAvatarPicker()),
-                      icon: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
-                    ),
-                  ]),
-                );
-              },
+                  ],
+                )),
+              ]),
             ),
             const SizedBox(height: 14),
             LayoutBuilder(
@@ -5190,10 +5880,9 @@ class _ShellState extends State<Shell> {
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 7),
               decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(180))),
               child: Column(children: [
-                _statRow('بهترین استریک آریو', arioGame.bestStreak),
+                _statRow('بهترین زنجیره آریو', arioGame.bestStreak),
                 _statRow('رکورد زنجیرهٔ پاسخ درست', arioBestStreak),
-                _statRow('بهترین امتیاز Daily Boss', arioGame.bestDailyBossScore),
-                _statRow('رکورد شخصی چالش شبح', arioGame.bestGhostScore, last: true),
+                _statRow('رکورد نبرد شبح', arioGame.bestBattleScore, last: true),
               ]),
             ),
             const SizedBox(height: 18),
@@ -5239,7 +5928,7 @@ class _ShellState extends State<Shell> {
               child: Column(children: [
                 _statRow('واژه‌های نشان‌شده', favorites.length),
                 _statRow('واژه‌های پسندیده', liked.length),
-                _statRow('واژه‌های آموختهٔ کیبورد', learnedWords),
+                _statRow('واژه‌های آموختهٔ صفحه‌کلید', learnedWords),
                 _statRow('اصلاح‌های پذیرفته‌شده', learnedCorrections, last: true),
               ]),
             ),
@@ -5259,13 +5948,6 @@ class _ShellState extends State<Shell> {
               for (final achievement in earnedArioItems.take(3))
                 _arioAchievementItem(achievement),
             const SizedBox(height: 8),
-            _arioAction(
-              'نمایش همهٔ دستاوردها و گزارش‌ها',
-              'رکوردها و سابقهٔ آموزشی ذخیره‌شده روی دستگاه',
-              LucideIcons.award,
-              () => _open(_arioReport()),
-              radiusHeight: 74,
-            ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -5285,7 +5967,13 @@ class _ShellState extends State<Shell> {
                 label: const Text('ساخت کارت نمایه'),
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
-                  isScrollControlled: true,
+                  sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
+      isScrollControlled: true,
                   useSafeArea: true,
                   backgroundColor: pal.bg,
                   shape: RoundedRectangleBorder(
@@ -5294,12 +5982,12 @@ class _ShellState extends State<Shell> {
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  builder: (_) => _ShareSheet(card: profileCard),
+                  builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)))),
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            Center(child: Text('بدون حساب آنلاین؛ فقط داده‌های شخصی همین دستگاه', style: TextStyle(color: pal.muted, fontSize: 11))),
+            Center(child: Text('بدون حساب برخط؛ فقط داده‌های شخصی همین دستگاه', style: TextStyle(color: pal.muted, fontSize: 11))),
           ],
         ),
       ),
@@ -5338,7 +6026,10 @@ class _ShellState extends State<Shell> {
   }) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => onChanged(!value),
+      onTap: () {
+        AppHaptics.selection();
+        onChanged(!value);
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -5399,7 +6090,7 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  // ---------- تنظیمات ----------
+  // ---------- Settings ----------
   Widget _settingsPage(Dictionary d) {
     return _pageShell(
       'پیکربندی',
@@ -5414,7 +6105,7 @@ class _ShellState extends State<Shell> {
             const SizedBox(height: 8),
             _toggleRow(
               title: 'جایگزینی حروف و اعداد عربی با فارسی',
-              subtitle: 'حروف عربی و رقم‌های عربی‌هندی هنگام تایپ به شکل فارسی تبدیل می‌شوند',
+              subtitle: 'حروف عربی و رقم‌های عربی‌هندی هنگام نوشتن به شکل فارسی تبدیل می‌شوند',
               value: settings.replaceArabic,
               onChanged: (v) async {
                 setState(() => settings.replaceArabic = v);
@@ -5431,6 +6122,25 @@ class _ShellState extends State<Shell> {
               },
             ),
             _toggleRow(
+              title: 'بازخورد لمسی',
+              subtitle: 'هماهنگ با لمس، انتخاب، پاسخ‌ها و پاداش‌ها؛ در کنار تنظیم دستگاه',
+              value: settings.hapticsEnabled,
+              onChanged: (v) async {
+                setState(() => settings.hapticsEnabled = v);
+                await _persistSettings();
+              },
+            ),
+            _toggleRow(
+              title: 'صدای واژه‌ها و تمرین‌ها',
+              subtitle: 'پخش تلفظ واژه‌ها و فعال‌بودن تمرین شنیداری',
+              value: settings.soundEnabled,
+              onChanged: (v) async {
+                setState(() => settings.soundEnabled = v);
+                await _persistSettings();
+                if (!v) await SharedFiles.stopWordAudio();
+              },
+            ),
+            _toggleRow(
               title: 'فعال‌سازی آریو',
               subtitle: 'نمایش آیکون مستقل آریو در فهرست برنامه‌ها؛ داده‌های آن جدا نگهداری می‌شوند',
               value: arioEnabled,
@@ -5440,7 +6150,7 @@ class _ShellState extends State<Shell> {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'رفتار کیبورد',
+                'رفتار صفحه‌کلید',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5),
               ),
             ),
@@ -5458,12 +6168,10 @@ class _ShellState extends State<Shell> {
                   setState(() => settings.kbHeight = v);
                   await _persistSettings();
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'ارتفاع کیبورد با بازشدن دوبارهٔ کیبورد اعمال می‌شود',
-                        ),
-                      ),
+                    showTopBanner(
+                      context,
+                      title: 'تنظیم ذخیره شد',
+                      message: 'ارتفاع صفحه‌کلید با بازشدن دوبارهٔ صفحه‌کلید اعمال می‌شود',
                     );
                   }
                 },
@@ -5536,18 +6244,18 @@ class _ShellState extends State<Shell> {
             const Divider(height: 32),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('مدیریت کیبورد', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
+              child: Text('مدیریت صفحه‌کلید', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
             ),
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(LucideIcons.keyboard),
-              title: const Text('فعال‌کردن کیبورد سورن'),
-              subtitle: const Text('تنظیمات کیبورد اندروید باز می‌شود'),
+              title: const Text('فعال‌کردن صفحه‌کلید سورن'),
+              subtitle: const Text('تنظیمات صفحه‌کلید اندروید باز می‌شود'),
               onTap: () => SharedFiles.openInputSettings(),
             ),
             ListTile(
               leading: const Icon(LucideIcons.repeat),
-              title: const Text('برگزیدن کیبورد سورن به‌عنوان کیبورد کنونی'),
+              title: const Text('برگزیدن صفحه‌کلید سورن به‌عنوان صفحه‌کلید کنونی'),
               onTap: () => SharedFiles.showKeyboardPicker(),
             ),
             const Divider(height: 32),
@@ -5566,7 +6274,7 @@ class _ShellState extends State<Shell> {
             ),
             ListTile(
               leading: const Icon(LucideIcons.download),
-              title: const Text('به‌روزرسانی آنلاین پایگاه واژه‌ها'),
+              title: const Text('به‌روزرسانی برخط پایگاه واژه‌ها'),
               subtitle: Text(
                 'نسخهٔ کنونی: ${faNum(d.version)} — دریافت نسخهٔ تازه؛ هیچ دادهٔ شخصی ارسال نمی‌شود',
               ),
@@ -5577,7 +6285,7 @@ class _ShellState extends State<Shell> {
             ),
             ListTile(
               leading: Icon(ganjoorPackInstalled ? LucideIcons.database : LucideIcons.download, color: pal.ink),
-              title: const Text('پایگاه آفلاین گنجور'),
+              title: const Text('پایگاه بدون کلید ورودنت گنجور'),
               subtitle: Text(ganjoorPackBusy
                   ? '${faNum(ganjoorPackReceived ~/ (1024 * 1024))} از ${faNum(ganjoorPackTotal ~/ (1024 * 1024))} مگابایت دریافت شده'
                   : ganjoorPackInstalled
@@ -5611,7 +6319,7 @@ class _ShellState extends State<Shell> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'درباره: سورن دیکشنری عربی به فارسی با کیبوردی برای درست‌نویسی فارسی است. داده‌های نمایه، پسندیده‌ها، نشان‌شده‌ها و یادگیری کیبورد فقط روی دستگاه نگهداری می‌شوند و به سرور ارسال نمی‌شوند.',
+                'درباره: سورن واژه‌نامه عربی به فارسی با صفحه‌کلیدی برای درست‌نویسی فارسی است. داده‌های نمایه، پسندیده‌ها، نشان‌شده‌ها و یادگیری صفحه‌کلید فقط روی دستگاه نگهداری می‌شوند و به سرور ارسال نمی‌شوند.',
                 style: TextStyle(color: pal.muted, height: 1.9, fontSize: 13),
               ),
             ),
@@ -5630,8 +6338,10 @@ class _ShellState extends State<Shell> {
     }
     if (mounted) {
       setState(() => dbSyncing = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(updated ? 'پایگاه واژه‌ها به‌روز شد' : 'پایگاه به‌روز است یا دریافت آن ممکن نشد')),
+      showTopBanner(
+        context,
+        title: updated ? 'به‌روزرسانی شد' : 'وضعیت پایگاه',
+        message: updated ? 'پایگاه واژه‌ها به‌روز شد' : 'پایگاه به‌روز است یا دریافت آن ممکن نشد',
       );
     }
   }
@@ -5679,17 +6389,11 @@ class _ShellState extends State<Shell> {
         'words': freshArs,
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('پایگاه واژه‌ها به‌روز شد')),
-        );
+        showTopBanner(context, title: 'به‌روزرسانی شد', message: 'پایگاه واژه‌ها به‌روز شد');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('این فایل خوانا نیست؛ JSON یا CSV درست برگزینید'),
-          ),
-        );
+        showTopBanner(context, title: 'فایل نامعتبر', message: 'این فایل خوانا نیست؛ JSON یا CSV درست برگزینید');
       }
     }
   }
@@ -5705,8 +6409,7 @@ class _ShellState extends State<Shell> {
       }),
     );
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('ذخیره شد: ${f.path}')));
+      showTopBanner(context, title: 'ذخیره شد', message: f.path);
     }
   }
 
@@ -5778,16 +6481,16 @@ class _ShellState extends State<Shell> {
         _openArioLabReview(current);
         break;
       case 'quick_challenge':
-        _openArioDailyBoss(current.entries.where((entry) => entry.hasFa).toList(growable: false));
+        _openArioGhostBattle(current.entries.where((entry) => entry.hasFa).toList(growable: false));
         break;
       case 'weekly_report':
-        _open(_arioReport());
+        _open(_arioProfile(current));
         break;
       case 'active_event':
         _open(_arioEvents());
         break;
       case 'records':
-        if (mounted) setState(() => tab = 3);
+        if (mounted) setState(() => tab = 4);
         break;
       case 'daily_goal':
       case 'home':
@@ -5802,13 +6505,23 @@ class _ShellState extends State<Shell> {
     if (current != null) await _refreshWidgetSnapshot(current);
   }
 
+  void _showArioReward(String title, int pointsBefore, int coinsBefore, {bool levelUp = false}) {
+    final earnedPoints = arioGame.points - pointsBefore;
+    final earnedCoins = arioGame.coins - coinsBefore;
+    if (earnedPoints <= 0 && earnedCoins <= 0) return;
+    if (levelUp) { AppHaptics.levelUp(); } else { AppHaptics.reward(); }
+    showTopBanner(context, title: title, message: 'پاداش به موجودی اضافه شد.', rewardPoints: earnedPoints, rewardCoins: earnedCoins);
+  }
+
   void _recordArioActivity({
     int lessons = 0,
     int answers = 0,
     int correctAnswers = 0,
     int topicAnswers = 0,
   }) {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
+      if (lessons > 0) arioGame.awardLesson(noMistakes: answers > 0 && correctAnswers >= answers);
       arioGame.recordActivity(
         DateTime.now(),
         lessons: lessons,
@@ -5821,53 +6534,31 @@ class _ShellState extends State<Shell> {
         completedLessons: arioCompletedLessons.length,
       );
     });
+    _showArioReward('پاداش فعالیت', pointsBefore, coinsBefore);
     _saveArioProgress();
   }
 
-  void _recordArioDailyBoss(int score) {
+  void _recordArioGhostBattle(List<int> scoreTrack) {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
-      arioGame.recordDailyBoss(DateTime.now(), score);
+      arioGame.recordGhostBattle(DateTime.now(), scoreTrack);
       arioGame.refreshAchievements(
         knownWords: arioKnownWords.length,
         completedLessons: arioCompletedLessons.length,
       );
     });
+    _showArioReward('پاداش نبرد شبح', pointsBefore, coinsBefore);
     _saveArioProgress();
   }
 
-  void _recordArioGhostRun(List<int> scoreTrack) {
-    setState(() {
-      arioGame.recordGhostRun(DateTime.now(), scoreTrack);
-      arioGame.refreshAchievements(
-        knownWords: arioKnownWords.length,
-        completedLessons: arioCompletedLessons.length,
-      );
-    });
-    _saveArioProgress();
-  }
-
-  void _openArioDailyBoss(List<Entry> entries) {
+  void _openArioGhostBattle(List<Entry> entries) {
     _open(ArioSpeedChallengePage(
       entries: entries,
-      mode: ArioChallengeMode.dailyBoss,
+      mode: ArioChallengeMode.ghostBattle,
       initialBestStreak: arioBestStreak,
-      initialDailyBest: arioGame.recordFor(DateTime.now()).dailyBossBest,
-      onDailyBossCompleted: _recordArioDailyBoss,
-      onBestStreak: (value) {
-        if (value <= arioBestStreak) return;
-        setState(() => arioBestStreak = value);
-        _saveArioProgress();
-      },
-    ));
-  }
-
-  void _openArioGhostChallenge(List<Entry> entries) {
-    _open(ArioSpeedChallengePage(
-      entries: entries,
-      mode: ArioChallengeMode.ghost,
-      initialBestStreak: arioBestStreak,
-      initialGhostTrack: arioGame.ghostBestTrack,
-      onGhostRunCompleted: _recordArioGhostRun,
+      initialBattleBest: arioGame.bestBattleScore,
+      initialBattleTrack: arioGame.battleBestTrack,
+      onBattleCompleted: _recordArioGhostBattle,
       onBestStreak: (value) {
         if (value <= arioBestStreak) return;
         setState(() => arioBestStreak = value);
@@ -5891,12 +6582,16 @@ class _ShellState extends State<Shell> {
       final installed = await GanjoorPack.isInstalled();
       if (mounted) {
         setState(() { ganjoorPackInstalled = installed; ganjoorPackBusy = false; });
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(installed ? 'پایگاه آفلاین گنجور نصب شد' : 'نصب پایگاه گنجور تأیید نشد')));
+        showTopBanner(
+          context,
+          title: installed ? 'نصب شد' : 'نصب تأیید نشد',
+          message: installed ? 'پایگاه بدون کلید ورودنت گنجور نصب شد' : 'نصب پایگاه گنجور تأیید نشد',
+        );
       }
     } catch (error) {
       if (mounted) {
         setState(() => ganjoorPackBusy = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('دریافت پایگاه گنجور ناموفق بود: $error')));
+        showTopBanner(context, title: 'دریافت ناموفق', message: 'دریافت پایگاه گنجور ناموفق بود: $error');
       }
     }
   }
@@ -5907,9 +6602,20 @@ class _ShellState extends State<Shell> {
     final installed = await GanjoorPack.isInstalled();
     if (mounted) {
       setState(() => ganjoorPackInstalled = installed);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('پایگاه آفلاین گنجور حذف شد')));
+      showTopBanner(context, title: 'حذف شد', message: 'پایگاه بدون کلید ورودنت گنجور حذف شد');
     }
   }
+
+  Widget _arioResourcePill({required IconData icon, required int value, required Color color}) =>
+      Pressable(onTap: () { if (mounted) setState(() => tab = 3); }, child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(28))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 15, color: color), const SizedBox(width: 4),
+          AnimatedSwitcher(duration: Motion.base, switchInCurve: Motion.spring, transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+            child: Text(faNum(value), key: ValueKey<int>(value), style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w900))),
+        ]),
+      ));
 
   Widget _arioPageShell(String title, Widget body, {bool hideHeaderOnScroll = true, VoidCallback? headerAction}) => Directionality(
     textDirection: TextDirection.rtl,
@@ -5920,11 +6626,28 @@ class _ShellState extends State<Shell> {
         padding: const EdgeInsets.fromLTRB(20, 17, 20, 6),
         child: Row(children: [
           Expanded(
-            child: title == 'آریو'
+            child: title == 'home'
                 ? Align(alignment: Alignment.centerRight, child: ArioLogo(width: 78, color: pal.ink))
-                : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                : Text(title == 'profile' ? 'نمایه' : title, maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
           ),
+          _arioResourcePill(icon: LucideIcons.heart, value: arioGame.lives, color: pal.accent),
+          const SizedBox(width: 5),
+          _arioResourcePill(icon: LucideIcons.zap, value: arioGame.energy, color: pal.sel),
+          if (title == 'profile')
+            Pressable(
+              onTap: accountBusy ? null : _showAccountDialog,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: pal.cardC,
+                  borderRadius: BorderRadius.circular(capR(40)),
+                ),
+                alignment: Alignment.center,
+                child: Icon(LucideIcons.user, color: pal.ink, size: 19),
+              ),
+            ),
           if (headerAction != null)
             Pressable(
               onTap: headerAction,
@@ -5932,9 +6655,9 @@ class _ShellState extends State<Shell> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(32))),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(LucideIcons.zap, color: pal.ink, size: 16),
+                  Icon(LucideIcons.target, color: pal.ink, size: 16),
                   const SizedBox(width: 6),
-                  Text('چالش روزانه', style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  Text('نبرد شبح', style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),
@@ -5961,7 +6684,7 @@ class _ShellState extends State<Shell> {
     const pathStep = 112.0;
     final pathY = List<double>.generate(visibleCount, (i) => 42 + i * pathStep);
     return _arioPageShell(
-      'آریو',
+      'home',
       edgeFade(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
@@ -6073,7 +6796,6 @@ class _ShellState extends State<Shell> {
           ],
         ),
       ),
-      hideHeaderOnScroll: false,
     );
   }
 
@@ -6129,7 +6851,6 @@ class _ShellState extends State<Shell> {
           )),
         ])),
         const SizedBox(height: 18),
-        _arioAction('فارسی‌نویسی و ادبیات', 'املا، هکسره، نیم‌فاصله و آرایه‌های ادبی', LucideIcons.notebookPen, _openArioWriting),
         const SizedBox(height: 10),
         _arioCurriculum(d, current),
       ],
@@ -6193,6 +6914,182 @@ class _ShellState extends State<Shell> {
   }
 
   Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap, {double radiusHeight = 46}) => Padding(
+
+  String _arioLevelName(int points) {
+    final thresholds = <int>[0, 100, 250, 500, 1000, 2000];
+    while (thresholds.last <= points) { thresholds.add(thresholds.last * 2); }
+    const names = <String>['نوآموز', 'واژه‌جو', 'واژه‌آموز', 'سخن‌دان', 'زبان‌یار', 'واژه‌پرداز', 'سخنور', 'استاد واژه', 'فرزانه', 'خردمند'];
+    final index = thresholds.lastIndexWhere((value) => points >= value).clamp(0, thresholds.length - 1).toInt();
+    return index < names.length ? names[index] : '${names.last}ٔ ${faNum(index - names.length + 2)}';
+  }
+
+  void _buyArioItem(String id, int cost) {
+    if (arioGame.coins < cost) { showTopBanner(context, title: 'سکه کافی نیست', message: 'برای خرید این مورد سکهٔ کافی نداری.'); return; }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    setState(() {
+      arioGame.coins -= cost;
+      switch (id) {
+        case 'heart_refill': arioGame.lives = ArioGamificationState.maxLives; break;
+        case 'streak_keeper': arioGame.streakKeepers++; break;
+        case 'double_points': arioGame.doublePointsUntil = (arioGame.doublePointsUntil > now ? arioGame.doublePointsUntil : now) + const Duration(hours: 24).inMilliseconds; break;
+        case 'profile_frame': arioGame.ownedShopItems.add(id); arioGame.profileFrame = 'royal'; arioGame.profileBackground = 'royal'; break;
+        case 'special_avatar': arioGame.ownedShopItems.add(id); arioGame.avatarId = 'special'; break;
+        case 'color_theme': arioGame.ownedShopItems.add(id); arioGame.colorTheme = 'sunrise'; break;
+      }
+    });
+    _saveArioProgress();
+    showTopBanner(context, title: 'خرید انجام شد', message: 'آیتم با ${faNum(cost)} سکه فعال شد.');
+  }
+
+  void _buyResource({required bool life, required bool withCoins}) {
+    final cost = withCoins ? 50 : 150;
+    if (withCoins ? arioGame.coins < cost : arioGame.points < cost) {
+      showTopBanner(context, title: 'موجودی کافی نیست', message: 'برای این کار موجودی کافی نیست.');
+      return;
+    }
+    setState(() {
+      if (withCoins) {
+        arioGame.coins -= cost;
+      } else {
+        arioGame.points -= cost;
+      }
+      if (life) {
+        arioGame.lives = (arioGame.lives + 1)
+            .clamp(0, ArioGamificationState.maxLives)
+            .toInt();
+      } else {
+        arioGame.refreshEnergy();
+        arioGame.energy = (arioGame.energy + 1)
+            .clamp(0, ArioGamificationState.maxEnergy)
+            .toInt();
+        if (arioGame.energy == ArioGamificationState.maxEnergy) {
+          arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch;
+        }
+      }
+    });
+    _saveArioProgress();
+    showTopBanner(context, title: life ? 'جان بازیابی شد' : 'انرژی بازیابی شد', message: 'یک واحد به موجودی اضافه شد.');
+  }
+
+  Widget _arioShop() {
+    final items = <({String id, String title, String detail, int cost, IconData icon})>[
+      (id: 'heart_refill', title: 'بازیابی جان‌ها', detail: 'جان‌ها را تا پنج پر می‌کند.', cost: 50, icon: LucideIcons.heart),
+      (id: 'streak_keeper', title: 'نگه‌دارندهٔ زنجیره', detail: 'یک روز وقفه را بدون شکستن زنجیره جبران می‌کند.', cost: 100, icon: LucideIcons.shield),
+      (id: 'double_points', title: 'دوبرابرکنندهٔ امتیاز', detail: 'برای ۲۴ ساعت، امتیازهای دریافتی دو برابر می‌شوند.', cost: 80, icon: LucideIcons.zap),
+      (id: 'profile_frame', title: 'قاب نمایه', detail: 'قاب ویژه برای نمایهٔ یادگیری.', cost: 150, icon: LucideIcons.square),
+      (id: 'special_avatar', title: 'پیکرک ویژه', detail: 'پیکرک کمیاب آریو را آزاد می‌کند.', cost: 200, icon: LucideIcons.sparkles),
+      (id: 'color_theme', title: 'رنگ‌مایهٔ تازه', detail: 'رنگ‌مایهٔ ویژهٔ نمایه و فروشگاه.', cost: 120, icon: LucideIcons.palette),
+    ];
+    return _arioPageShell('فروشگاه', edgeFade(child: ListView(padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance), children: [
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: _arioCosmeticAccent,
+          borderRadius: BorderRadius.circular(capR(48)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'دارایی‌های تو',
+                    style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 12),
+                  ),
+                  const SizedBox(height: 6),
+                  AnimatedSwitcher(
+                    duration: Motion.slow,
+                    switchInCurve: Motion.spring,
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: animation,
+                      child: child,
+                    ),
+                    child: Text(
+                      '${faNum(arioGame.coins)} سکه',
+                      key: ValueKey<int>(arioGame.coins),
+                      style: TextStyle(
+                        color: pal.bg,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: Motion.base,
+                    switchInCurve: Motion.spring,
+                    transitionBuilder: (child, animation) => SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, .18),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                    child: Text(
+                      '${faNum(arioGame.points)} امتیاز',
+                      key: ValueKey<int>(arioGame.points),
+                      style: TextStyle(
+                        color: pal.bg.withValues(alpha: .85),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(LucideIcons.shoppingCart, color: pal.bg, size: 34),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12), Text('همهٔ آیتم‌ها با بازی و یادگیری به دست می‌آیند؛ خرید پولی وجود ندارد.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)), const SizedBox(height: 18),
+      for (final item in items) Builder(builder: (context) { final owned = arioGame.ownedShopItems.contains(item.id); final repeatable = item.id == 'heart_refill' || item.id == 'streak_keeper' || item.id == 'double_points'; final disabled = arioGame.coins < item.cost || (owned && !repeatable) || (item.id == 'heart_refill' && arioGame.lives == ArioGamificationState.maxLives); return Padding(padding: const EdgeInsets.only(bottom: 10), child: Pressable(onTap: disabled ? null : () => _buyArioItem(item.id, item.cost), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42)), border: Border.all(color: owned ? pal.sel.withValues(alpha: .45) : pal.div)), child: Row(children: [Container(width: 46, height: 46, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(item.icon, color: pal.ink, size: 21)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)), const SizedBox(height: 4), Text(item.detail, style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.5))])), const SizedBox(width: 8), Column(children: [Text(owned && !repeatable ? 'دریافت‌شده' : '${faNum(item.cost)} سکه', style: TextStyle(color: disabled ? pal.muted : pal.sel, fontWeight: FontWeight.w800, fontSize: 11)), if (!owned || repeatable) Icon(LucideIcons.arrowLeft, color: disabled ? pal.faint : pal.sel, size: 16)])])))); }),
+      const SizedBox(height: 12), Text('خرید جان و انرژی', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)), const SizedBox(height: 8),
+      for (final life in [true, false]) Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(38))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(life ? 'یک جان اضافه' : 'یک واحد انرژی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)), const SizedBox(height: 8), Row(children: [Expanded(child: OutlinedButton(onPressed: (life ? arioGame.lives >= 5 : arioGame.energy >= 5) || arioGame.coins < 50 ? null : () => _buyResource(life: life, withCoins: true), child: const Text('۵۰ سکه'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: (life ? arioGame.lives >= 5 : arioGame.energy >= 5) || arioGame.points < 150 ? null : () => _buyResource(life: life, withCoins: false), child: const Text('۱۵۰ امتیاز')))])])),
+    ])));
+  }
+
+  Widget _arioWorkshopAction(String title, IconData icon, VoidCallback onTap) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: pal.cardC,
+          borderRadius: BorderRadius.circular(capR(70)),
+        ),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: pal.pillC,
+                borderRadius: BorderRadius.circular(capR(42)),
+              ),
+              child: Icon(icon, color: pal.ink, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  color: pal.ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14.5,
+                ),
+              ),
+            ),
+            Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
@@ -6234,6 +7131,20 @@ class _ShellState extends State<Shell> {
   }
 
   void _openArioLesson(Dictionary d, int lesson) {
+    arioGame.refreshEnergy();
+    if (arioGame.lives <= 0) {
+      showTopBanner(context, title: 'جان کافی نیست', message: 'از فروشگاه جان بگیر.');
+      return;
+    }
+    if (arioGame.energy <= 0) {
+      final remaining = DateTime.fromMillisecondsSinceEpoch(arioGame.energyUpdatedAt).add(ArioGamificationState.energyInterval).difference(DateTime.now());
+      final minutes = remaining.inMinutes.clamp(1, 60);
+      showTopBanner(context, title: 'انرژی تمام شده', message: '${faNum(minutes)} دقیقهٔ دیگر یک واحد انرژی برمی‌گردد.');
+      _saveArioProgress();
+      return;
+    }
+    arioGame.spendEnergy();
+    _saveArioProgress();
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
     final stage = stages.firstWhere((item) => item.level == lesson + 1);
     final allWords = d.entries.where((entry) => entry.hasFa).toList();
@@ -6245,6 +7156,7 @@ class _ShellState extends State<Shell> {
     final practice = lessonPlan.sections.firstWhere((section) => section.type == 'practice');
     setState(() => arioLastLesson = lesson);
     _saveArioProgress();
+    var lessonNoMistakes = false;
     _open(ArioLessonPage(
       lesson: stage.level,
       stageTitle: stage.title,
@@ -6252,7 +7164,20 @@ class _ShellState extends State<Shell> {
       words: words,
       exercisePool: allWords,
       exercises: practice.exercises,
+      onAnswer: (correct) {
+        late final ({bool life, bool energy}) reward;
+        setState(() { reward = arioGame.recordAnswer(correct); });
+        _saveArioProgress();
+        if (reward.life || reward.energy) {
+          AppHaptics.reward();
+          showTopBanner(context, title: 'پاداش زنجیرهٔ پاسخ', message: reward.life && reward.energy ? 'یک جان و یک انرژی به دست آوردی.' : reward.life ? 'یک جان به دست آوردی.' : 'یک انرژی به دست آوردی.');
+        } else if (!correct && arioGame.lives == 0) {
+          showTopBanner(context, title: 'جان‌ها تمام شد', message: 'مرحله متوقف شد؛ می‌توانی از فروشگاه جان بخری.');
+        }
+        return arioGame.lives > 0;
+      },
       onResult: (reviewed, missed) async {
+        lessonNoMistakes = missed.isEmpty;
         setState(() {
           arioReviewWords.removeAll(reviewed.difference(missed));
           arioReviewWords.addAll(missed);
@@ -6272,13 +7197,16 @@ class _ShellState extends State<Shell> {
         await _saveArioProgress();
       },
       onComplete: () async {
+        final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
         setState(() {
           arioCompletedLessons.add(lesson);
           arioKnownWords.addAll(words.map((e) => e.ar));
           arioLab.ensureWords(words.map((e) => e.ar));
           arioGame.recordActivity(DateTime.now(), lessons: 1);
+          arioGame.awardLesson(noMistakes: lessonNoMistakes);
           arioGame.refreshAchievements(knownWords: arioKnownWords.length, completedLessons: arioCompletedLessons.length);
         });
+        _showArioReward('پاداش درس', pointsBefore, coinsBefore, levelUp: true);
         await _saveArioProgress();
       },
     ));
@@ -6297,7 +7225,9 @@ class _ShellState extends State<Shell> {
       exercisePool: pool,
       exercises: const <ArioExercisePlan>[],
       onResult: (reviewed, missed) async {
+        final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
         setState(() {
+          arioGame.awardReview();
           arioReviewWords.removeAll(reviewed.difference(missed));
           arioReviewWords.addAll(missed);
           arioLab.ensureWords(reviewed);
@@ -6313,6 +7243,7 @@ class _ShellState extends State<Shell> {
             completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
           );
         });
+        _showArioReward('پاداش مرور', pointsBefore, coinsBefore);
         await _saveArioProgress();
       },
       onComplete: () async {},
@@ -6320,6 +7251,7 @@ class _ShellState extends State<Shell> {
   }
 
   Future<void> _completeArioWritingLesson(String lessonId, Set<String> reviewed, Set<String> missed) async {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       arioCompletedWritingLessons.add(lessonId);
       arioGame.recordActivity(
@@ -6328,6 +7260,7 @@ class _ShellState extends State<Shell> {
         answers: reviewed.length,
         correctAnswers: reviewed.difference(missed).length,
       );
+      arioGame.awardLesson(noMistakes: missed.isEmpty);
       arioGame.refreshAchievements(
         knownWords: arioKnownWords.length,
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
@@ -6341,10 +7274,12 @@ class _ShellState extends State<Shell> {
         }
       }
     });
+    _showArioReward('پاداش درس', pointsBefore, coinsBefore, levelUp: true);
     await _saveArioProgress();
   }
 
   Future<void> _completeArioWritingReview(Set<String> reviewed, Set<String> missed) async {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       for (final id in reviewed) {
         if (missed.contains(id)) {
@@ -6358,11 +7293,13 @@ class _ShellState extends State<Shell> {
         answers: reviewed.length,
         correctAnswers: reviewed.difference(missed).length,
       );
+      arioGame.awardReview();
       arioGame.refreshAchievements(
         knownWords: arioKnownWords.length,
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
       );
     });
+    _showArioReward('پاداش مرور', pointsBefore, coinsBefore);
     await _saveArioProgress();
   }
 
@@ -6386,6 +7323,7 @@ class _ShellState extends State<Shell> {
   }
 
   IconData _arioAvatarIcon(String id) => switch (id) {
+    'special' => LucideIcons.sparkles,
     'explorer' => LucideIcons.compass,
     'scholar' => LucideIcons.award,
     'writer' => LucideIcons.pencil,
@@ -6474,16 +7412,17 @@ class _ShellState extends State<Shell> {
     )));
   }
 
-  Widget _arioAvatarPicker() => _arioPageShell('شخصی‌سازی آواتار', edgeFade(child: ListView(
+  Widget _arioAvatarPicker() => _arioPageShell('شخصی‌سازی پیکرک', edgeFade(child: ListView(
     padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
     children: [
       const SizedBox(height: 16),
-      for (final item in const <(String, String)>[
+      for (final item in <(String, String)>[
         ('reader', 'خواننده'),
         ('explorer', 'کاوشگر'),
         ('scholar', 'دانش‌پژوه'),
         ('writer', 'نویسنده'),
         ('thinker', 'اندیشمند'),
+        if (arioGame.ownedShopItems.contains('special_avatar')) ('special', 'پیکرک ویژه'),
       ])
         Pressable(onTap: () {
           setState(() => arioGame.setAvatar(item.$1, arioGame.avatarTone));
@@ -6508,7 +7447,7 @@ class _ShellState extends State<Shell> {
           ]),
         )),
       const SizedBox(height: 10),
-      Text('رنگ آواتار', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
+      Text('رنگ پیکرک', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
       const SizedBox(height: 10),
       Row(children: [
         for (var tone = 0; tone < 4; tone++)
@@ -6563,11 +7502,8 @@ class _ShellState extends State<Shell> {
         _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
         _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
         const SizedBox(height: 8),
-        _arioAction('چالش روزانه', 'چالش ۳۰ ثانیه‌ای با ثبت بهترین امتیاز روز و رکورد کلی', LucideIcons.award, () => _openArioDailyBoss(entries)),
-        _arioAction('چالش شبح', 'فقط با رکورد قبلی خودت؛ انفرادی و کاملاً آفلاین', LucideIcons.target, () => _openArioGhostChallenge(entries)),
-        _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-        _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
-        _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
+        _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً بدون کلید ورودنت', LucideIcons.target, () => _openArioGhostBattle(entries)),
+        _arioAction('رویدادهای بدون کلید ورودنت', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
       ],
     )));
   }
@@ -6575,20 +7511,29 @@ class _ShellState extends State<Shell> {
   void _showDailyWordSheet(Dictionary d, Entry entry) {
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: .28),
       builder: (sheetContext) {
         final bottomInset = MediaQuery.viewPaddingOf(sheetContext).bottom;
-        return SafeArea(
-          top: false,
+        return PopupSheetFrame(child: LiquidGlass(
+          radius: capR(120),
+          tint: pal.cardC.withValues(alpha: 0.12),
+          child: SafeArea(
+            top: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(capR(120)),
               child: Material(
-                color: pal.bg,
+                color: Colors.transparent,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
                   child: Column(
@@ -6609,8 +7554,11 @@ class _ShellState extends State<Shell> {
                       Text('واژهٔ امروز', textAlign: TextAlign.center,
                         style: TextStyle(color: pal.muted, fontSize: 12, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 10),
-                      Text(entry.ar, textAlign: TextAlign.center,
-                        style: TextStyle(color: pal.ink, fontSize: 32, fontWeight: FontWeight.w900)),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Flexible(child: Text(entry.ar, textAlign: TextAlign.center,
+                          style: TextStyle(color: pal.ink, fontSize: 32, fontWeight: FontWeight.w900))),
+                        ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+                      ]),
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.all(16),
@@ -6665,14 +7613,13 @@ class _ShellState extends State<Shell> {
               ),
             ),
           ),
-        );
+          ),
+        ));
       },
     );
   }
 
   Widget _arioWorkshop(Dictionary d) {
-    final reviewIds = {...arioKnownWords, ...arioReviewWords};
-    final dueReviewCount = arioLab.dueWordIds(reviewIds).length;
     return _arioPageShell('کارگاه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
@@ -6685,7 +7632,7 @@ class _ShellState extends State<Shell> {
               padding: const EdgeInsets.all(17),
               decoration: BoxDecoration(
                 color: pal.cardC,
-                borderRadius: BorderRadius.circular(capR(120)),
+                borderRadius: BorderRadius.circular(capR(92)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(textDirection: TextDirection.rtl, children: [
@@ -6701,6 +7648,7 @@ class _ShellState extends State<Shell> {
                   Row(textDirection: TextDirection.rtl, children: [
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
+                      ArioWordAudioButton(wordId: daily.ar, enabled: settings.soundEnabled, color: pal.sel),
                     ])),
                     Icon(LucideIcons.arrowLeft, color: pal.muted, size: 19),
                   ]),
@@ -6709,26 +7657,25 @@ class _ShellState extends State<Shell> {
           );
         }),
         const SizedBox(height: 12),
-        _arioAction('آموزش شعر', 'یادگیری بیت‌ها، معنی و آرایه‌های ادبی از داده‌های گنجور', LucideIcons.notebookPen, () => _openArioPoetryTeaching(d)),
-        _arioAction('آموزش پندواژه', 'یادگیری مفهوم و کاربرد پندواژه‌های فارسی', LucideIcons.messageSquare, _openArioProverbTeaching),
+        _arioWorkshopAction('آموزش شعر', LucideIcons.notebookPen, () => _openArioPoetryTeaching(d)),
+        _arioWorkshopAction('آموزش پندواژه', LucideIcons.messageSquare, _openArioProverbTeaching),
         const SizedBox(height: 10),
-        _arioAction('تمرین آزاد واژگان', 'تمرین ده‌پرسشی در جهت دلخواه یا حالت دوطرفه', LucideIcons.repeat, () => _openArioLabQuiz(d)),
-        _arioAction('مرور هوشمند', '${faNum(dueReviewCount)} واژه سررسیدشده · زمان‌بندی فاصله‌دار', LucideIcons.clock, () => _openArioLabReview(d)),
-        _arioAction('چالش ترکیبی', '۱۲ پرسش ترکیبی از ترجمه، یادآوری معکوس و تعریف واژه', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
+        _arioWorkshopAction('تمرین آزاد واژگان', LucideIcons.repeat, () => _openArioLabQuiz(d)),
+        _arioWorkshopAction('مرور هوشمند', LucideIcons.clock, () => _openArioLabReview(d)),
+        _arioWorkshopAction('آزمون ترکیبی', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
         const SizedBox(height: 6),
         Text('ابزارهای آموزشی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 9),
-        _arioAction('فلش‌کارت واژگان', 'مرور دیداری، نمایش پاسخ و علامت‌گذاری دشواری', LucideIcons.layers, () => _openArioLabFlashcards(d)),
-        _arioAction('کاوشگر واژگان', 'جست‌وجوی عربی، معنی فارسی، تعریف و سطح دشواری', LucideIcons.search, () => _openArioLabExplorer(d)),
+        _arioWorkshopAction('فلش‌کارت واژگان', LucideIcons.layers, () => _openArioLabFlashcards(d)),
+        _arioWorkshopAction('کاوشگر واژگان', LucideIcons.search, () => _openArioLabExplorer(d)),
         const SizedBox(height: 6),
         Text('تمرین‌های تکمیلی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 9),
-        _arioAction('گروه‌بندی موضوعی', 'تمرین از میان گروه‌های معنایی واژگان', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-        _arioAction('مرور آموخته‌ها', '${faNum(arioKnownWords.length)} واژه در فهرست آموخته‌ها', LucideIcons.notebookPen, () => _open(_arioReview(d))),
+        _arioWorkshopAction('گروه‌بندی موضوعی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
+        _arioWorkshopAction('مرور آموخته‌ها', LucideIcons.notebookPen, () => _open(_arioReview(d))),
         if (arioReviewWords.isNotEmpty)
-          _arioAction('مرور واژه‌های دشوار', '${faNum(arioReviewWords.length)} واژه نیازمند تمرین', LucideIcons.refreshCw, () => _openArioWordReview(d)),
-        _arioAction('فارسی‌نویسی و ادبیات', 'تمرین املا، اضافه، نیم‌فاصله و آرایه‌ها', LucideIcons.notebookPen, _openArioWriting),
-        _arioAction('مسیر کامل درس‌ها', 'بازگشت به مسیر مرحله‌به‌مرحلهٔ اصلی', LucideIcons.compass, () => _open(_arioLearning(d))),
+          _arioWorkshopAction('مرور واژه‌های دشوار', LucideIcons.refreshCw, () => _openArioWordReview(d)),
+        _arioWorkshopAction('فارسی‌نویسی و ادبیات', LucideIcons.notebookPen, _openArioWriting),
       ],
     )));
   }
@@ -6744,7 +7691,7 @@ class _ShellState extends State<Shell> {
   void _openArioLabQuiz(Dictionary d, {bool mixed = false}) {
     _open(ArioLabQuizPage(
       entries: _arioLabDictionary(d),
-      title: mixed ? 'چالش ترکیبی' : 'تمرین آزاد واژگان',
+      title: mixed ? 'آزمون ترکیبی' : 'تمرین آزاد واژگان',
       mixedChallenge: mixed,
       onAnswered: _recordArioLabAnswer,
       onFinished: _completeArioLabQuiz,
@@ -6756,10 +7703,12 @@ class _ShellState extends State<Shell> {
       selectedColor: pal.sel,
       accentColor: pal.accent,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
   void _recordArioLabAnswer(Entry entry, bool correct) {
+    AppHaptics.answer(correct);
     setState(() {
       arioLab.ensureWords([entry.ar]);
       if (correct) {
@@ -6821,6 +7770,7 @@ class _ShellState extends State<Shell> {
       entries: _arioLabReviewEntries(d),
       reviewState: arioLab,
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating),
+      onFinished: () { final pointsBefore = arioGame.points, coinsBefore = arioGame.coins; setState(() => arioGame.awardReview()); _showArioReward('پاداش مرور', pointsBefore, coinsBefore); _saveArioProgress(); },
       backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
@@ -6828,6 +7778,7 @@ class _ShellState extends State<Shell> {
       selectedColor: pal.sel,
       accentColor: pal.accent,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
@@ -6835,6 +7786,7 @@ class _ShellState extends State<Shell> {
     _open(ArioLabFlashcardsPage(
       entries: _arioLabDictionary(d),
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating, flashcard: true),
+      onFinished: () { final pointsBefore = arioGame.points, coinsBefore = arioGame.coins; setState(() => arioGame.awardReview()); _showArioReward('پاداش مرور', pointsBefore, coinsBefore); _saveArioProgress(); },
       backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
@@ -6842,6 +7794,7 @@ class _ShellState extends State<Shell> {
       selectedColor: pal.sel,
       accentColor: pal.accent,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
   }
 
@@ -6860,46 +7813,8 @@ class _ShellState extends State<Shell> {
       mutedColor: pal.muted,
       selectedColor: pal.sel,
       dividerColor: pal.div,
+      soundEnabled: settings.soundEnabled,
     ));
-  }
-
-  Widget _arioReport() {
-    final week = arioGame.weeklySummary();
-    final month = arioGame.monthlySummary();
-    const achievements = ArioGamificationState.achievements;
-    return _arioPageShell('گزارش یادگیری', edgeFade(child: ListView(
-      padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
-      children: [
-        const SizedBox(height: 14),
-        Text('رکوردها و استریک', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        _statCard('استریک فعلی', arioGame.streakOn(DateTime.now())),
-        _statCard('بهترین استریک', arioGame.bestStreak),
-        _statCard('بهترین زنجیرهٔ پاسخ درست', arioBestStreak),
-        _statCard('بهترین امتیاز Daily Boss', arioGame.bestDailyBossScore),
-        _statCard('رکورد شخصی چالش شبح', arioGame.bestGhostScore),
-        const SizedBox(height: 12),
-        Text('گزارش هفتگی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        _statCard('روزهای فعال', week.activeDays),
-        _statCard('درس‌های تکمیل‌شده', week.lessons),
-        _statCard('تمرین‌های پاسخ‌داده‌شده', week.answers),
-        _statCard('پاسخ‌های درست', week.correctAnswers),
-        _statCard('تمرین‌های موضوعی', week.topicAnswers),
-        _statCard('تعداد دورهای Daily Boss', week.bossAttempts),
-        const SizedBox(height: 12),
-        Text('گزارش ماهانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        _statCard('روزهای فعال', month.activeDays),
-        _statCard('درس‌های تکمیل‌شده', month.lessons),
-        _statCard('تمرین‌های پاسخ‌داده‌شده', month.answers),
-        _statCard('پاسخ‌های درست', month.correctAnswers),
-        _statCard('تمرین‌های موضوعی', month.topicAnswers),
-        _statCard('تعداد دورهای Daily Boss', month.bossAttempts),
-        const SizedBox(height: 16),
-        Text('دستاوردها', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        for (final achievement in achievements)
-          _arioAchievementItem(achievement),
-      ],
-    )));
   }
 
   Widget _arioAchievementItem(ArioAchievement achievement) {
@@ -6910,35 +7825,39 @@ class _ShellState extends State<Shell> {
         title: achievement.title,
         message: achievement.description,
       ),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(
-          color: unlocked ? pal.sel : pal.pillC,
-          borderRadius: BorderRadius.circular(capR(46)),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              unlocked ? LucideIcons.award : LucideIcons.lock,
-              size: 19,
-              color: unlocked ? pal.bg : pal.muted,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                achievement.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: unlocked ? pal.bg : pal.muted,
-                  fontWeight: unlocked ? FontWeight.w700 : FontWeight.w400,
+      child: ClipPath(
+        clipper: const _NinetyPercentRoundClipper(),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          color: pal.cardC,
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(
+                unlocked ? LucideIcons.award : LucideIcons.lock,
+                color: unlocked ? pal.sel : pal.muted,
+                size: 22,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  achievement.title,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700),
                 ),
               ),
-            ),
-            if (unlocked) Icon(LucideIcons.check, size: 16, color: pal.bg),
-          ],
+              if (unlocked)
+                Text(
+                  'دریافت‌شده',
+                  style: TextStyle(
+                    color: pal.sel,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -6946,7 +7865,7 @@ class _ShellState extends State<Shell> {
 
   Widget _arioEvents() {
     final event = arioGame.offlineEvent();
-    return _arioPageShell('رویدادهای آفلاین', edgeFade(child: ListView(
+    return _arioPageShell('رویدادهای بدون کلید ورودنت', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
         Pressable(
@@ -6987,26 +7906,41 @@ class _ShellState extends State<Shell> {
     final index = initialEntry == null ? arioQuizIndex % words.length : 0;
     final current = words[index];
     final options = <String>{current.fa.first};
-    for (var step = 1; options.length < 4 && step < words.length; step++) {
-      options.add(words[(index * 7 + step * 17) % words.length].fa.first);
+    final distractors = words
+        .where((entry) => entry.ar != current.ar && entry.fa.isNotEmpty)
+        .toList()
+      ..shuffle();
+    for (final candidate in distractors) {
+      options.add(candidate.fa.first);
+      if (options.length >= 4) break;
     }
+    final shuffledOptions = options.toList()..shuffle();
     return _arioPageShell(title, edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 30 + kNavClearance),
       children: [
         Text('تمرین ${faNum(arioQuizIndex + 1)}', style: TextStyle(color: pal.muted, fontSize: 13)),
         const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
+        AnswerCelebration(
+          trigger: arioAnswerCorrect == true ? arioQuizIndex + 1 : 0,
+          streak: arioCorrectStreak,
+          accent: pal.accent, secondary: pal.sel, foreground: pal.ink, surface: pal.bg,
+          child: Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
           Text('برابر فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 14)),
           const SizedBox(height: 18),
-          Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800)),
-        ])),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800))),
+            ArioWordAudioButton(wordId: current.ar, enabled: settings.soundEnabled, color: pal.sel),
+          ]),
+        ]))),
         const SizedBox(height: 16),
-        for (final choice in options)
+        for (final choice in shuffledOptions)
           Padding(padding: const EdgeInsets.only(bottom: 9), child: Pressable(onTap: arioSelectedAnswer == null ? () {
             final correct = current.fa.contains(choice);
+            AppHaptics.answer(correct);
             setState(() {
               arioSelectedAnswer = choice;
               arioAnswerCorrect = correct;
+              arioCorrectStreak = correct ? arioCorrectStreak + 1 : 0;
               arioLab.ensureWords([current.ar]);
               if (correct) { arioKnownWords.add(current.ar); arioReviewWords.remove(current.ar); arioLab.rateWord(current.ar, ArioReviewRating.good); }
               else { arioReviewWords.add(current.ar); arioLab.rateWord(current.ar, ArioReviewRating.again); }
@@ -7018,8 +7952,8 @@ class _ShellState extends State<Shell> {
             );
           } : null, child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-            decoration: BoxDecoration(color: arioSelectedAnswer == choice ? (arioAnswerCorrect == true ? pal.sel : pal.accent) : pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-            child: Text(choice, style: TextStyle(color: arioSelectedAnswer == choice ? pal.bg : pal.ink, fontWeight: FontWeight.w600)),
+            decoration: BoxDecoration(color: arioSelectedAnswer == choice && arioAnswerCorrect == true ? pal.sel : pal.cardC, borderRadius: BorderRadius.circular(capR(42)), border: Border.all(color: arioSelectedAnswer == choice && arioAnswerCorrect != true ? pal.accent : pal.div)),
+            child: Text(choice, style: TextStyle(color: arioSelectedAnswer == choice ? (arioAnswerCorrect == true ? pal.bg : pal.accent) : pal.ink, fontWeight: FontWeight.w600)),
           ))),
         if (arioSelectedAnswer != null) ...[
           const SizedBox(height: 8),
@@ -7062,66 +7996,294 @@ class _ShellState extends State<Shell> {
   Widget _arioProfile(Dictionary d) {
     final words = d.entries.where((e) => e.hasFa).length;
     final completed = arioCompletedLessons.length;
-    return _arioPageShell('نمایه', edgeFade(child: ListView(
+    final week = arioGame.weeklySummary();
+    final month = arioGame.monthlySummary();
+    const achievements = ArioGamificationState.achievements;
+
+    Widget profileSurface(Widget child, {EdgeInsets padding = EdgeInsets.zero}) =>
+        ClipPath(
+          clipper: const _NinetyPercentRoundClipper(),
+          child: Container(
+            padding: padding,
+            color: pal.cardC,
+            child: child,
+          ),
+        );
+
+    Widget profileStat(String title, int value) => SizedBox(
+      height: 76,
+      child: profileSurface(
+        Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                textAlign: TextAlign.right,
+                style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.5),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              faNum(value),
+              style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 19),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      ),
+    );
+
+    Widget profileGrid(List<Widget> items) => LayoutBuilder(
+      builder: (context, constraints) {
+        final itemWidth = (constraints.maxWidth - 10) / 2;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 9,
+          children: [
+            for (final item in items) SizedBox(width: itemWidth, child: item),
+          ],
+        );
+      },
+    );
+
+    Widget sectionTitle(String title) => Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 9),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Text(
+          title,
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: pal.ink, fontSize: 15, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+
+    final profileMetrics = <Widget>[
+      profileStat('امتیاز', arioGame.points),
+      profileStat('سکه', arioGame.coins),
+      profileStat('جان', arioGame.lives),
+      profileStat('انرژی', arioGame.energy),
+      profileStat('درس‌های گذرانده‌شده', completed),
+      profileStat('واژه‌های آموخته‌شده', arioKnownWords.length),
+      profileStat('درصد پیشرفت', completed),
+      profileStat('واژه‌های پایگاه آموزشی', words),
+      profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
+      profileStat('زنجیره روزانه', arioGame.streakOn(DateTime.now())),
+      profileStat('بهترین زنجیره', arioGame.bestStreak),
+      profileStat('رکورد نبرد شبح', arioGame.bestBattleScore),
+    ];
+
+    final weeklyMetrics = <Widget>[
+      profileStat('روزهای فعال', week.activeDays),
+      profileStat('درس‌های تکمیل‌شده', week.lessons),
+      profileStat('تمرین‌های پاسخ‌داده‌شده', week.answers),
+      profileStat('پاسخ‌های درست', week.correctAnswers),
+      profileStat('تمرین‌های موضوعی', week.topicAnswers),
+      profileStat('تعداد نبردهای شبح', week.battleAttempts),
+    ];
+
+    final monthlyMetrics = <Widget>[
+      profileStat('روزهای فعال', month.activeDays),
+      profileStat('درس‌های تکمیل‌شده', month.lessons),
+      profileStat('تمرین‌های پاسخ‌داده‌شده', month.answers),
+      profileStat('پاسخ‌های درست', month.correctAnswers),
+      profileStat('تمرین‌های موضوعی', month.topicAnswers),
+      profileStat('تعداد نبردهای شبح', month.battleAttempts),
+    ];
+
+    final achievementCapsules = achievements.map((achievement) {
+      final unlocked = arioGame.unlockedAchievements.contains(achievement.id);
+      return Pressable(
+        onTap: () => showTopBanner(
+          context,
+          title: achievement.title,
+          message: achievement.description,
+        ),
+        child: profileSurface(
+          Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(
+                unlocked ? LucideIcons.award : LucideIcons.lock,
+                color: unlocked ? pal.sel : pal.muted,
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  achievement.title,
+                  textAlign: TextAlign.right,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: pal.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+        ),
+      );
+    }).toList(growable: false);
+
+    final levelThresholds = <int>[0, 100, 250, 500, 1000, 2000];
+    while (levelThresholds.last <= arioGame.points) { levelThresholds.add(levelThresholds.last * 2); }
+    final levelIndex = levelThresholds.lastIndexWhere((value) => arioGame.points >= value).clamp(0, levelThresholds.length - 1).toInt();
+    final nextLevel = levelIndex + 1 < levelThresholds.length ? levelThresholds[levelIndex + 1] : null;
+    final levelStart = levelThresholds[levelIndex];
+    final levelProgress = nextLevel == null ? 1.0 : ((arioGame.points - levelStart) / (nextLevel - levelStart)).clamp(0.0, 1.0).toDouble();
+    return _arioPageShell('profile', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))),
-          child: Column(children: [
-            CircleAvatar(radius: 30, backgroundColor: _arioAvatarColor(arioGame.avatarTone), child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 28)),
-            const SizedBox(height: 10),
-            Text(accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
-          ]),
+        Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: _arioCosmeticAccent, borderRadius: BorderRadius.circular(capR(46))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [Expanded(child: Text(_arioLevelName(arioGame.points), style: TextStyle(color: pal.bg, fontSize: 18, fontWeight: FontWeight.w900))), Text('${faNum(arioGame.points)} امتیاز', style: TextStyle(color: pal.bg, fontWeight: FontWeight.w800))]),
+          const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(capR(12)), child: LinearProgressIndicator(value: levelProgress, minHeight: 8, backgroundColor: pal.bg.withValues(alpha: .22), color: pal.bg)),
+          const SizedBox(height: 6), Text(nextLevel == null ? 'بالاترین سطح' : '${faNum(nextLevel - arioGame.points)} امتیاز تا سطح بعد', style: TextStyle(color: pal.bg.withValues(alpha: .85), fontSize: 11.5)),
+        ])),
+        const SizedBox(height: 12),
+        ClipPath(
+          clipper: const _NinetyPercentRoundClipper(),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: arioGame.profileBackground == 'royal' ? Color.lerp(pal.cardC, _arioCosmeticAccent, .12) : pal.cardC,
+              border: Border.all(color: arioGame.profileFrame == 'royal' ? _arioCosmeticAccent : pal.div, width: arioGame.profileFrame == 'royal' ? 2.5 : 1),
+            ),
+            child: Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                  child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری',
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'پیکرک مشترک سورن و آریو',
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: pal.muted, fontSize: 12.5),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'اطلاعات فقط روی همین دستگاه نگهداری می‌شوند.',
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.6),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 12),
-        _statCard('درس‌های گذرانده‌شده', completed),
-        _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
-        _statCard('درصد پیشرفت', completed),
-        _statCard('واژه‌های پایگاه آموزشی', words),
-        _statCard('رکورد پاسخ درست متوالی', arioBestStreak),
-        _statCard('استریک روزانه', arioGame.streakOn(DateTime.now())),
-        _statCard('بهترین استریک', arioGame.bestStreak),
-        _arioAction('شخصی‌سازی آواتار', 'نماد و رنگ نمایهٔ خودت را انتخاب کن', LucideIcons.user, () => _open(_arioAvatarPicker())),
-        _arioAction('نمایش ویترین نمایه', 'دستاوردها و آمار یادگیری', LucideIcons.award, () => _open(_arioReport())),
-        _arioAction('تنظیمات آریو', 'پوسته و اندازهٔ نوشته‌ها', LucideIcons.settings, () => _open(_arioSettings())),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('حساب مشترک سورن و آریو', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text(accountUser == null ? 'برای اتصال حساب، وارد شوید یا حساب بسازید.' : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'), style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6)),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, children: [
-              TextButton(onPressed: accountBusy ? null : _showAccountDialog, child: Text(accountUser == null ? 'ورود یا ثبت‌نام' : 'مدیریت حساب')),
-              if (accountUser != null) TextButton(onPressed: accountBusy ? null : () => _showAccountDialog(initialMode: accountUser?['passwordSetupRequired'] == true ? 'reset' : 'changePassword'), child: Text(accountUser?['passwordSetupRequired'] == true ? 'تنظیم گذرواژه' : 'تغییر گذرواژه')),
-              if (accountUser != null) TextButton(onPressed: accountBusy ? null : _logoutAccount, child: const Text('خروج')),
-            ]),
-          ]),
-        ),
+        sectionTitle('اطلاعات نمایه'),
+        profileGrid(profileMetrics),
+        sectionTitle('گزارش هفتگی'),
+        profileGrid(weeklyMetrics),
+        sectionTitle('گزارش ماهانه'),
+        profileGrid(monthlyMetrics),
+        sectionTitle('دستاوردها'),
+        profileGrid(achievementCapsules),
       ],
     )));
   }
 
   Widget _arioSettings() {
+    Widget sectionTitle(String title) => Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Text(
+        title,
+        style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15),
+      ),
+    );
+
+    Widget actionButton(String label, VoidCallback? onPressed) => Pressable(
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: pal.pillC,
+          foregroundColor: pal.ink,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(capR(42)),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Text(label),
+      ),
+    );
+
     return _arioPageShell('پیکربندی', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(52))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('تنظیمات یادگیری و ظاهر', style: TextStyle(color: pal.muted, fontSize: 13)),
-          const SizedBox(height: 8),
-          Text('پیکربندی آریو', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800)),
-        ])),
+        sectionTitle('پوستهٔ برنامه'),
+        capsuleGroup<String>(
+          options: const [('light', 'روشن'), ('dark', 'تیره')],
+          value: settings.theme,
+          onChanged: (v) async {
+            if (settings.theme == v) return;
+            setState(() => settings.theme = v);
+            await _persistSettings();
+          },
+        ),
+        const SizedBox(height: 20),
+        sectionTitle('بازخورد'),
+        _toggleRow(
+          title: 'بازخورد لمسی',
+          subtitle: 'هماهنگ با لمس، انتخاب، پاسخ‌ها و پاداش‌ها؛ در کنار تنظیم دستگاه',
+          value: settings.hapticsEnabled,
+          onChanged: (value) async {
+            setState(() => settings.hapticsEnabled = value);
+            await _persistSettings();
+          },
+        ),
         const SizedBox(height: 12),
-        Text('پوستهٔ برنامه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        capsuleGroup<String>(options: const [('light', 'روشن'), ('dark', 'تیره')], value: settings.theme, onChanged: (v) async { setState(() => settings.theme = v); await _persistSettings(); }),
-        const SizedBox(height: 18),
-        Text('اندازهٔ نوشته‌ها', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        capsuleGroup<String>(options: const [('small', 'کوچک'), ('normal', 'معمولی'), ('large', 'بزرگ')], value: settings.textSize, onChanged: (v) async { setState(() => settings.textSize = v); await _persistSettings(); }),
-        const SizedBox(height: 8),
+        sectionTitle('صدا'),
+        _toggleRow(
+          title: 'صدای واژه‌ها و تمرین‌ها',
+          subtitle: 'پخش تلفظ واژه‌ها و فعال‌بودن تمرین شنیداری',
+          value: settings.soundEnabled,
+          onChanged: (value) async {
+            setState(() => settings.soundEnabled = value);
+            await _persistSettings();
+            if (!value) await SharedFiles.stopWordAudio();
+          },
+        ),
+        const SizedBox(height: 20),
+        sectionTitle('اندازهٔ نوشته‌ها'),
+        capsuleGroup<String>(
+          options: const [
+            ('small', 'کوچک'),
+            ('normal', 'معمولی'),
+            ('large', 'بزرگ'),
+          ],
+          value: settings.textSize,
+          onChanged: (v) async {
+            if (settings.textSize == v) return;
+            setState(() => settings.textSize = v);
+            await _persistSettings();
+          },
+        ),
+        const SizedBox(height: 24),
+        sectionTitle('حساب مشترک سورن و آریو'),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -7132,28 +8294,33 @@ class _ShellState extends State<Shell> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('حساب مشترک سورن و آریو',
-                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 5),
-              Text(
-                accountUser == null
-                    ? 'برای ورود، ثبت‌نام یا همگام‌سازی حساب، ایمیل خود را تأیید کنید.'
-                    : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'),
-                style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.6),
-              ),
-              const SizedBox(height: 10),
+              if (accountUser != null)
+                Text(
+                  accountUser?['email']?.toString() ??
+                      accountUser?['username']?.toString() ??
+                      'حساب متصل است',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(color: pal.muted, fontSize: 12.5),
+                ),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
-                  TextButton(
-                    onPressed: accountBusy ? null : _showAccountDialog,
-                    child: Text(accountUser == null ? 'ورود / ثبت‌نام' : 'اتصال یا تغییر ایمیل'),
-                  ),
                   if (accountUser != null)
-                    TextButton(
-                      onPressed: accountBusy ? null : _logoutAccount,
-                      child: const Text('خروج'),
+                    actionButton(
+                      accountUser?['passwordSetupRequired'] == true
+                          ? 'تنظیم گذرواژه'
+                          : 'تغییر گذرواژه',
+                      accountBusy
+                          ? null
+                          : () => _showAccountDialog(
+                                initialMode: accountUser?['passwordSetupRequired'] == true
+                                    ? 'reset'
+                                    : 'changePassword',
+                              ),
                     ),
+                  if (accountUser != null)
+                    actionButton('خروج', accountBusy ? null : _logoutAccount),
                 ],
               ),
             ],
@@ -7268,7 +8435,7 @@ Widget subScaffold(String title, Widget body, {bool backOnLeft = false}) {
   );
 }
 
-// ================= گنجینهٔ واژه‌ها =================
+// ================= Word collection =================
 
 class LexiconPage extends StatefulWidget {
   final Dictionary dict;
@@ -7353,7 +8520,7 @@ class _LexiconPageState extends State<LexiconPage> {
       _scroll.animateTo(
         target,
         duration: Motion.slow,
-        curve: Motion.spring,
+        curve: Motion.curve,
       );
     } else {
       _scroll.jumpTo(target);
@@ -7501,7 +8668,7 @@ class _LexiconPageState extends State<LexiconPage> {
   }
 }
 
-// ================= درست‌نویسی =================
+// ================= Writing correction =================
 class CorrectorPage extends StatefulWidget {
   final Dictionary dict;
   const CorrectorPage({super.key, required this.dict});
@@ -7561,7 +8728,7 @@ class _CorrectorPageState extends State<CorrectorPage> {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'متن بنویسید تا با همان موتوری که در کیبورد سورن کار می‌کند، درست شود:',
+              'متن بنویسید تا با همان سازوکاری که در صفحه‌کلید سورن کار می‌کند، درست شود:',
               style: TextStyle(color: pal.muted, height: 1.8),
             ),
             const SizedBox(height: 14),
@@ -7589,8 +8756,7 @@ class _CorrectorPageState extends State<CorrectorPage> {
               ),
               child: AnimatedSwitcher(
                 duration: Motion.fast,
-                transitionBuilder: (child, anim) =>
-                    FadeTransition(opacity: anim, child: child),
+                transitionBuilder: enterTransition,
                 child: SizedBox(
                   key: ValueKey(_out),
                   width: double.infinity,
@@ -7639,7 +8805,7 @@ class _CorrectorPageState extends State<CorrectorPage> {
 }
 
 
-// ================= آموزش ادبیات آریو =================
+// ================= Ario literature lessons =================
 
 class ArioPoetryTeachingPage extends StatelessWidget {
   final Dictionary dictionary;
@@ -7697,7 +8863,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(28),
                         child: Text(
-                          'فعلاً شعری برای این واژه‌ها پیدا نشد. برای دریافت شعرها، اتصال به اینترنت یا بستهٔ آفلاین گنجور لازم است.',
+                          'فعلاً شعری برای این واژه‌ها پیدا نشد. برای دریافت شعرها، اتصال به کلید ورودنت یا بستهٔ بدون کلید ورودنت گنجور لازم است.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: pal.muted, height: 1.8),
                         ),
@@ -7844,7 +9010,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
                     child: AnimatedSwitcher(
                       duration: Motion.base,
                       switchInCurve: Motion.spring,
-                      switchOutCurve: Curves.easeInCubic,
+                      switchOutCurve: Motion.snappy,
                       transitionBuilder: (child, animation) => SlideTransition(
                         position: Tween<Offset>(begin: const Offset(.08, 0), end: Offset.zero).animate(animation),
                         child: ScaleTransition(
@@ -7939,7 +9105,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
   }
 }
 
-// ================= نیم‌فاصله =================
+// ================= Zero-width non-joiner =================
 class NimeFaselePage extends StatelessWidget {
   const NimeFaselePage({super.key});
   @override
@@ -7955,7 +9121,7 @@ class NimeFaselePage extends StatelessWidget {
       ),
       (
         '«ها»ی جمع',
-        'کتاب‌ها، واژه‌ها، کتابها هم اگر چسبیده تایپ شود کیبورد آن را کتاب‌ها می‌کند.',
+        'کتاب‌ها، واژه‌ها، کتابها هم اگر چسبیده نوشتن شود صفحه‌کلید آن را کتاب‌ها می‌کند.',
       ),
       (
         'پایان فعل‌های گذشتهٔ نقلی',
@@ -7982,7 +9148,7 @@ class NimeFaselePage extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'کیبورد سورن همهٔ این قاعده‌ها را هنگام تایپ، خودکار رعایت می‌کند.',
+              'صفحه‌کلید سورن همهٔ این قاعده‌ها را هنگام نوشتن، خودکار رعایت می‌کند.',
               style: TextStyle(color: pal.muted, height: 1.8),
             ),
             const SizedBox(height: 14),
@@ -8025,7 +9191,7 @@ class NimeFaselePage extends StatelessWidget {
   }
 }
 
-// ================= پندواژه (ضرب‌المثل‌ها) =================
+// ================= Proverbs =================
 class PandvazhePage extends StatefulWidget {
   final List<(String, String)> proverbs;
   final Dictionary dict;
@@ -8097,17 +9263,17 @@ class _PandvazhePageState extends State<PandvazhePage> {
       caption: 'ضرب‌المثل فارسی',
     );
     final tokens = normalizeLetters('$title $meaning')
-        .split(RegExp(r'[\s،,.؟!؛:()«»]+'))
+        .split(RegExp('[\\s\u060c,.\u061f!\u061b:()\u00ab\u00bb]+'))
         .where((word) => word.length > 1)
         .where((word) => !const {
-              'از', 'به', 'در', 'که', 'و', 'را', 'با', 'این', 'آن',
-              'هر', 'هم', 'تا', 'می', 'است', 'برای', 'بر', 'یک',
+              '\u0627\u0632', '\u0628\u0647', '\u062f\u0631', '\u06a9\u0647', '\u0648', '\u0631\u0627', '\u0628\u0627', '\u0627\u06cc\u0646', '\u0622\u0646',
+              '\u0647\u0631', '\u0647\u0645', '\u062a\u0627', '\u0645\u06cc', '\u0627\u0633\u062a', '\u0628\u0631\u0627\u06cc', '\u0628\u0631', '\u06cc\u06a9',
             }.contains(word))
         .toSet();
     final relatedEntries = widget.dict.entries.where((entry) {
       final terms = <String>[entry.ar, ...entry.fa]
           .expand((term) => normalizeLetters(term)
-              .split(RegExp(r'[\\s،,.؟!؛:()«»]+')));
+              .split(RegExp('[\\\\s\u060c,.\u061f!\u061b:()\u00ab\u00bb]+')));
       return terms.any(tokens.contains);
     }).take(8).toList();
     final relatedWords = relatedEntries
@@ -8117,13 +9283,22 @@ class _PandvazhePageState extends State<PandvazhePage> {
         .toList();
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8143,7 +9318,8 @@ class _PandvazhePageState extends State<PandvazhePage> {
             },
           ),
         ),
-      ),
+      )
+      ))),
     );
   }
 
@@ -8166,17 +9342,23 @@ class _PandvazhePageState extends State<PandvazhePage> {
                       widget.proverbs[i].$1,
                       widget.proverbs[i].$2,
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-                      decoration: BoxDecoration(
-                        color: pal.cardC,
-                        borderRadius: BorderRadius.circular(capR(80)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Row(
-                            textDirection: TextDirection.rtl,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(capR(54)),
+                      child: LiquidGlass(
+                        radius: capR(54),
+                        refraction: 2.2,
+                        tint: pal.pillC.withValues(alpha: 0.16),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+                          decoration: BoxDecoration(
+                            color: pal.pillC.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(capR(54)),
+                            border: Border.all(
+                              color: pal.div.withValues(alpha: 0.5),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Expanded(
                                 child: Text(
@@ -8220,7 +9402,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
   }
 }
 
-// ================= واژه‌های تازه =================
+// ================= New words =================
 /// New words of the platform's LATEST update — not the keyboard-learned
 /// history (that meaning moved out). The update's new entries are recorded
 /// at import time (fresh_words.json); if an update predates that recording,
@@ -8391,7 +9573,7 @@ class _FreshPageState extends State<FreshPage> {
   }
 }
 
-// ================= ریشه‌شناسی فارسی =================
+// ================= Persian etymology =================
 
 class _RootInfoCard extends StatelessWidget {
   final String word;
@@ -8492,12 +9674,24 @@ class _EtymologyPageState extends State<EtymologyPage> {
     ];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(capR(62)),
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
       ),
       builder: (sheetContext) => DraggableScrollableSheet(
@@ -8526,7 +9720,8 @@ class _EtymologyPageState extends State<EtymologyPage> {
             },
           ),
         ),
-      ),
+      )
+      ))),
     );
   }
 
@@ -8537,34 +9732,31 @@ class _EtymologyPageState extends State<EtymologyPage> {
       'ریشه‌شناسی فارسی',
       Directionality(
         textDirection: TextDirection.rtl,
-        child: edgeFade(
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                sliver: SliverToBoxAdapter(
-                  child: TextField(
-                    controller: _ctrl,
-                    onChanged: (value) => setState(
-                      () => _query = PersianRoots.normalize(value),
-                    ),
-                    textDirection: TextDirection.rtl,
-                    textAlign: TextAlign.right,
-                    decoration: InputDecoration(
-                      hintText: 'یک واژهٔ فارسی جست‌وجو کنید',
-                      prefixIcon: Icon(
-                        LucideIcons.search,
-                        color: pal.muted,
-                        size: 22,
-                      ),
-                      filled: true,
-                      fillColor: pal.cardC,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(capR(54)),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LiquidGlass(
+                radius: capR(54),
+                refraction: 2.2,
+                tint: pal.cardC.withValues(alpha: 0.12),
+                child: TextField(
+                  controller: _ctrl,
+                  onChanged: (value) => setState(
+                  () => _query = PersianRoots.normalize(value),
+                ),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                decoration: InputDecoration(
+                  hintText: 'یک واژهٔ فارسی جست‌وجو کنید',
+                  prefixIcon: Icon(LucideIcons.search, color: pal.muted, size: 22),
+                  filled: false,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(capR(54)),
+                    borderSide: BorderSide.none,
                   ),
+                ),
                 ),
               ),
               SliverPadding(
@@ -8659,7 +9851,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
   }
 }
 
-// ================= کتابخانهٔ شعر =================
+// ================= Poetry library =================
 
 /// Ganjoor static corpus for reading and the official API for full-text
 /// poem search and the book catalogue.
@@ -8886,8 +10078,9 @@ class _PoemUsageCard extends StatelessWidget {
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: pal.cardC,
+            color: pal.pillC,
             borderRadius: BorderRadius.circular(capR(54)),
+            border: Border.all(color: pal.div),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -8995,13 +10188,14 @@ class _GanjoorPageState extends State<GanjoorPage> {
     var received = 0;
     var total = 0;
     String? error;
-    await showDialog<void>(
+    await showSpringBottomSheet<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          backgroundColor: pal.cardC,
-          title: Text('محتوای آفلاین گنجور',
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          title: Text('محتوای بدون کلید ورودنت گنجور',
               textAlign: TextAlign.right,
               style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
           content: Column(
@@ -9099,7 +10293,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
     showTopBanner(
       context,
       title: 'داده‌های کتابخانهٔ شعر',
-      message: 'با نصب بسته، متن‌ها و فهرست کتاب‌ها از فایل فشردهٔ محلی خوانده می‌شوند. در نبود بسته، مسیر آنلاین فعلی حفظ می‌شود؛ جست‌وجوی متن شعر همچنان از API گنجور است.',
+      message: 'با نصب بسته، متن‌ها و فهرست کتاب‌ها از فایل فشردهٔ محلی خوانده می‌شوند. در نبود بسته، مسیر برخط فعلی حفظ می‌شود؛ جست‌وجوی متن شعر همچنان از API گنجور است.',
     );
   }
 
@@ -9353,7 +10547,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'محتوای آفلاین',
+                      tooltip: 'محتوای بدون کلید ورودنت',
                       onPressed: _manageOfflinePack,
                       icon: Icon(LucideIcons.download, color: pal.muted, size: 20),
                     ),
@@ -9367,21 +10561,25 @@ class _GanjoorPageState extends State<GanjoorPage> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-                child: TextField(
-                  onChanged: _queryChanged,
+                child: LiquidGlass(
+                  radius: capR(54),
+                  refraction: 2.2,
+                  tint: pal.cardC.withValues(alpha: 0.12),
+                  child: TextField(
+                    onChanged: _queryChanged,
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
                   decoration: InputDecoration(
                     hintText: 'جست‌وجو در شاعر و کتاب',
                     prefixIcon: Icon(LucideIcons.search, color: pal.muted),
-                    filled: true,
-                    fillColor: pal.cardC,
+                    filled: false,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(capR(54)),
                       borderSide: BorderSide.none,
                     ),
                   ),
-                ),
+                    ),
+                  ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
@@ -9874,8 +11072,8 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       GanjoorData.json(widget.path);
 
   String _normalizeVerseToken(String value) => value
-      .replaceAll('ي', 'ی')
-      .replaceAll('ك', 'ک')
+      .replaceAll('\u064a', '\u06cc')
+      .replaceAll('\u0643', '\u06a9')
       .replaceAll(String.fromCharCode(0x200c), '')
       .trim();
 
@@ -9883,7 +11081,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
     final dictionary = widget.dictionary;
     if (dictionary == null) return const [];
     final tokens = text
-        .split(RegExp(r'[\s،؛,.!?؟:()«»\[\]{}…]+'))
+        .split(RegExp('[\\s\u060c\u061b,.!?\u061f:()\u00ab\u00bb\\[\\]{}\u2026]+'))
         .map(_normalizeVerseToken)
         .where((word) => word.length >= 3)
         .toSet();
@@ -9894,7 +11092,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
         final normalized = _normalizeVerseToken(meaning);
         if (tokens.contains(normalized)) return true;
         return normalized
-            .split(RegExp(r'[\s،؛,.!?؟:()«»]+'))
+            .split(RegExp('[\\s\u060c\u061b,.!?\u061f:()\u00ab\u00bb]+'))
             .any(tokens.contains);
       });
     }).take(8).toList(growable: false);
@@ -9928,20 +11126,26 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
     );
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
       ),
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .9,
-        minChildSize: .55,
-        maxChildSize: .96,
-        builder: (context, scrollController) => SingleChildScrollView(
-          controller: scrollController,
-          physics: const ClampingScrollPhysics(),
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
+        ),
+        child: SingleChildScrollView(
           child: DetailSheet(
             card: card,
             initialLiked: widget.liked?.contains(key) ?? false,
@@ -9974,7 +11178,8 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
                   },
           ),
         ),
-      ),
+      )
+      ))),
     );
   }
 
@@ -10211,7 +11416,7 @@ Widget _ganjoorError(String message, VoidCallback retry) {
   );
 }
 
-// ================= راهنمای کیبورد =================
+// ================= Keyboard guide =================
 class _ArioLearningPathPainter extends CustomPainter {
   final List<Offset> points;
   final Color color;
@@ -10261,172 +11466,28 @@ class KeyboardGuidePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return subScaffold(
-      'کیبورد سورن',
+      'صفحه‌کلید سورن',
       edgeFade(
         child: ListView(
           padding: const EdgeInsets.all(24),
-          children: [
-            const Text(
-              'چیدمان و بازخورد لمسی کیبورد سورن با الهام از Samsung Keyboard بازطراحی شده است:\n\n'
-              '• نوار بالا هنگام تایپ جای خود را به پیشنهادها می‌دهد و با پیکان برمی‌گردد.\n'
-              '• هنگام زدن فاصله یا اینتر، اصلاح و جایگزینی خودکار انجام می‌شود: میخام ← می‌خوام، سوال ← پرسش.\n'
-              '• روی هر کلید نگه دارید: پنجره‌ای بالای کلید باز می‌شود با همهٔ نویسه‌های لایهٔ شیفت و خویشاوندهای آن کلید؛ انگشت را بکشید و رها کنید تا همان نویسه بنشیند.\n'
-              '• کلید شیفت لایهٔ اعراب و شکل‌های عربی/همزه‌دار را روی کلیدها نشان می‌دهد؛ نگه‌داشتنش لایه را قفل می‌کند.\n'
+          children: const [
+            Text(
+              'چیدمان و بازخورد لمسی صفحه‌کلید سورن با الهام از Samsung Keyboard بازطراحی شده است:\n\n'
+              '• نوار بالا هنگام نوشتن جای خود را به پیشنهادها می‌دهد و با پیکان برمی‌گردد.\n'
+              '• هنگام زدن فاصله یا کلید ورود، اصلاح و جایگزینی خودکار انجام می‌شود: میخام ← می‌خوام، سوال ← پرسش.\n'
+              '• روی هر کلید نگه دارید: پنجره‌ای بالای کلید باز می‌شود با همهٔ نویسه‌های لایهٔ لایهٔ جایگزین و خویشاوندهای آن کلید؛ انگشت را بکشید و رها کنید تا همان نویسه بنشیند.\n'
+              '• کلید لایهٔ جایگزین لایهٔ اعراب و شکل‌های عربی/همزه‌دار را روی کلیدها نشان می‌دهد؛ نگه‌داشتنش لایه را قفل می‌کند.\n'
               '• برای انگلیسی، روی کلید فاصله به چپ یا راست بکشید؛ زبان عوض می‌شود. نگه‌داشتن فاصله آن را به صفحهٔ حرکتِ نشانگر تبدیل می‌کند.\n'
               '• کلید نیم‌فاصله در ردیف پایین است؛ نگه‌داشتنش «چسبان» (ZWJ) می‌دهد.\n• رقم‌های عربی‌هندی نیز در صورت روشن‌بودن جایگزینی، به رقم‌های فارسی تبدیل می‌شوند.\n'
               '• کلید کنار فاصله «سفارشی» است: نگهش دارید و نمادی برگزینید؛ همان نماد روی کلید می‌ماند.\n'
               '• نگه‌داشتن نقطه، ده نماد و نشانهٔ پرکاربرد (اعراب و ؟) را باز می‌کند.\n'
-              '• پنل ایموجی از نوار ابزار باز می‌شود: دسته‌بندی، جست‌وجو با واژه (مثل گربه یا خنده)، ایموجی‌های اخیر، و با نگه‌داشتن روی ایموجی‌های آدم، رنگ پوست.\n'
-              '• صفحهٔ دوم نمادها (کلید =<) لیگچرها و گلیف‌های عربی را دارد: ﷽ ﷲ ﷺ ﷻ ﷼ و اعراب کامل و کشیده.\n'
-              '• پنل کلیپ‌بورد از نوار ابزار باز می‌شود و بریده‌هایتان را نگه می‌دارد.\n'
-              '• ارتفاع کیبورد از تنظیمات برنامه کم‌وزیاد می‌شود.\n'
-              '• کیبورد از انتخاب‌های شما روی همین دستگاه یاد می‌گیرد.\n\n'
-              'برای فعال‌کردن: نخست از دکمهٔ زیر تنظیمات کیبورد را باز کنید و «کیبورد سورن» را روشن کنید، سپس آن را به‌عنوان کیبورد کنونی برگزینید.',
+              '• بخش شکلک از نوار ابزار باز می‌شود: دسته‌بندی، جست‌وجو با واژه (مثل گربه یا خنده)، شکلک‌های اخیر، و با نگه‌داشتن روی شکلک‌های آدم، رنگ پوست.\n'
+              '• صفحهٔ دوم نمادها (کلید =<) پیوندحرف‌ها و نویسه‌نگاره‌های عربی را دارد: ﷽ ﷲ ﷺ ﷻ ﷼ و اعراب کامل و کشیده.\n'
+              '• بخش حافظهٔ موقت از نوار ابزار باز می‌شود و بریده‌هایتان را نگه می‌دارد.\n'
+              '• ارتفاع صفحه‌کلید از تنظیمات برنامه کم‌وزیاد می‌شود.\n'
+              '• صفحه‌کلید از انتخاب‌های شما روی همین دستگاه یاد می‌گیرد.\n\n'
+              'برای فعال‌کردن: نخست از دکمهٔ زیر تنظیمات صفحه‌کلید را باز کنید و «صفحه‌کلید سورن» را روشن کنید، سپس آن را به‌عنوان صفحه‌کلید کنونی برگزینید.',
               style: TextStyle(height: 2, fontSize: 15),
-            ),
-            const SizedBox(height: 20),
-            Pressable(
-              onTap: () => SharedFiles.openInputSettings(),
-              child: Container(
-                height: 52,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                decoration: BoxDecoration(
-                  color: pal.pillC,
-                  borderRadius: BorderRadius.circular(capR(52)),
-                  border: Border.all(color: pal.div.withValues(alpha: 0.55)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(LucideIcons.keyboard, size: 18, color: pal.accent),
-                    const SizedBox(width: 10),
-                    Text(
-                      'بازکردن تنظیمات کیبورد اندروید',
-                      style: TextStyle(
-                        color: pal.ink,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Pressable(
-              onTap: () => SharedFiles.showKeyboardPicker(),
-              child: Container(
-                height: 52,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                decoration: BoxDecoration(
-                  color: pal.cardC,
-                  borderRadius: BorderRadius.circular(capR(52)),
-                  border: Border.all(color: pal.div.withValues(alpha: 0.55)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(LucideIcons.repeat, size: 18, color: pal.ink),
-                    const SizedBox(width: 10),
-                    Text(
-                      'برگزیدن کیبورد کنونی',
-                      style: TextStyle(
-                        color: pal.ink,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Short product overview for Souren, presented in the app's native page style.
-class AboutSourenPage extends StatelessWidget {
-  const AboutSourenPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return subScaffold(
-      'دربارهٔ سورن',
-      edgeFade(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              'سورن یک ابزار فارسی برای واژه‌یابی، درست‌نویسی و نوشتن روان‌تر است؛ '
-              'واژه‌نامهٔ عربی به فارسی و کیبورد فارسیِ آن در کنار هم قرار گرفته‌اند '
-              'تا هنگام خواندن و نوشتن، کمتر بین ابزارهای مختلف جابه‌جا شوید.',
-              style: TextStyle(color: pal.ink, height: 1.95, fontSize: 15),
-              textAlign: TextAlign.right,
-            ),
-            const SizedBox(height: 18),
-            _sourenInfoCard(
-              LucideIcons.fileText,
-              'واژه‌نامه',
-              'برای جست‌وجوی واژه‌ها و دیدن معنی‌ها، ریشه‌ها و محتوای واژگانی.',
-            ),
-            _sourenInfoCard(
-              LucideIcons.keyboard,
-              'کیبورد فارسی',
-              'برای تایپ فارسی با رعایت نیم‌فاصله، نشانه‌گذاری و اصلاح‌های نوشتاری.',
-            ),
-            _sourenInfoCard(
-              LucideIcons.database,
-              'همراهِ روزمره',
-              'بخش‌های اصلی برنامه روی دستگاه در دسترس‌اند و برای استفادهٔ معمول به حساب کاربری نیاز ندارند.',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// In-app overview of the main Souren workflows.
-class UsageGuidePage extends StatelessWidget {
-  const UsageGuidePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const steps = <(String, String)>[
-      (
-        'پیدا کردن معنی واژه',
-        'از صفحهٔ اصلی وارد جست‌وجو شوید، واژهٔ موردنظر را بنویسید و نتیجه را باز کنید تا معنی و اطلاعات واژه را ببینید.',
-      ),
-      (
-        'مرور بخش‌ها',
-        'در بخش‌ها می‌توانید گنجینهٔ واژه‌ها، درست‌نویسی، پندواژه‌ها، ریشه‌شناسی، واژه‌های تازه و کتابخانهٔ شعر را باز کنید.',
-      ),
-      (
-        'استفاده از کیبورد سورن',
-        'از بخش «کیبورد سورن» راهنمای چیدمان را بخوانید؛ سپس تنظیمات کیبورد اندروید را باز کنید، سورن را فعال کنید و آن را به‌عنوان کیبورد جاری برگزینید.',
-      ),
-      (
-        'تنظیم تجربهٔ نوشتن',
-        'در پیکربندی می‌توانید قابلیت‌های نوشتاری و رفتار کیبورد را مطابق نیازتان تنظیم کنید.',
-      ),
-      (
-        'ذخیره و بازگشت',
-        'واژه‌ها و محتواهای دلخواه را با نشانک یا پسندیدن نگه دارید و بعداً از بخش‌های مربوط به آن‌ها دوباره باز کنید.',
-      ),
-    ];
-
-    return subScaffold(
-      'راهنمای استفاده',
-      edgeFade(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              'برای شروع، یکی از مسیرهای زیر را دنبال کنید. هر بخش از صفحهٔ اصلی قابل دسترسی است.',
-              style: TextStyle(color: pal.muted, height: 1.8),
             ),
             const SizedBox(height: 14),
             for (var i = 0; i < steps.length; i++)

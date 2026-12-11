@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Persian equivalents for the 216 Arabic words that had NO equivalent in
-the owner's Persian_All v1.6 upload (ranges 43-189, 232-252, 379-399,
-442-462 of Arabic_All v1.5). Authored to complete the dictionary so the
+"""Persian equivalents for the 250 Arabic words that had NO equivalent in the base Persian word list in
+the owner's Persian_All v1.6 upload (original 216-word supplement plus 34 reviewed Task 75 additions). Authored to complete the dictionary so the
 keyboard's Arabic->Persian replacement also works for common words
-(سوال، جواب، کتاب…). Order MUST match the missing-words order; the
+(question, answer, book, etc.). Order MUST match the missing-words order; the
 dataset builder asserts it. Values: comma-separated equivalents."""
 PAIRS = [
 ("بشر","آدمیان, مردم"),("تاریخ","سرگذشت, پیشینه"),("تجارت","بازرگانی"),("تحقیق","پژوهش, بررسی"),
@@ -63,4 +62,39 @@ PAIRS = [
 ("نوعا","گونه‌وار"),
 ("كتاب","کتاب, دفتر"),("مدرسة","مدرسه, آموزشگاه"),("طالب","دانش‌آموز, محصل, طلب‌کننده"),
 ("معلم","معلم, آموزگار"),("سلام","سلام, درود, صلح"),("طیاره","هواپیما"),
+# Task 75: reviewed common vocabulary additions.
+("شيء","چیز"),
+("أمر","کار, فرمان"),
+("وقت","هنگام, گاه"),
+("أحد","کسی, یک‌تن"),
+("صحيح","درست, راست"),
+("جيد","خوب, نیک"),
+("رجل","مرد"),
+("أكثر","بیشتر"),
+("اليوم","امروز"),
+("أب","پدر"),
+("أم","مادر"),
+("أخ","برادر"),
+("أخت","خواهر"),
+("ابن","پسر"),
+("بنت","دختر"),
+("امرأة","زن"),
+("طفل","کودک"),
+("صديق","دوست"),
+("بيت","خانه"),
+("باب","در"),
+("شمس","خورشید"),
+("قمر","ماه"),
+("شارع","خیابان"),
+("قلب","دل"),
+("يوم","روز"),
+("ماء","آب"),
+("أرض","زمین"),
+("سماء","آسمان"),
+("مدينة","شهر"),
+("طريق","راه"),
+("حياة","زندگی"),
+("مال","دارایی, پول"),
+("ناس","مردم"),
+("صباح","بامداد"),
 ]

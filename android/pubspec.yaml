@@ -30,6 +30,9 @@ flutter:
     - assets/branding/souren-logo.svg
     - assets/branding/ario-logo.svg
     - assets/branding/ario-app-icon.svg
+    - assets/audio/words/
+  shaders:
+    - shaders/liquid_glass.frag
   fonts:
     - family: Abar
       fonts:

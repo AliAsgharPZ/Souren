@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -131,6 +132,37 @@ class SharedFiles {
     await _channel.invokeMethod<bool>('secureDelete', {'key': key});
   }
 
+  static String wordAudioAssetPath(String wordId) =>
+      'assets/audio/words/$wordId.mp3';
+
+  static Future<bool> playWordAudio(String wordId) async {
+    final id = wordId.trim();
+    if (!SettingsStore.current.soundEnabled ||
+        id.isEmpty ||
+        id.contains('/') ||
+        id.codeUnits.contains(92)) {
+      return false;
+    }
+    final assetPath = wordAudioAssetPath(id);
+    try {
+      await rootBundle.load(assetPath);
+      return await _channel.invokeMethod<bool>(
+            'playWordAudio',
+            {'assetPath': assetPath},
+          ) ??
+          false;
+    } catch (_) {
+      // Missing audio is an expected state until the audio pack is supplied.
+      return false;
+    }
+  }
+
+  static Future<void> stopWordAudio() async {
+    try {
+      await _channel.invokeMethod<bool>('stopWordAudio');
+    } catch (_) {}
+  }
+
   static Future<void> openInputSettings() async {
     try {
       await _channel.invokeMethod('openInputSettings');
@@ -225,6 +257,8 @@ class Settings {
 
   /// Layout direction: 'rtl' | 'ltr'
   String direction;
+  bool soundEnabled;
+  bool hapticsEnabled;
   Settings({
     this.replaceArabic = true,
     this.autoCorrect = true,
@@ -232,6 +266,8 @@ class Settings {
     this.theme = 'light',
     this.textSize = 'normal',
     this.direction = 'rtl',
+    this.soundEnabled = true,
+    this.hapticsEnabled = true,
   });
 
   bool get dark => theme == 'dark';
@@ -248,6 +284,8 @@ class Settings {
       theme: (j['theme'] as String?) ?? 'light',
       textSize: (j['textSize'] as String?) ?? 'normal',
       direction: (j['direction'] as String?) ?? 'rtl',
+      soundEnabled: j['soundEnabled'] != false,
+      hapticsEnabled: j['hapticsEnabled'] != false,
     );
   }
 
@@ -258,7 +296,29 @@ class Settings {
         'theme': theme,
         'textSize': textSize,
         'direction': direction,
+        'soundEnabled': soundEnabled,
+        'hapticsEnabled': hapticsEnabled,
       });
+}
+
+/// Centralized event haptics. Android's native haptic-feedback API observes
+/// the device's system haptic-feedback setting; this app preference adds
+/// an independent opt-out without generating feedback during frames/scrolls.
+class AppHaptics {
+  static bool get enabled => SettingsStore.current.hapticsEnabled;
+
+  static void _send(Future<void> Function() feedback) {
+    if (enabled) unawaited(feedback());
+  }
+
+  static void press() => _send(HapticFeedback.selectionClick);
+  static void selection() => _send(HapticFeedback.selectionClick);
+  static void sheetSettle() => _send(HapticFeedback.mediumImpact);
+  static void answer(bool correct) => _send(
+    correct ? HapticFeedback.mediumImpact : HapticFeedback.lightImpact,
+  );
+  static void reward() => _send(HapticFeedback.mediumImpact);
+  static void levelUp() => _send(HapticFeedback.heavyImpact);
 }
 
 /// Shared settings instance + revision bus so the app chrome (theme,
@@ -284,8 +344,8 @@ class SettingsStore {
   }
 }
 
-/// Word categories (زمینه‌ها و پیشه‌ها), bundled as assets/db/categories.json.
-/// Words not listed anywhere belong to the computed «همگانی» category.
+/// Word categories (contexts and professions), bundled as assets/db/categories.json.
+/// Words not listed anywhere belong to the computed “General” category.
 class Categories {
   final Map<String, List<String>> cats;
   const Categories(this.cats);
@@ -452,10 +512,11 @@ class AccountApi {
   static Future<void> _loadCookie() async {
     if (_loaded) return;
     String? secure;
+    var secureStorageAvailable = true;
     try {
       secure = await SharedFiles.readSecureString(_secureCookieKey);
     } catch (_) {
-      await SharedFiles.deleteSecureString(_secureCookieKey);
+      secureStorageAvailable = false;
     }
     if (secure != null && secure.isNotEmpty) {
       _cookie = secure;
@@ -463,15 +524,22 @@ class AccountApi {
       return;
     }
     // One-time migration from older app builds that stored the opaque token
-    // in filesDir. Remove the plaintext copy immediately after encryption.
+    // in filesDir. Keep the legacy copy until its encrypted replacement is
+    // confirmed, so an interrupted migration cannot silently lose the session.
     final legacy = await SharedFiles.readJson('account_session.json');
     final oldCookie = legacy?['cookie'] as String?;
     if (oldCookie != null && oldCookie.isNotEmpty) {
-      await SharedFiles.writeSecureString(_secureCookieKey, oldCookie);
       _cookie = oldCookie;
-      await SharedFiles.writeJson('account_session.json', {'cookie': null});
+      if (secureStorageAvailable) {
+        try {
+          await SharedFiles.writeSecureString(_secureCookieKey, oldCookie);
+          await SharedFiles.writeJson('account_session.json', {'cookie': null});
+        } catch (_) {
+          // The session remains usable for this process; retry persistence later.
+        }
+      }
     }
-    _loaded = true;
+    _loaded = secureStorageAvailable;
   }
 
   static Future<Map<String, dynamic>> _request(
@@ -498,22 +566,37 @@ class AccountApi {
       }
       final response = await request.close().timeout(const Duration(seconds: 20));
       final setCookies = response.headers[HttpHeaders.setCookieHeader] ?? const [];
+      var sessionPersistenceFailed = false;
       if (setCookies.isNotEmpty) {
         final first = setCookies.first;
-        if (first.contains('Max-Age=0')) {
+        if (first.toLowerCase().contains('max-age=0')) {
           _cookie = null;
-          await SharedFiles.deleteSecureString(_secureCookieKey);
-          await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          try {
+            await SharedFiles.deleteSecureString(_secureCookieKey);
+            await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          } catch (_) {
+            sessionPersistenceFailed = true;
+          }
         } else {
           _cookie = first.split(';').first.trim();
-          await SharedFiles.writeSecureString(_secureCookieKey, _cookie!);
-          await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          try {
+            await SharedFiles.writeSecureString(_secureCookieKey, _cookie!);
+            await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          } catch (_) {
+            // Keep the in-memory session for this run, but tell the UI that
+            // the user may need to sign in again after restarting the app.
+            sessionPersistenceFailed = true;
+          }
         }
       }
       final text = await response.transform(utf8.decoder).join();
       final decoded = text.isEmpty ? <String, dynamic>{}
           : (jsonDecode(text) as Map<String, dynamic>);
-      return {'status': response.statusCode, ...decoded};
+      return {
+        'status': response.statusCode,
+        ...decoded,
+        if (sessionPersistenceFailed) 'sessionPersistenceFailed': true,
+      };
     } finally {
       client.close(force: true);
     }
