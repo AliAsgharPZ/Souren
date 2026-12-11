@@ -2619,17 +2619,15 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   double _indWidth = 0;
   String query = '';
   int _homeCollection = 0; // words, proverbs, poets, books
+  bool _homeCollectionMenuOpen = false;
   Future<List<Map<String, dynamic>>>? _homePoets;
   Future<List<Map<String, dynamic>>>? _homePoems;
   Future<List<Map<String, dynamic>>>? _homeBooks;
   Future<List<Map<String, dynamic>>>? _savedBookCatalog;
-  int _metricIndex = 0;
   int _likedFilter = 0; // words, proverbs, poems, books, roots
   int _favoritesFilter = 0; // words, proverbs, poems, books, roots
   final ValueNotifier<int> _savedFilterDirection = ValueNotifier<int>(1);
   late final AnimationController _savedFilterDrag = AnimationController.unbounded(vsync: this)
-    ..addListener(() { if (mounted) setState(() {}); });
-  late final AnimationController _metricDrag = AnimationController.unbounded(vsync: this)
     ..addListener(() { if (mounted) setState(() {}); });
 
   // Search focus state (home): the word column expands and the back control appears.
@@ -2708,7 +2706,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     _energyTicker?.cancel();
     _savedFilterDirection.dispose();
     _savedFilterDrag.dispose();
-    _metricDrag.dispose();
     super.dispose();
   }
 
@@ -4130,203 +4127,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  Widget _homeMetrics(Dictionary d) {
-    return SizedBox(
-      width: 124,
-      child: FutureBuilder<Map<String, int>>(
-        future: GanjoorData.stats(),
-        builder: (context, snapshot) {
-          // Show the last published corpus totals while remote stats load.
-          // Never flash a misleading zero for the poem count.
-          final stats = snapshot.data ?? GanjoorData.fallbackStats;
-          final values = <(String, int)>[
-            ('واژه', d.entries.length),
-            ('برابر', d.pairCount),
-            ('پندواژه', proverbs.length),
-            ('شاعر', stats['poets'] ?? 0),
-            ('کتاب', stats['books'] ?? 0),
-            ('شعر', stats['poems'] ?? 0),
-            ('شخص', stats['people'] ?? 0),
-            ('مکان', stats['locations'] ?? 0),
-            ('آرایه', stats['literaryDevices'] ?? 0),
-            ('مفهوم', stats['literaryConcepts'] ?? 0),
-            ('برچسب ادبی', stats['literaryTags'] ?? 0),
-            ('ریشه', PersianRoots.index(d).length),
-            ('دسته', catOrder.length),
-          ];
-          final selected = _metricIndex % values.length;
-          final item = values[selected];
-          void step(int delta) => setState(() {
-            _metricIndex =
-                (_metricIndex + delta + values.length) % values.length;
-          });
-          return Pressable(
-            onTap: () => step(1),
-            child: GestureDetector(
-              onHorizontalDragStart: (_) => _metricDrag.stop(),
-              onHorizontalDragUpdate: (details) {
-                _metricDrag.value = (_metricDrag.value + details.delta.dx)
-                    .clamp(-120.0, 120.0).toDouble();
-              },
-              onHorizontalDragEnd: (details) {
-                final velocity = details.primaryVelocity ?? 0;
-                final drag = _metricDrag.value;
-                if (velocity.abs() >= 80 || drag.abs() >= 36) {
-                  step((velocity.abs() >= 80 ? velocity : drag) < 0 ? -1 : 1);
-                }
-                _metricDrag.animateWith(SpringSimulation(
-                  const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
-                  _metricDrag.value, 0, velocity,
-                ));
-              },
-              onHorizontalDragCancel: () => _metricDrag.animateWith(SpringSimulation(
-                const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
-                _metricDrag.value, 0, 0,
-              )),
-              child: Transform.translate(
-                offset: Offset(_metricDrag.value, 0),
-                child: Container(
-                width: double.infinity,
-                height: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: pal.cardC,
-                  borderRadius: BorderRadius.circular(capR(68)),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Center(
-                        child: AnimatedSwitcher(
-                          duration: Motion.base,
-                          switchInCurve: Motion.curve,
-                          switchOutCurve: Motion.snappy,
-                          transitionBuilder: (child, animation) => SlideTransition(
-                            position: Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero)
-                                .animate(CurvedAnimation(parent: animation, curve: Motion.bouncy)),
-                            child: ScaleTransition(
-                              scale: Tween<double>(begin: 0.92, end: 1).animate(
-                                CurvedAnimation(parent: animation, curve: Motion.bouncy),
-                              ),
-                              child: child,
-                            ),
-                          ),
-                          child: FittedBox(
-                            key: ValueKey(item.$2),
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              faNum(item.$2),
-                              textDirection: TextDirection.ltr,
-                              style: TextStyle(
-                                color: pal.ink,
-                                fontSize: 27,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          textDirection: TextDirection.rtl,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                item.$1,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: pal.muted,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (var i = 0; i < values.length; i++)
-                                  AnimatedContainer(
-                                    duration: Motion.base,
-                                    curve: Motion.spring,
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 1.5,
-                                    ),
-                                    width: i == selected ? 8 : 3,
-                                    height: 4,
-                                    decoration: BoxDecoration(
-                                      color: i == selected
-                                          ? pal.sel
-                                          : pal.faint.withValues(alpha: .55),
-                                      borderRadius: BorderRadius.circular(capR(9)),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _sidePill(
-    String label,
-    VoidCallback onTap, {
-    bool compact = false,
-  }) {
-    final height = compact ? 29.0 : 51.0;
-    return Padding(
-      padding: EdgeInsets.only(bottom: compact ? 0 : 11),
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: Pressable(
-          onTap: onTap,
-          child: LayoutBuilder(
-            builder: (context, constraints) => Container(
-              width: double.infinity,
-              height: constraints.maxHeight,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: pal.pillC,
-                borderRadius: BorderRadius.circular(
-                  capR(constraints.maxHeight),
-                ),
-              ),
-              child: Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: pal.ink),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Word list with fades physically anchored to the top and bottom
   /// edges of its own visible viewport, below the collection header.
   /// [bottomPad] clears the floating nav bar on tab pages.
@@ -4428,21 +4228,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         : page;
     Navigator.of(context).push(_softRoute(routePage));
   }
-
-  /// Proverb page wired to the shell's like/favorite storage.
-  Widget _pandvazhePage(Dictionary d) => PandvazhePage(
-    proverbs: proverbs,
-    dict: d,
-    onOpenEntry: _showEntry,
-    liked: liked,
-    favorites: favorites,
-    onToggleLike: _toggleLike,
-    onToggleFav: _toggleFav,
-  );
-
-  /// Fresh-words page (new words of the latest update) + Word of the Day.
-  Widget _freshPage(Dictionary d) =>
-      FreshPage(dict: d, onWordOfDay: () => _pushPage(_dailyPage(d)));
 
   /// Pushes a shell-built page (pageShell column) as its own route.
   void _pushPage(Widget body) {
@@ -5047,15 +4832,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   // ---------- Sections (all features) ----------
-  Widget _ganjoorPage(Dictionary d) => GanjoorPage(
-    dictionary: d,
-    liked: liked,
-    favorites: favorites,
-    onToggleLike: _toggleLike,
-    onToggleBookmark: _toggleFav,
-    onOpenEntry: _showEntry,
-  );
-
   Widget _sectionsPage(Dictionary d) {
     final tiles = <(IconData, String, VoidCallback)>[
       (LucideIcons.alignLeft, 'نیم‌فاصله', () => _open(const NimeFaselePage())),
@@ -5731,6 +5507,58 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
+
+  Widget _profileMetric(String label, int value, int total) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+    decoration: BoxDecoration(
+      color: pal.cardC,
+      borderRadius: BorderRadius.circular(capR(34)),
+      border: Border.all(color: pal.div),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(faNum(value), style: TextStyle(color: pal.ink, fontSize: 23, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 2),
+      Text('$label · ${faNum(total)}', style: TextStyle(color: pal.muted, fontSize: 10.5)),
+    ]),
+  );
+
+  Widget _levelInfoTile(
+    String label,
+    (int, String)? level, {
+    bool active = false,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+        decoration: BoxDecoration(
+          color: active ? pal.pillC : Colors.transparent,
+          borderRadius: BorderRadius.circular(capR(42)),
+          border: Border.all(color: active ? pal.div : pal.div.withValues(alpha: .5)),
+        ),
+        child: Column(
+          children: [
+            Text(label, style: TextStyle(fontSize: 10.5, color: pal.muted)),
+            const SizedBox(height: 5),
+            Text(
+              level?.$2 ?? '—',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: active ? pal.ink : pal.muted,
+                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              level == null ? '—' : '${faNum(level.$1)} امتیاز',
+              style: TextStyle(fontSize: 9.5, color: pal.faint),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _statRow(String label, int value, {bool last = false}) {
     return Padding(
@@ -10192,41 +10020,6 @@ class _GanjoorPageState extends State<GanjoorPage> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _collectionPage({
-    required String title,
-    required List<Map<String, dynamic>> rows,
-    required String emptyLabel,
-    required IconData icon,
-    required String Function(Map<String, dynamic>) titleOf,
-    required String Function(Map<String, dynamic>) subtitleOf,
-    required void Function(Map<String, dynamic>) onOpen,
-  }) {
-    if (rows.isEmpty) {
-      return Center(
-        child: Text(
-          emptyLabel,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: pal.muted),
-        ),
-      );
-    }
-    return edgeFade(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 30),
-        children: [
-          _section(
-            title,
-            rows,
-            icon,
-            titleOf,
-            subtitleOf,
-            onOpen,
-          ),
-        ],
-      ),
     );
   }
 
