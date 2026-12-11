@@ -164,16 +164,16 @@ internal object SourenWidgetContent {
                 )
             }
             "quick_challenge" -> SourenWidgetCopy(
-                "چالش سریع",
-                "Daily Boss",
-                "بهترین امتیاز امروز: ${n(if (isToday(values)) values.number("quickChallengeBestToday") else 0)}",
-                "شروع چالش ۳۰ ثانیه‌ای",
+                "فعالیت ویژه",
+                "نبرد شبح",
+                "بهترین امتیاز امروز: ${n(if (isToday(values)) values.number("battleBestToday") else 0)}",
+                "شروع نبرد ۳۰ ثانیه‌ای",
                 action = "quick_challenge",
             )
             "records" -> SourenWidgetCopy(
                 "رکوردها و دستاوردها",
                 "استریک: ${n(if (hasRecentActivity(values)) values.number("currentStreak") else 0)} روز · بهترین: ${n(values.number("bestStreak"))}",
-                "زنجیرهٔ پاسخ ${n(values.number("bestAnswerStreak"))} · غول روزانه ${n(values.number("bestDailyBossScore"))} · شبح ${n(values.number("bestGhostScore"))}",
+                "زنجیرهٔ پاسخ ${n(values.number("bestAnswerStreak"))} · رکورد نبرد شبح ${n(values.number("bestBattleScore"))}",
                 "${n(values.number("achievementCount"))} دستاورد بازشده",
                 action = "records",
             )
