@@ -2350,7 +2350,7 @@ class _ShellState extends State<Shell> {
       arioCurriculum = curriculum;
       settings = s;
       categories = cats;
-      if (loadedProverbs != null) proverbs = loadedProverbs;
+      proverbs = loadedProverbs;
       if (fav != null && fav['words'] is List) {
         favorites = (fav['words'] as List).map((e) => e.toString()).toSet();
       }
@@ -7684,7 +7684,6 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
                       ),
                     ),
                   ),
-                ),
                 if (empty || _finished)
                   SizedBox(
                     width: double.infinity,
