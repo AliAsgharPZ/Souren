@@ -5018,41 +5018,48 @@ class _ShellState extends State<Shell> {
               },
             ),
             const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: pal.sel,
-                borderRadius: BorderRadius.circular(capR(52)),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text('امتیاز کل', style: TextStyle(fontSize: 13, color: pal.bg.withValues(alpha: .82))),
-                  Text(currentLevel.$2, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.bg)),
-                ]),
-                const SizedBox(height: 6),
-                AnimatedValue(
-                  value: score.toDouble(),
-                  builder: (v) => Text(faNum(v.round()), style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: pal.bg)),
-                ),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(capR(8)),
-                  child: AnimatedValue(
-                    value: progress,
-                    builder: (v) => LinearProgressIndicator(
-                      value: v,
-                      minHeight: 8,
-                      backgroundColor: pal.bg.withValues(alpha: .22),
-                      color: pal.bg,
-                    ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final squareHeight = (constraints.maxWidth - 14) / 2 / 2.0;
+                return Container(
+                  height: squareHeight * 2,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: pal.sel,
+                    borderRadius: BorderRadius.circular(capR(48)),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  next == null ? 'به بالاترین سطح رسیده‌اید' : '${faNum(next - score)} امتیاز تا سطح بعد',
-                  style: TextStyle(fontSize: 11.5, color: pal.bg.withValues(alpha: .82)),
-                ),
-              ]),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                        Text('امتیاز کل', style: TextStyle(fontSize: 13, color: pal.bg.withValues(alpha: .82))),
+                        Text(currentLevel.$2, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.bg)),
+                      ]),
+                      AnimatedValue(
+                        value: score.toDouble(),
+                        builder: (v) => Text(faNum(v.round()), style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: pal.bg)),
+                      ),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(capR(18)),
+                        child: AnimatedValue(
+                          value: progress,
+                          builder: (v) => LinearProgressIndicator(
+                            value: v,
+                            minHeight: 8,
+                            backgroundColor: pal.bg.withValues(alpha: .22),
+                            color: pal.bg,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        next == null ? 'به بالاترین سطح رسیده‌اید' : '${faNum(next - score)} امتیاز تا سطح بعد',
+                        style: TextStyle(fontSize: 11.5, color: pal.bg.withValues(alpha: .82)),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 12),
             Row(children: [
