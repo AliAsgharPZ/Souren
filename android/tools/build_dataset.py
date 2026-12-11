@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Souren's bundled 552-entry dataset from the canonical website dictionary and owner word-list uploads.
+"""Build Souren's bundled 586-entry dataset from the canonical website dictionary and owner word-list uploads.
 
 The uploads are parallel lists, but NOT line-aligned as whole files:
 the Persian file holds equivalents for only 336 of the 552 Arabic words,
@@ -8,7 +8,7 @@ Each block below was verified semantically (first pair = anchor, checked
 by hand, plus spot pairs). The builder FAILS if any anchor mismatches,
 so a re-uploaded/reordered file can never silently produce wrong pairs.
 The canonical website dictionary adds six words to the original 546-word list;
-216 supplement entries complete the Persian equivalents for all 552 words.
+216 original supplement entries plus 34 reviewed additions complete all 586 words.
 Explanatory concepts are carried across from the canonical website dictionary.
 """
 import json, sys
@@ -18,7 +18,7 @@ FA = "data/persian_all.txt"
 
 a = [x.strip() for x in open(AR, encoding="utf-8").read().splitlines() if x.strip()]
 p = [x.strip() for x in open(FA, encoding="utf-8").read().splitlines() if x.strip()]
-assert len(a) == 552, len(a)
+assert len(a) == 586, len(a)
 assert len(p) == 336, len(p)
 
 # (arabic_start_1based, persian_start_1based, anchor_arabic, anchor_persian)
@@ -61,12 +61,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "data"))
 from supplement_fa import PAIRS as SUPPLEMENT  # noqa: E402
 from ario_curriculum import level_dictionary, build_curriculum  # noqa: E402
 missing = [w for w in a if w not in pairs]
-assert len(missing) == 216, len(missing)
+assert len(missing) == 250, len(missing)
 assert [w for w, _ in SUPPLEMENT] == missing, "supplement order mismatch"
 for w, eq in SUPPLEMENT:
     pairs[w] = [e.strip() for e in eq.split(",") if e.strip()]
 
-assert len(pairs) == 552, len(pairs)
+assert len(pairs) == 586, len(pairs)
 for item in canonical:
     assert pairs[item['arabic']] == item['meanings'], (item['arabic'], pairs[item['arabic']], item['meanings'])
 
@@ -84,15 +84,15 @@ for item in canonical:
         assert item.get(field) == levelled[field], (item["arabic"], field, item.get(field), levelled[field])
 
 curriculum = build_curriculum(entries)
-assert len(entries) == 552 and {entry["level"] for entry in entries} == set(range(1, 101))
+assert len(entries) == 586 and {entry["level"] for entry in entries} == set(range(1, 101))
 assert len(curriculum["stages"]) == (len(entries) + 4) // 5
 covered = [word for stage in curriculum["stages"] for unit in stage["units"] for lesson in unit["lessons"] for section in lesson["sections"] if section["type"] == "learn" for word in section["entryIds"]]
-assert len(covered) == 552 and len(set(covered)) == 552
+assert len(covered) == 586 and len(set(covered)) == 586
 
 out = {
-    "version": 4,
-    "levelingVersion": 1,
-    "source": "Canonical 552-entry dictionary with estimated frequency and lexical-difficulty levels; Ario uses the same entries.",
+    "version": 5,
+    "levelingVersion": 2,
+    "source": "Canonical 586-entry dictionary with estimated frequency and lexical-difficulty levels; Ario uses the same entries.",
     "arabicCount": len(a),
     "pairCount": len(pairs),
     "entries": entries,
