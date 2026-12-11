@@ -9750,19 +9750,60 @@ class KeyboardGuidePage extends StatelessWidget {
               style: TextStyle(height: 2, fontSize: 15),
             ),
             const SizedBox(height: 20),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: pal.sel,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+            Pressable(
+              onTap: () => SharedFiles.openInputSettings(),
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: pal.pillC,
+                  borderRadius: BorderRadius.circular(capR(52)),
+                  border: Border.all(color: pal.div.withValues(alpha: 0.55)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(LucideIcons.keyboard, size: 18, color: pal.accent),
+                    const SizedBox(width: 10),
+                    Text(
+                      'بازکردن تنظیمات کیبورد اندروید',
+                      style: TextStyle(
+                        color: pal.ink,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: () => SharedFiles.openInputSettings(),
-              child: const Text('بازکردن تنظیمات کیبورد اندروید'),
             ),
             const SizedBox(height: 12),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(side: BorderSide(color: pal.div)),
-              onPressed: () => SharedFiles.showKeyboardPicker(),
-              child: const Text('برگزیدن کیبورد کنونی'),
+            Pressable(
+              onTap: () => SharedFiles.showKeyboardPicker(),
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: pal.cardC,
+                  borderRadius: BorderRadius.circular(capR(52)),
+                  border: Border.all(color: pal.div.withValues(alpha: 0.55)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(LucideIcons.repeat, size: 18, color: pal.ink),
+                    const SizedBox(width: 10),
+                    Text(
+                      'برگزیدن کیبورد کنونی',
+                      style: TextStyle(
+                        color: pal.ink,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
