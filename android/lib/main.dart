@@ -5988,7 +5988,7 @@ class _ShellState extends State<Shell> {
     ]);
   }
 
-  Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap) => Padding(
+  Widget _arioAction(String title, String _subtitle, IconData icon, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
@@ -5996,9 +5996,7 @@ class _ShellState extends State<Shell> {
       child: Row(textDirection: TextDirection.rtl, children: [
         Container(width: 42, height: 42, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(icon, color: pal.ink, size: 20)),
         const SizedBox(width: 13),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
-        ])),
+        Expanded(child: Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15))),
         Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
       ]),
     )),
@@ -6696,18 +6694,21 @@ class _ShellState extends State<Shell> {
 
   Widget _arioAchievementItem(ArioAchievement achievement) {
     final unlocked = arioGame.unlockedAchievements.contains(achievement.id);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36)), border: Border.all(color: unlocked ? pal.sel : pal.div)),
-      child: Row(children: [
+    return Pressable(
+      onTap: () => showTopBanner(context, title: achievement.title, message: achievement.description),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+        decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36)), border: Border.all(color: unlocked ? pal.sel : pal.div)),
+        child: Row(children: [
         Icon(unlocked ? LucideIcons.award : LucideIcons.lock, color: unlocked ? pal.sel : pal.muted, size: 22),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(achievement.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
         ])),
-        if (unlocked) Text('دریافت‌شده', style: TextStyle(color: pal.sel, fontSize: 10.5, fontWeight: FontWeight.w700)),
-      ]),
+          if (unlocked) Text('دریافت‌شده', style: TextStyle(color: pal.sel, fontSize: 10.5, fontWeight: FontWeight.w700)),
+        ]),
+      ),
     );
   }
 
@@ -6716,11 +6717,13 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('رویدادهای آفلاین', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(LucideIcons.calendar, color: pal.sel, size: 26),
+        Pressable(
+          onTap: () => showTopBanner(context, title: event.title, message: event.description),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(LucideIcons.calendar, color: pal.sel, size: 26),
             const SizedBox(height: 10),
             Text('رویداد هفتگی · ${event.title}', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
@@ -6729,8 +6732,9 @@ class _ShellState extends State<Shell> {
               Text('${faNum(event.progress)} / ${faNum(event.target)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w800)),
             ]),
             const SizedBox(height: 8),
-            ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
-          ]),
+              ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
+            ]),
+          ),
         ),
       ],
     )));
