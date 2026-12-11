@@ -14,6 +14,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'lucide.dart';
 import 'share.dart';
 import 'scroll_header.dart';
+import 'liquid_glass.dart';
 
 import 'data/store.dart';
 import 'data/ario_curriculum.dart';
@@ -127,7 +128,9 @@ Future<T?> showSpringDialog<T>({
     barrierLabel: 'بستن پنجره',
     barrierColor: Colors.black.withValues(alpha: 0.34),
     transitionDuration: Motion.slow,
-    pageBuilder: (context, animation, secondaryAnimation) => SafeArea(child: builder(context)),
+    pageBuilder: (context, animation, secondaryAnimation) => SafeArea(
+      child: LiquidGlass(radius: capR(56), refraction: 2.6, child: builder(context)),
+    ),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final spring = CurvedAnimation(parent: animation, curve: Motion.bouncy);
       return SlideTransition(
@@ -2676,7 +2679,8 @@ class _ShellState extends State<Shell> {
               );
 
           return AlertDialog(
-            backgroundColor: pal.cardC,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(capR(56)),
             ),
@@ -3012,12 +3016,14 @@ class _ShellState extends State<Shell> {
     final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
     return Container(
       margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(capR(63)),
+      child: LiquidGlass(
+        radius: capR(63),
+        refraction: 3.2,
+        tint: pal.cardC.withValues(alpha: 0.12),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: pal.cardC,
+            color: pal.cardC.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(capR(63)),
             border: Border.all(color: pal.div.withValues(alpha: 0.6)),
           ),
@@ -9098,7 +9104,8 @@ class _GanjoorPageState extends State<GanjoorPage> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          backgroundColor: pal.cardC,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
           title: Text('محتوای آفلاین گنجور',
               textAlign: TextAlign.right,
               style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
