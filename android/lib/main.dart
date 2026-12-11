@@ -2753,7 +2753,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 setDialogState(() {
                   busy = false;
                   success = false;
-                  message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.';
+                  message = authError(result, 'تغییر گذرواژه انجام نشد.');
                 });
               }
             } catch (error) {
@@ -10679,7 +10679,7 @@ class KeyboardGuidePage extends StatelessWidget {
               }
 
               if (mode == 'register') {
-                if (displayName.text.trim().isEmpty || username.text.trim().length < 3) {
+                if (displayName.text.trim().isEmpty || username.text.trim().length < 3 || username.text.trim().length > 24) {
                   setDialogState(() { busy = false; message = 'نام نمایشی و نام کاربری معتبر را وارد کنید.'; success = false; });
                   return;
                 }
@@ -10755,7 +10755,7 @@ class KeyboardGuidePage extends StatelessWidget {
                 setDialogState(() {
                   busy = false;
                   success = false;
-                  message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.';
+                  message = authError(result, 'تغییر گذرواژه انجام نشد.');
                 });
               }
             } catch (error) {
@@ -18616,7 +18616,7 @@ class KeyboardGuidePage extends StatelessWidget {
               }
 
               if (mode == 'register') {
-                if (displayName.text.trim().isEmpty || username.text.trim().length < 3) {
+                if (displayName.text.trim().isEmpty || username.text.trim().length < 3 || username.text.trim().length > 24) {
                   setDialogState(() { busy = false; message = 'نام نمایشی و نام کاربری معتبر را وارد کنید.'; success = false; });
                   return;
                 }
@@ -18692,7 +18692,7 @@ class KeyboardGuidePage extends StatelessWidget {
                 setDialogState(() {
                   busy = false;
                   success = false;
-                  message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.';
+                  message = authError(result, 'تغییر گذرواژه انجام نشد.');
                 });
               }
             } catch (error) {
