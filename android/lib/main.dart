@@ -3652,7 +3652,7 @@ class _ShellState extends State<Shell> {
               onHorizontalDragEnd: (details) {
                 final velocity = details.primaryVelocity ?? 0;
                 if (velocity.abs() < 80) return;
-                step(velocity < 0 ? -1 : 1);
+                step(velocity < 0 ? 1 : -1);
               },
               child: Container(
                 width: double.infinity,
