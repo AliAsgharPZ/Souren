@@ -1722,6 +1722,7 @@ class ArioSpeedChallengePage extends StatefulWidget {
   final int initialBestStreak;
   final ValueChanged<int>? onBestStreak;
   final ArioChallengeMode mode;
+  final int initialBattleBest;
   final List<int> initialBattleTrack;
   final ValueChanged<List<int>>? onBattleCompleted;
   const ArioSpeedChallengePage({
@@ -1730,6 +1731,7 @@ class ArioSpeedChallengePage extends StatefulWidget {
     this.initialBestStreak = 0,
     this.onBestStreak,
     this.mode = ArioChallengeMode.speed,
+    this.initialBattleBest = 0,
     this.initialBattleTrack = const <int>[],
     this.onBattleCompleted,
   });
@@ -1850,7 +1852,8 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   @override
   Widget build(BuildContext context) {
     final current = _current;
-    final previousBattleBest = widget.initialBattleTrack.isEmpty ? 0 : widget.initialBattleTrack.last;
+    final trackBest = widget.initialBattleTrack.isEmpty ? 0 : widget.initialBattleTrack.last;
+    final previousBattleBest = widget.initialBattleBest > trackBest ? widget.initialBattleBest : trackBest;
     final battleQuestionScore = widget.initialBattleTrack.isEmpty
         ? 0
         : widget.initialBattleTrack[_question.clamp(0, widget.initialBattleTrack.length - 1).toInt()];
@@ -5666,6 +5669,7 @@ class _ShellState extends State<Shell> {
       entries: entries,
       mode: ArioChallengeMode.ghostBattle,
       initialBestStreak: arioBestStreak,
+      initialBattleBest: arioGame.bestBattleScore,
       initialBattleTrack: arioGame.battleBestTrack,
       onBattleCompleted: _recordArioGhostBattle,
       onBestStreak: (value) {
