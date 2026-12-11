@@ -1,4 +1,5 @@
 import 'package:flutter/physics.dart';
+import 'liquid_glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A scroll-linked compacting header. The title continuously scales, lifts,
@@ -78,7 +79,11 @@ class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader>
                   alignment: Alignment.center,
                   child: Opacity(
                     opacity: 1 - 0.18 * progress,
+                    child: LiquidGlass(
+                    radius: widget.headerHeight * 0.45,
+                    refraction: 2.5,
                     child: widget.header,
+                  ),
                   ),
                 ),
               ),
