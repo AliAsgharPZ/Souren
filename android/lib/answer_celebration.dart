@@ -102,7 +102,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
                       label: '+${widget.points}', icon: Icons.stars_rounded,
                       color: widget.secondary, foreground: widget.foreground),
                     if (widget.points > 0 && widget.coins > 0) const SizedBox(width: 6),
-                    if (widget.coins > 0) _RewardChip(
+                    if (widget.coins > 0) AnswerRewardChip(
                       label: '+${widget.coins}', icon: Icons.monetization_on_rounded,
                       color: widget.accent, foreground: widget.surface),
                   ]),
