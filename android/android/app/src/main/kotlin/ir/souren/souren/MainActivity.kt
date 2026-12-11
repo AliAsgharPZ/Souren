@@ -45,7 +45,7 @@ open class MainActivity : FlutterActivity() {
                             )?.radius ?: 0
                             val radiusPx = maxOf(left, right)
                             if (radiusPx > 0) {
-                                result.success(radiusPx / resources.displayMetrics.density)
+                                result.success(radiusPx / resources.displayMetrics.density.toDouble())
                             } else {
                                 result.success(null)
                             }
