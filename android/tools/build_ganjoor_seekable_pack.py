@@ -144,8 +144,8 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
             raw_stream.flush()
             raw_stream.close()
             compressed_offset = pack_path.stat().st_size if pack_path.exists() else 0
-            # Level 19 keeps the pack highly compressed without the extreme build cost of --ultra.
-            command = [zstd, "-q", "-19", f"--long={long_bits}",
+            # Maximum compression is performed on CI; Zstandard decode cost stays low on-device.
+            command = [zstd, "-q", "-22", "--ultra", f"--long={long_bits}",
                        "-T0", "-c", str(raw_path)]
             with pack_path.open("ab") as destination:
                 subprocess.run(command, check=True, stdout=destination)
@@ -208,7 +208,7 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
         },
         "chunk_mib": chunk_mib,
         "compression": "zstandard",
-        "compression_level": 19,
+        "compression_level": 22,
         "max_frame_raw_bytes": max_chunk_bytes,
         "pack_bytes": pack_bytes,
         "source_files": len(files),
@@ -260,7 +260,7 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
         "generated_at_utc": manifest.get("GeneratedAtUtc"),
         "chunk_mib": chunk_mib,
         "compression": "zstandard",
-        "compression_level": 19,
+        "compression_level": 22,
         "max_frame_raw_bytes": max_chunk_bytes,
         "source_files": len(files),
         "source_bytes": source_bytes,
