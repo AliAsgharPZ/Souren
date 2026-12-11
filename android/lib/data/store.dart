@@ -318,7 +318,7 @@ class AppHaptics {
     correct ? HapticFeedback.mediumImpact : HapticFeedback.lightImpact,
   );
   static void reward() => _send(HapticFeedback.heavyImpact);
-  static void levelUp() => _send(HapticFeedback.vibrate);
+  static void levelUp() => _send(HapticFeedback.heavyImpact);
 }
 
 /// Shared settings instance + revision bus so the app chrome (theme,
