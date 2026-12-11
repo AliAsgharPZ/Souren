@@ -1,8 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 /// GPU-backed Liquid Glass. Impeller applies real backdrop refraction; other
@@ -100,10 +97,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
       _pressedUniform!.set(_pressed);
       _radiusUniform!.set(widget.radius * dpr);
       _refractionUniform!.set(widget.refraction * dpr);
-      glassFilter = ui.ImageFilter.shader(
-        shader,
-        filterQuality: ui.FilterQuality.medium,
-      );
+      glassFilter = ui.ImageFilter.shader(shader);
     } else {
       glassFilter = ui.ImageFilter.blur(
         sigmaX: widget.fallbackSigma,
