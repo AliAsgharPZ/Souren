@@ -56,7 +56,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
     child: widget.child,
     builder: (context, child) {
       final t = _reduceMotion ? 1.0 : _controller.value;
-      final spring = _reduceMotion ? 1.0 : 1 + .14 * math.exp(-5 * t) * math.sin(2.5 * math.pi * t);
+      final spring = _reduceMotion ? 1.0 : 1.0 + .14 * math.exp(-5 * t) * math.sin(2.5 * math.pi * t);
       return Transform.scale(
         scale: spring,
         child: Stack(clipBehavior: Clip.none, children: [
@@ -71,7 +71,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
           if (widget.streak >= 2 && widget.trigger > 0)
             Positioned(top: -10, end: 12, child: IgnorePointer(child:
               Transform.scale(
-                scale: _reduceMotion ? 1 : 1 + .12 * math.sin(math.pi * t),
+                scale: _reduceMotion ? 1 : 1.0 + .12 * math.sin(math.pi * t),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: widget.accent,
@@ -82,7 +82,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
                     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.local_fire_department_rounded,
-                        size: 17 + math.min(widget.streak, 8).toDouble(), color: widget.surface),
+                        size: 17.0 + math.min(widget.streak, 8).toDouble(), color: widget.surface),
                       const SizedBox(width: 4),
                       Text('${widget.streak}×', style: TextStyle(
                         color: widget.surface, fontSize: 12, fontWeight: FontWeight.w900)),
@@ -94,9 +94,9 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
           if (!_reduceMotion && t < .92 && (widget.points > 0 || widget.coins > 0))
             Positioned(top: 0, start: 8, child: IgnorePointer(child:
               Opacity(
-                opacity: (1 - t).clamp(0.0, 1.0),
+                opacity: (1 - t).clamp(0.0, 1.0).toDouble(), 
                 child: Transform.translate(
-                  offset: Offset(0, -54 * t),
+                  offset: Offset(0.0, -54.0 * t),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (widget.points > 0) _RewardChip(
                       label: '+${widget.points}', icon: Icons.stars_rounded,
@@ -146,10 +146,10 @@ class _AnswerBurstPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (progress <= 0 || progress >= 1) return;
     final center = Offset(size.width / 2, size.height / 2);
-    final fade = (1 - progress).clamp(0.0, 1.0);
+    final fade = (1 - progress).clamp(0.0, 1.0).toDouble();
     for (var i = 0; i < 22; i++) {
       final angle = math.pi * 2 * i / 22 + (i.isEven ? .08 : -.08);
-      final distance = 18 + (i % 5) * 7 + 92 * progress;
+      final distance = 18.0 + (i % 5) * 7.0 + 92.0 * progress;
       final position = center + Offset(math.cos(angle) * distance, math.sin(angle) * distance);
       final paint = Paint()..color = colors[i % colors.length].withValues(alpha: fade);
       final radius = (i % 3 == 0 ? 3.4 : 2.2) * fade;
