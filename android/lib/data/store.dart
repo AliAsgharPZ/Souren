@@ -661,6 +661,7 @@ const badgeIds = <String>[
   'collector',
   'tenBookmarks',
   'threeHundred',
+  'fiftyBookmarks',
 ];
 
 bool badgeEarned(
@@ -690,6 +691,8 @@ bool badgeEarned(
       return favorites >= 10;
     case 'threeHundred':
       return score >= 300;
+    case 'fiftyBookmarks':
+      return favorites >= 50;
     default:
       return false;
   }
