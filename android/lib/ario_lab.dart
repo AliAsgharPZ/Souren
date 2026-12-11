@@ -7,6 +7,7 @@ import 'popup_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
+import 'answer_celebration.dart';
 
 class _ArioSheetSpringCurve extends Curve {
   final SpringDescription spring;
@@ -155,7 +156,7 @@ class _ArioLabQuestion {
 }
 
 class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
-  int _mode = 0, _index = 0, _correct = 0;
+  int _mode = 0, _index = 0, _correct = 0, _streak = 0;
   bool _started = false, _finished = false, _reported = false;
   String? _selected;
   List<_ArioLabQuestion> _questions = [];
@@ -225,6 +226,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
       _reported = false;
       _index = 0;
       _correct = 0;
+      _streak = 0;
       _selected = null;
     });
     if (_mode == 3) unawaited(_playQuestionAudio());
@@ -236,7 +238,12 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
     final correct = choice == question.answer;
     setState(() {
       _selected = choice;
-      if (correct) _correct++;
+      if (correct) {
+        _correct++;
+        _streak++;
+      } else {
+        _streak = 0;
+      }
     });
     widget.onAnswered(question.entry, correct);
   }
@@ -312,7 +319,12 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                 const SizedBox(height: 9),
                 ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / _questions.length, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
                 const SizedBox(height: 16),
-                _panel(Column(children: [
+                AnswerCelebration(
+                  trigger: _selected == _questions[_index].answer ? _index + 1 : 0,
+                  streak: _streak,
+                  accent: widget.accentColor, secondary: widget.selectedColor,
+                  foreground: widget.textColor, surface: widget.backgroundColor,
+                  child: _panel(Column(children: [
                   Text(_questions[_index].instruction, textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                   const SizedBox(height: 16),
                   if (_questions[_index].listening) ...[
@@ -321,7 +333,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                     ArioWordAudioButton(wordId: _questions[_index].entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor, size: 30),
                   ] else
                     Text(_questions[_index].prompt, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: _questions[_index].prompt.length > 55 ? 20 : 28, fontWeight: FontWeight.w800, height: 1.8)),
-                ])),
+                ]))),
                 const SizedBox(height: 13),
                 for (final option in _questions[_index].options)
                   Padding(
