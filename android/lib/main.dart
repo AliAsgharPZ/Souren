@@ -1653,7 +1653,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Flexible(child: Text(entry.ar, style: TextStyle(color: pal.ink, fontSize: 36, fontWeight: FontWeight.w800))),
-                ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+                ArioWordAudioButton(wordId: entry.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
               ]),
               const SizedBox(height: 18),
               if (revealed) ...[
@@ -1675,7 +1675,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                 Divider(color: pal.div),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text(entry.ar, style: TextStyle(color: pal.sel, fontSize: 28, fontWeight: FontWeight.w800)),
-                  ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+                  ArioWordAudioButton(wordId: entry.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
                 ]),
               ],
             ]))
@@ -1688,7 +1688,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Flexible(child: Text(meaningRecall == true ? (entry.concept.isNotEmpty ? entry.concept : entry.fa.join('، ')) : reverse == true ? entry.fa.join('، ') : entry.ar, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: meaningRecall == true ? 17 : 30, height: 1.8, fontWeight: FontWeight.w800))),
                 if (meaningRecall != true && reverse != true)
-                  ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+                  ArioWordAudioButton(wordId: entry.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
               ]),
               const SizedBox(height: 16),
               if (reverse) ...[
@@ -2042,7 +2042,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           const SizedBox(height: 18),
                           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900))),
-                            ArioWordAudioButton(wordId: current.ar, enabled: settings.soundEnabled, color: pal.sel),
+                            ArioWordAudioButton(wordId: current.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
                           ]),
                         ])),
                         const SizedBox(height: 14),
