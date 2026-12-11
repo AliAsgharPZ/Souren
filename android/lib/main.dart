@@ -2342,6 +2342,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   bool _searchFocused = false;
   Map<String, dynamic>? accountUser;
   bool accountBusy = false;
+  Timer? _energyTicker;
 
   bool arioEnabled = false;
   bool dbSyncing = false;
@@ -2373,6 +2374,15 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     _searchFocus.addListener(() {
       if (mounted) setState(() => _searchFocused = _searchFocus.hasFocus);
     });
+    _energyTicker = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      final previous = arioGame.energy;
+      arioGame.refreshEnergy();
+      if (arioGame.energy != previous) {
+        setState(() {});
+        _saveArioProgress();
+      }
+    });
     _load();
     _loadArioState();
     _loadGanjoorPackState();
@@ -2400,6 +2410,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     SharedFiles.clearWidgetActionHandler();
     _searchCtl.dispose();
     _searchFocus.dispose();
+    _energyTicker?.cancel();
     _savedFilterDirection.dispose();
     _savedFilterDrag.dispose();
     _metricDrag.dispose();
@@ -3064,7 +3075,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             (Symbols.home_rounded, 'پیشگاه'),
             (Symbols.event_note_rounded, 'فعالیت‌ها'),
             (Symbols.science_rounded, 'کارگاه'),
-            (Symbols.shopping_bag_rounded, 'فروشگاه'),
+            (LucideIcons.shoppingBag, 'فروشگاه'),
             (Symbols.person_rounded, 'نمایه'),
             (Symbols.settings_rounded, 'پیکربندی'),
           ]
@@ -6320,10 +6331,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     ]);
   }
 
+  Color get _arioCosmeticAccent => arioGame.colorTheme == 'sunrise' ? const Color(0xFFD98245) : pal.sel;
+
   String _arioLevelName(int points) {
     const thresholds = <int>[0, 100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000];
     const names = <String>['نوآموز', 'واژه‌جو', 'واژه‌آموز', 'سخن‌دان', 'زبان‌یار', 'واژه‌پرداز', 'سخنور', 'استاد واژه', 'فرزانه', 'خردمند'];
-    final index = thresholds.lastIndexWhere((value) => points >= value).clamp(0, names.length - 1);
+    final index = thresholds.lastIndexWhere((value) => points >= value).clamp(0, names.length - 1).toInt();
     return names[index];
   }
 
@@ -6336,7 +6349,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         case 'heart_refill': arioGame.lives = ArioGamificationState.maxLives; break;
         case 'streak_keeper': arioGame.streakKeepers++; break;
         case 'double_points': arioGame.doublePointsUntil = (arioGame.doublePointsUntil > now ? arioGame.doublePointsUntil : now) + const Duration(hours: 24).inMilliseconds; break;
-        case 'profile_frame': arioGame.ownedShopItems.add(id); arioGame.profileFrame = 'royal'; break;
+        case 'profile_frame': arioGame.ownedShopItems.add(id); arioGame.profileFrame = 'royal'; arioGame.profileBackground = 'royal'; break;
         case 'special_avatar': arioGame.ownedShopItems.add(id); arioGame.avatarId = 'special'; break;
         case 'color_theme': arioGame.ownedShopItems.add(id); arioGame.colorTheme = 'sunrise'; break;
       }
@@ -6350,8 +6363,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     if (withCoins ? arioGame.coins < cost : arioGame.points < cost) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('موجودی کافی نیست.'))); return; }
     setState(() {
       if (withCoins) arioGame.coins -= cost; else arioGame.points -= cost;
-      if (life) arioGame.lives = (arioGame.lives + 1).clamp(0, ArioGamificationState.maxLives);
-      else { arioGame.refreshEnergy(); arioGame.energy = (arioGame.energy + 1).clamp(0, ArioGamificationState.maxEnergy); if (arioGame.energy == ArioGamificationState.maxEnergy) arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch; }
+      if (life) arioGame.lives = (arioGame.lives + 1).clamp(0, ArioGamificationState.maxLives).toInt();
+      else { arioGame.refreshEnergy(); arioGame.energy = (arioGame.energy + 1).clamp(0, ArioGamificationState.maxEnergy).toInt(); if (arioGame.energy == ArioGamificationState.maxEnergy) arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch; }
     });
     _saveArioProgress();
   }
@@ -6367,7 +6380,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       (id: 'color_theme', title: 'رنگ‌مایهٔ تازه', detail: 'رنگ‌مایهٔ ویژهٔ نمایه و فروشگاه.', cost: 120, icon: LucideIcons.palette),
     ];
     return _arioPageShell('فروشگاه', edgeFade(child: ListView(padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance), children: [
-      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(48))), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('دارایی‌های تو', style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 12)), const SizedBox(height: 6), Text('${faNum(arioGame.coins)} سکه', style: TextStyle(color: pal.bg, fontSize: 25, fontWeight: FontWeight.w900)), Text('${faNum(arioGame.points)} امتیاز', style: TextStyle(color: pal.bg.withValues(alpha: .85), fontSize: 12))]), Icon(LucideIcons.shoppingBag, color: pal.bg, size: 34)])),
+      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: _arioCosmeticAccent, borderRadius: BorderRadius.circular(capR(48))), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('دارایی‌های تو', style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 12)), const SizedBox(height: 6), Text('${faNum(arioGame.coins)} سکه', style: TextStyle(color: pal.bg, fontSize: 25, fontWeight: FontWeight.w900)), Text('${faNum(arioGame.points)} امتیاز', style: TextStyle(color: pal.bg.withValues(alpha: .85), fontSize: 12))]), Icon(LucideIcons.shoppingBag, color: pal.bg, size: 34)])),
       const SizedBox(height: 12), Text('همهٔ آیتم‌ها با بازی و یادگیری به دست می‌آیند؛ خرید پولی وجود ندارد.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)), const SizedBox(height: 18),
       for (final item in items) Builder(builder: (context) { final owned = arioGame.ownedShopItems.contains(item.id); final repeatable = item.id == 'heart_refill' || item.id == 'streak_keeper' || item.id == 'double_points'; final disabled = arioGame.coins < item.cost || (owned && !repeatable) || (item.id == 'heart_refill' && arioGame.lives == ArioGamificationState.maxLives); return Padding(padding: const EdgeInsets.only(bottom: 10), child: Pressable(onTap: disabled ? null : () => _buyArioItem(item.id, item.cost), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42)), border: Border.all(color: owned ? pal.sel.withValues(alpha: .45) : pal.div)), child: Row(children: [Container(width: 46, height: 46, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(item.icon, color: pal.ink, size: 21)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)), const SizedBox(height: 4), Text(item.detail, style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.5))])), const SizedBox(width: 8), Column(children: [Text(owned && !repeatable ? 'دریافت‌شده' : '${faNum(item.cost)} سکه', style: TextStyle(color: disabled ? pal.muted : pal.sel, fontWeight: FontWeight.w800, fontSize: 11)), if (!owned || repeatable) Icon(LucideIcons.arrowLeft, color: disabled ? pal.faint : pal.sel, size: 16)])])))); }),
       const SizedBox(height: 12), Text('خرید جان و انرژی', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)), const SizedBox(height: 8),
@@ -6732,12 +6745,13 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
     children: [
       const SizedBox(height: 16),
-      for (final item in const <(String, String)>[
+      for (final item in <(String, String)>[
         ('reader', 'خواننده'),
         ('explorer', 'کاوشگر'),
         ('scholar', 'دانش‌پژوه'),
         ('writer', 'نویسنده'),
         ('thinker', 'اندیشمند'),
+        if (arioGame.ownedShopItems.contains('special_avatar')) ('special', 'پیکرک ویژه'),
       ])
         Pressable(onTap: () {
           setState(() => arioGame.setAvatar(item.$1, arioGame.avatarTone));
@@ -7362,6 +7376,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final profileMetrics = <Widget>[
       profileStat('امتیاز', arioGame.points),
       profileStat('سکه', arioGame.coins),
+      profileStat('جان', arioGame.lives),
+      profileStat('انرژی', arioGame.energy),
       profileStat('درس‌های گذرانده‌شده', completed),
       profileStat('واژه‌های آموخته‌شده', arioKnownWords.length),
       profileStat('درصد پیشرفت', completed),
@@ -7428,16 +7444,27 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       );
     }).toList(growable: false);
 
+    const levelThresholds = <int>[0, 100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000];
+    final levelIndex = levelThresholds.lastIndexWhere((value) => arioGame.points >= value).clamp(0, levelThresholds.length - 1).toInt();
+    final nextLevel = levelIndex + 1 < levelThresholds.length ? levelThresholds[levelIndex + 1] : null;
+    final levelStart = levelThresholds[levelIndex];
+    final levelProgress = nextLevel == null ? 1.0 : ((arioGame.points - levelStart) / (nextLevel - levelStart)).clamp(0.0, 1.0).toDouble();
     return _arioPageShell('نمایه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
+        Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: _arioCosmeticAccent, borderRadius: BorderRadius.circular(capR(46))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [Expanded(child: Text(_arioLevelName(arioGame.points), style: TextStyle(color: pal.bg, fontSize: 18, fontWeight: FontWeight.w900))), Text('${faNum(arioGame.points)} امتیاز', style: TextStyle(color: pal.bg, fontWeight: FontWeight.w800))]),
+          const SizedBox(height: 10), ClipRRect(borderRadius: BorderRadius.circular(capR(12)), child: LinearProgressIndicator(value: levelProgress, minHeight: 8, backgroundColor: pal.bg.withValues(alpha: .22), color: pal.bg)),
+          const SizedBox(height: 6), Text(nextLevel == null ? 'بالاترین سطح' : '${faNum(nextLevel - arioGame.points)} امتیاز تا سطح بعد', style: TextStyle(color: pal.bg.withValues(alpha: .85), fontSize: 11.5)),
+        ])),
+        const SizedBox(height: 12),
         ClipPath(
           clipper: const _NinetyPercentRoundClipper(),
           child: Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: pal.cardC,
-              border: Border.all(color: pal.div),
+              color: arioGame.profileBackground == 'royal' ? Color.lerp(pal.cardC, _arioCosmeticAccent, .12) : pal.cardC,
+              border: Border.all(color: arioGame.profileFrame == 'royal' ? _arioCosmeticAccent : pal.div, width: arioGame.profileFrame == 'royal' ? 2.5 : 1),
             ),
             child: Row(
               textDirection: TextDirection.rtl,
