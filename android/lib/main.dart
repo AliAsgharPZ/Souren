@@ -7000,7 +7000,7 @@ class BackIconButton extends StatelessWidget {
 
 /// Plain sub-page scaffold: a transparent, right-aligned title row
 /// without a background strip or rectangle beneath the tab title.
-Widget subScaffold(String title, Widget body) {
+Widget subScaffold(String title, Widget body, {bool backOnLeft = false}) {
   return Scaffold(
     backgroundColor: pal.bg,
     body: SafeArea(
@@ -7017,8 +7017,8 @@ Widget subScaffold(String title, Widget body) {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Row(
                       children: [
-                        const BackIconButton(),
-                        const SizedBox(width: 2),
+                        if (!backOnLeft) const BackIconButton(),
+                        if (!backOnLeft) const SizedBox(width: 2),
                         Expanded(
                           child: Text(
                             title,
@@ -7031,6 +7031,8 @@ Widget subScaffold(String title, Widget body) {
                             ),
                           ),
                         ),
+                        if (backOnLeft) const SizedBox(width: 2),
+                        if (backOnLeft) const BackIconButton(),
                       ],
                     ),
                   ),
@@ -7414,6 +7416,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
       path: 'poets/$full.json',
       dictionary: dictionary,
       onOpenEntry: onOpenEntry,
+      backOnLeft: true,
     )));
   }
 
@@ -8677,6 +8680,7 @@ class GanjoorPage extends StatefulWidget {
     this.onToggleLike,
     this.onToggleBookmark,
     this.onOpenEntry,
+    this.backOnLeft = false,
   });
   @override
   State<GanjoorPage> createState() => _GanjoorPageState();
@@ -9490,6 +9494,7 @@ class _GanjoorNodePageState extends State<GanjoorNodePage> {
           );
         },
       ),
+      backOnLeft: widget.backOnLeft,
     );
   }
 }
@@ -9503,6 +9508,7 @@ class GanjoorPoemPage extends StatefulWidget {
   final Future<void> Function(String)? onToggleLike;
   final Future<void> Function(String)? onToggleBookmark;
   final void Function(Entry)? onOpenEntry;
+  final bool backOnLeft;
 
   const GanjoorPoemPage({
     super.key,
