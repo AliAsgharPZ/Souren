@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -80,16 +81,25 @@ class _LiquidGlassState extends State<LiquidGlass> {
   @override
   Widget build(BuildContext context) {
     final shader = _shader;
-    final shaderReady = ui.ImageFilter.isShaderFilterSupported &&
-        shader != null;
-
-    if (shaderReady) {
+    final bool useShader =
+        ui.ImageFilter.isShaderFilterSupported && shader != null;
+    final ui.ImageFilter glassFilter;
+    if (useShader) {
       final dpr = MediaQuery.devicePixelRatioOf(context);
       shader.getUniformFloat('u_touch', 0).set(_touch.dx);
       shader.getUniformFloat('u_touch', 1).set(_touch.dy);
       shader.getUniformFloat('u_pressed').set(_pressed);
       shader.getUniformFloat('u_radius').set(widget.radius * dpr);
       shader.getUniformFloat('u_refraction').set(widget.refraction * dpr);
+      glassFilter = ui.ImageFilter.shader(
+        shader,
+        filterQuality: ui.FilterQuality.medium,
+      );
+    } else {
+      glassFilter = ui.ImageFilter.blur(
+        sigmaX: widget.fallbackSigma,
+        sigmaY: widget.fallbackSigma,
+      );
     }
 
     final surface = DecoratedBox(
@@ -115,21 +125,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
 
     final filtered = ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
-      child: shaderReady
-          ? BackdropFilter(
-              filter: ui.ImageFilter.shader(
-                shader,
-                filterQuality: ui.FilterQuality.medium,
-              ),
-              child: surface,
-            )
-          : BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                sigmaX: widget.fallbackSigma,
-                sigmaY: widget.fallbackSigma,
-              ),
-              child: surface,
-            ),
+      child: BackdropFilter(filter: glassFilter, child: surface),
     );
 
     return Listener(
