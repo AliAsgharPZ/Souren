@@ -1890,7 +1890,25 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                         Text('بهترین زنجیره: ${faNum(_bestStreak)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w700)),
                         if (isGhostBattle) Text('رکورد قبلی خودت: ${faNum(previousBattleBest)}', style: TextStyle(color: pal.muted, fontSize: 12)),
                         const SizedBox(height: 12),
-                        SizedBox(width: double.infinity, child: FilledButton(onPressed: widget.entries.isEmpty ? null : _start, child: Text(isGhostBattle ? 'شروع نبرد شبح' : 'شروع چالش'))),
+                        Pressable(
+                          onTap: widget.entries.isEmpty ? null : _start,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              color: widget.entries.isEmpty ? pal.pillC : pal.sel,
+                              borderRadius: BorderRadius.circular(capR(48)),
+                            ),
+                            child: Text(
+                              isGhostBattle ? 'شروع نبرد شبح' : 'شروع چالش',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: widget.entries.isEmpty ? pal.muted : pal.bg,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1917,7 +1935,22 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           Text('پاداش این نبرد: ۲۰ امتیاز و ۱۰ سکه', style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800)),
                         ],
                         const SizedBox(height: 22),
-                        SizedBox(width: double.infinity, child: FilledButton(onPressed: _start, child: const Text('تلاش دوباره'))),
+                        Pressable(
+                          onTap: _start,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              color: pal.sel,
+                              borderRadius: BorderRadius.circular(capR(48)),
+                            ),
+                            child: const Text(
+                              'تلاش دوباره',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Color(0xFFF7F1E3), fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1940,7 +1973,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           ]),
                         ],
                         const SizedBox(height: 12),
-                        ClipRRect(borderRadius: BorderRadius.circular(12), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
+                        ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
                         const SizedBox(height: 16),
                         Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
                           Text(isGhostBattle ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
