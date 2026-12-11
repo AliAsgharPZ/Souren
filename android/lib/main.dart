@@ -3914,64 +3914,47 @@ class _ShellState extends State<Shell> {
       onToggleLike: () => _toggleLike(e.ar),
       onToggleBookmark: () => _toggleFav(e.ar),
     );
-    if (singleLine) {
-      return Hero(
-        tag: 'entry:${e.ar}',
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: () => _showEntry(e),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: Text(
-                  e.ar,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: wordStyle,
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: singleLine
+            ? [
+                Expanded(
+                  flex: 5,
+                  child: Text(
+                    e.ar,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: wordStyle,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 6,
-                child: Text(
-                  meaningText(e, single: true),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.left,
-                  style: meaningStyle,
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 6,
+                  child: Text(
+                    meaningText(e, single: true),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.left,
+                    style: meaningStyle,
+                  ),
                 ),
-              ),
+              ]
+            : [
+                Text(e.ar, style: wordStyle),
+                const SizedBox(width: 12),
+                Expanded(child: Text(meaningText(e), style: meaningStyle)),
+                actions,
               ],
-            ),
-          ),
-        ),
       ),
     );
-    }
     return Hero(
       tag: 'entry:${e.ar}',
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          onTap: () => _showEntry(e),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Text(e.ar, style: wordStyle),
-            const SizedBox(width: 12),
-            Expanded(child: Text(meaningText(e), style: meaningStyle)),
-              actions,
-            ],
-          ),
-        ),
+        child: InkWell(onTap: () => _showEntry(e), child: row),
       ),
-    );
     );
   }
 
