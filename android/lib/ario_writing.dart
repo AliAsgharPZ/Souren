@@ -29,7 +29,7 @@ class _ArioBackActionState extends State<ArioBackAction>
       return;
     }
     _scale.animateWith(SpringSimulation(
-      const SpringDescription(mass: 1, stiffness: 420, damping: 30),
+      const SpringDescription(mass: 1, stiffness: 1755, damping: 72),
       _scale.value,
       target,
       _scale.velocity,
@@ -45,7 +45,7 @@ class _ArioBackActionState extends State<ArioBackAction>
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTapDown: (_) => _springTo(.95),
+    onTapDown: (_) => _springTo(.975),
     onTapUp: (_) => _springTo(1),
     onTapCancel: () => _springTo(1),
     onTap: () => Navigator.of(context).maybePop(),
