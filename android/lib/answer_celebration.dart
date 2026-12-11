@@ -98,7 +98,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
                 child: Transform.translate(
                   offset: Offset(0.0, -54.0 * t),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (widget.points > 0) _RewardChip(
+                    if (widget.points > 0) AnswerRewardChip(
                       label: '+${widget.points}', icon: Icons.stars_rounded,
                       color: widget.secondary, foreground: widget.foreground),
                     if (widget.points > 0 && widget.coins > 0) const SizedBox(width: 6),
@@ -115,11 +115,11 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
   );
 }
 
-class _RewardChip extends StatelessWidget {
+class AnswerRewardChip extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color, foreground;
-  const _RewardChip({required this.label, required this.icon, required this.color, required this.foreground});
+  const AnswerRewardChip({required this.label, required this.icon, required this.color, required this.foreground});
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
