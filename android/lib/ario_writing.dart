@@ -176,10 +176,10 @@ class _ArioWritingPageState extends State<ArioWritingPage> {
       body: ScrollCollapsingHeader(safeArea: true, header: _arioWritingHeader('فارسی‌نویسی و ادبیات', widget.textColor), body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
         Text('مهارت‌های نوشتن و شناخت آرایه‌ها', style: TextStyle(color: widget.textColor, fontSize: 20, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
-        Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(24.5))), child: Column(children: [
+        Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)), child: Column(children: [
           Row(children: [Expanded(child: Text('پیشرفت این مسیر', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700))), Text('${_completed.length} از $total درس', style: TextStyle(color: widget.mutedColor, fontSize: 12))]),
           const SizedBox(height: 10),
-          ClipRRect(borderRadius: BorderRadius.circular(_radius90(4)), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
+          ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
         ])),
         const SizedBox(height: 12),
         Card(color: widget.cardColor, elevation: 0, child: ListTile(
@@ -277,7 +277,7 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
           const SizedBox(height: 7),
           Row(children: [Expanded(child: Text(_section.title, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800))), Text('${_sectionIndex + 1} از ${widget.lesson.sections.length}', style: TextStyle(color: widget.mutedColor))]),
           const SizedBox(height: 8),
-          ClipRRect(borderRadius: BorderRadius.circular(_radius90(3.5)), child: LinearProgressIndicator(value: progress, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
+          ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
         ])),
         Expanded(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(18, 4, 18, 16), child: _learning ? _learningContent() : _questionContent(exercise!))),
         Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 18), child: SizedBox(width: double.infinity, child: FilledButton(
@@ -300,20 +300,20 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
   ]);
 
   Widget _questionContent(ArioWritingExercisePlan exercise) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(24.5))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(_section.type == 'recall' ? 'یادآوری از حافظه' : 'به‌کارگیری آموخته', style: TextStyle(color: widget.mutedColor, fontSize: 12)),
       const SizedBox(height: 12),
       Text(exercise.prompt, style: TextStyle(color: widget.textColor, fontSize: 17, fontWeight: FontWeight.w800, height: 1.8)),
     ])),
     const SizedBox(height: 14),
     for (final option in _optionsFor(exercise)) Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(color: Colors.transparent, child: InkWell(
-      borderRadius: BorderRadius.circular(_radius90(18)), onTap: _selected == null ? () => _answer(exercise, option) : null,
+      borderRadius: BorderRadius.circular(16), onTap: _selected == null ? () => _answer(exercise, option) : null,
       child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(color: _selected != option ? widget.pillColor : (_correct == true ? widget.selectedColor : widget.accentColor),
-          borderRadius: BorderRadius.circular(_radius90(18)), border: Border.all(color: _selected == option ? (_correct == true ? widget.selectedColor : widget.accentColor) : widget.dividerColor)),
+          borderRadius: BorderRadius.circular(16), border: Border.all(color: _selected == option ? (_correct == true ? widget.selectedColor : widget.accentColor) : widget.dividerColor)),
         child: Text(option, style: TextStyle(color: _selected == option ? widget.backgroundColor : widget.textColor, fontWeight: FontWeight.w600, height: 1.5))),
     ))),
-    if (_selected != null) Container(margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(18))),
+    if (_selected != null) Container(margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_correct == true ? 'پاسخ درست است.' : 'پاسخ درست: ${exercise.answer}', style: TextStyle(color: _correct == true ? widget.selectedColor : widget.accentColor, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6), Text(exercise.explanation, style: TextStyle(color: widget.mutedColor, height: 1.7)),
@@ -364,17 +364,17 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
       body: ScrollCollapsingHeader(safeArea: true, header: _arioWritingHeader('مرور پاسخ‌های دشوار', widget.textColor), body: SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
         Row(children: [Expanded(child: Text('تمرین ${_index + 1} از ${widget.exercises.length}', style: TextStyle(color: widget.mutedColor)))]),
         const SizedBox(height: 8),
-        ClipRRect(borderRadius: BorderRadius.circular(_radius90(2)), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / widget.exercises.length, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / widget.exercises.length, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
         const SizedBox(height: 18),
         Expanded(child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(24.5))),
+          Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)),
             child: Text(exercise.prompt, style: TextStyle(color: widget.textColor, fontSize: 17, fontWeight: FontWeight.w800, height: 1.8))),
           const SizedBox(height: 14),
           for (final option in _optionsFor(exercise)) Padding(padding: const EdgeInsets.only(bottom: 9), child: InkWell(
-            borderRadius: BorderRadius.circular(_radius90(18)), onTap: _selected == null ? () => _choose(option) : null,
+            borderRadius: BorderRadius.circular(16), onTap: _selected == null ? () => _choose(option) : null,
             child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
               color: _selected != option ? widget.pillColor : (_correct == true ? widget.selectedColor : widget.accentColor),
-              borderRadius: BorderRadius.circular(_radius90(18)), border: Border.all(color: widget.dividerColor)),
+              borderRadius: BorderRadius.circular(16), border: Border.all(color: widget.dividerColor)),
               child: Text(option, style: TextStyle(color: _selected == option ? widget.backgroundColor : widget.textColor))),
           )),
           if (_selected != null) ...[
