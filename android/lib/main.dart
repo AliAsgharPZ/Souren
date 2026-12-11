@@ -2501,13 +2501,16 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   Future<void> _restoreAccount() async {
+    if (accountBusy) return;
+    if (mounted) setState(() => accountBusy = true);
     try {
       final user = await AccountApi.me(identityOnly: widget.initialArioMode);
-      if (user == null || !mounted) return;
-      setState(() => accountUser = user);
+      if (user != null && mounted) setState(() => accountUser = user);
     } catch (_) {
       // Offline use remains available; the saved account session is retried
       // the next time the app starts or the profile is opened.
+    } finally {
+      if (mounted) setState(() => accountBusy = false);
     }
   }
 
@@ -2533,6 +2536,54 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     var message = '';
     var success = false;
 
+    String authError(Map<String, dynamic> result, String fallback) {
+      final raw = (result['error'] ?? result['message'] ?? '').toString().trim();
+      final error = raw.toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+      if (raw.isNotEmpty && RegExp(r'[\u0600-\u06FF]').hasMatch(raw)) return raw;
+      if (error.contains('invalid_credentials') || error.contains('invalid_password') ||
+          error.contains('invalid_username') || error.contains('wrong_password')) {
+        return 'نام کاربری یا گذرواژه نادرست است.';
+      }
+      if (error.contains('otp_expired') || error.contains('code_expired')) return 'مهلت این کد به پایان رسیده است؛ کد تازه‌ای درخواست کنید.';
+      if (error.contains('invalid_otp') || error.contains('otp_invalid') ||
+          error.contains('invalid_code') || error.contains('code_invalid')) return 'کد واردشده نادرست است.';
+      if (error.contains('email_exists') || error.contains('email_already')) return 'این رایانامه از قبل به یک حساب متصل است.';
+      if (error.contains('username_taken') || error.contains('username_exists')) return 'این نام کاربری قبلاً انتخاب شده است.';
+      if (error.contains('rate_limit') || error.contains('too_many') || result['status'] == 429) return 'درخواست‌های زیادی فرستاده‌اید؛ کمی بعد دوباره تلاش کنید.';
+      if (error.contains('unauthorized') || error.contains('session_expired')) return 'نشست شما معتبر نیست؛ دوباره وارد شوید.';
+      if (error.contains('password_too_short') || error.contains('weak_password')) return 'گذرواژهٔ تازه باید دست‌کم ۸ نویسه داشته باشد.';
+      switch (result['status']) {
+        case 400:
+        case 422: return fallback;
+        case 401: return 'اطلاعات ورود یا کد تأیید معتبر نیست.';
+        case 403: return 'این درخواست برای حساب شما مجاز نیست.';
+        case 404: return 'حساب یا مسیر درخواستی پیدا نشد.';
+        case 409: return 'این اطلاعات قبلاً در حساب دیگری ثبت شده است.';
+        case 410: return 'مهلت این کد یا پیوند به پایان رسیده است.';
+        case 429: return 'درخواست‌های زیادی فرستاده‌اید؛ کمی بعد دوباره تلاش کنید.';
+        case 500:
+        case 502:
+        case 503: return 'سرویس حساب موقتاً دچار مشکل شده است؛ بعداً دوباره تلاش کنید.';
+      }
+      return fallback;
+    }
+
+    String requestFailure(Object error) {
+      if (error is SocketException || error is TimeoutException || error is HandshakeException) {
+        return 'اتصال به سرویس حساب برقرار نشد؛ اینترنت را بررسی کنید و دوباره تلاش کنید.';
+      }
+      if (error is FormatException) return 'پاسخ سرویس حساب قابل خواندن نیست؛ این مورد باید در سرور بررسی شود.';
+      return 'درخواست انجام نشد؛ کمی بعد دوباره تلاش کنید.';
+    }
+
+    void showSessionPersistenceNotice(Map<String, dynamic> result) {
+      if (result['sessionPersistenceFailed'] == true && mounted) {
+        ScaffoldMessenger.of(this.context).showSnackBar(
+          const SnackBar(content: Text('ورود انجام شد، اما ذخیرهٔ امن نشست روی این دستگاه ناموفق بود؛ ممکن است پس از بستن برنامه دوباره به ورود نیاز داشته باشید.')),
+        );
+      }
+    }
+
     await showSpringBottomSheet<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -2555,11 +2606,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     ? ((mode == 'loginOtp' || mode == 'reset')
                         ? 'اگر این رایانامه به حساب تأییدشده‌ای متصل باشد، کد ارسال می‌شود؛ صندوق ورودی و هرزنامه را بررسی کنید.'
                         : 'کد به رایانامه شما فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کنید.')
-                    : (result['error']?.toString() ?? 'ارسال کد انجام نشد.');
+                    : (authError(result, 'ارسال کد انجام نشد.'));
               });
-            } catch (_) {
+            } catch (error) {
               if (!dialogContext.mounted) return;
-              setDialogState(() { busy = false; message = 'ارتباط با سرویس حساب برقرار نشد.'; success = false; });
+              setDialogState(() { busy = false; message = requestFailure(error); success = false; });
             }
           }
 
@@ -2575,9 +2626,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 final user = result['user'];
                 if (result['status'] == 200 && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'ورود با کد انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'ورود با کد انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2594,9 +2646,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 final user = result['user'];
                 if (result['status'] == 200 && result['success'] == true && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'تغییر گذرواژه انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2606,12 +2659,13 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 final user = result['user'];
                 if ((result['status'] == 200) && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (result['passwordSetupRequired'] == true && mounted) {
                     ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('حساب ساخته شد؛ برای ورودهای بعدی از بازیابی گذرواژه، گذرواژه تعیین کنید.')));
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'نام کاربری یا گذرواژه نادرست است.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'نام کاربری یا گذرواژه نادرست است.'); success = false; });
                 }
                 return;
               }
@@ -2628,7 +2682,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 }
                 final verified = await AccountApi.verifyOtp(email.text, code.text, purpose: 'register');
                 if (verified['status'] != 200 || verified['verificationToken'] is! String) {
-                  if (dialogContext.mounted) setDialogState(() { busy = false; message = verified['error']?.toString() ?? 'کد تأیید معتبر نیست.'; success = false; });
+                  if (dialogContext.mounted) setDialogState(() { busy = false; message = authError(verified, 'کد تأیید معتبر نیست.'); success = false; });
                   return;
                 }
                 final result = await AccountApi.register(
@@ -2640,9 +2694,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 final user = result['user'];
                 if ((result['status'] == 201 || result['status'] == 200) && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'ساخت حساب انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'ساخت حساب انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2652,9 +2707,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 final user = result['user'];
                 if (result['status'] == 200 && user is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(user));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'تأیید رایانامه انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = authError(result, 'تأیید رایانامه انجام نشد.'); success = false; });
                 }
                 return;
               }
@@ -2665,7 +2721,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               }
               final verified = await AccountApi.verifyOtp(email.text, code.text, purpose: 'reset');
               if (verified['status'] != 200 || verified['passwordResetToken'] is! String) {
-                if (dialogContext.mounted) setDialogState(() { busy = false; message = verified['error']?.toString() ?? 'کد بازیابی معتبر نیست.'; success = false; });
+                if (dialogContext.mounted) setDialogState(() { busy = false; message = authError(verified, 'کد بازیابی معتبر نیست.'); success = false; });
                 return;
               }
               final result = await AccountApi.resetPassword(
@@ -2677,6 +2733,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               if (result['status'] == 200 && result['success'] == true) {
                 if (resetUser is Map) {
                   _applyAccountUser(Map<String, dynamic>.from(resetUser));
+                  showSessionPersistenceNotice(result);
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
                   setDialogState(() {
@@ -2698,9 +2755,9 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                   message = result['error']?.toString() ?? 'تغییر گذرواژه انجام نشد.';
                 });
               }
-            } catch (_) {
+            } catch (error) {
               if (!dialogContext.mounted) return;
-              setDialogState(() { busy = false; message = 'ارتباط با سرویس حساب برقرار نشد.'; success = false; });
+              setDialogState(() { busy = false; message = requestFailure(error); success = false; });
             }
           }
 
@@ -2882,10 +2939,23 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   Future<void> _logoutAccount() async {
-    try { await AccountApi.logout(); } catch (_) {}
+    if (accountBusy) return;
+    setState(() => accountBusy = true);
+    var serverLogoutFailed = false;
+    try {
+      await AccountApi.logout();
+    } catch (_) {
+      serverLogoutFailed = true;
+    }
     if (!mounted) return;
-    // Signing out only ends the shared account session; device-local data stays.
-    setState(() => accountUser = null);
+    // Local credentials are cleared even offline; the server session may remain
+    // valid until its own expiry if the logout request could not reach the Worker.
+    setState(() { accountUser = null; accountBusy = false; });
+    if (serverLogoutFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('از این دستگاه خارج شدید؛ ارتباط با سرور برقرار نشد و نشست سمت سرور ممکن است تا پایان اعتبارش فعال بماند.')),
+      );
+    }
   }
 
   Future<void> _toggleFav(String word) async {
