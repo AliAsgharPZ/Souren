@@ -8781,7 +8781,7 @@ Widget _ganjoorBreadcrumb(
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 child: Icon(
-                  LucideIcons.chevronRight,
+                  LucideIcons.chevronLeft,
                   color: pal.faint,
                   size: 12,
                 ),
