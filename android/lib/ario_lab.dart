@@ -287,14 +287,6 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
     );
   }
 
-  String _formatDue(DateTime date) {
-    final now = DateTime.now();
-    if (date.isBefore(now.add(const Duration(days: 1)))) {
-      return 'امروز، ساعت ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-    }
-    return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
-  }
-
   Widget _ratingButton(String label, ArioReviewRating rating, Color color) => OutlinedButton(
     onPressed: _busy ? null : () async {
       final entry = _current;
