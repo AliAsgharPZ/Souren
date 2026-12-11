@@ -1207,7 +1207,7 @@ class ShareCardImage extends StatelessWidget {
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
-                  '، دیکشنری عربی به فارسی',
+                  '، واژه‌نامه عربی به فارسی',
                   textDirection: TextDirection.rtl,
                   style: TextStyle(fontSize: 12, color: pal.muted),
                 ),
@@ -1886,7 +1886,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
             child: Column(children: [
               Row(children: [
-                Expanded(child: Text(isGhostBattle ? 'نبرد شبح' : 'چالش سرعتی', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
+                Expanded(child: Text(isGhostBattle ? 'نبرد شبح' : 'نبرد سرعتی', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
                 Pressable(onTap: () => Navigator.of(context).maybePop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 23)),
                 if (_running || _finished) ...[
                   const SizedBox(width: 12),
@@ -1922,7 +1922,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                               borderRadius: BorderRadius.circular(capR(48)),
                             ),
                             child: Text(
-                              isGhostBattle ? 'شروع نبرد شبح' : 'شروع چالش',
+                              isGhostBattle ? 'شروع نبرد شبح' : 'شروع نبرد',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: widget.entries.isEmpty ? pal.muted : pal.bg,
@@ -1944,7 +1944,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                       children: [
                         Icon(LucideIcons.award, color: pal.sel, size: 48),
                         const SizedBox(height: 12),
-                        Text(isGhostBattle ? 'پایان نبرد شبح' : 'پایان چالش', style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800)),
+                        Text(isGhostBattle ? 'پایان نبرد شبح' : 'پایان نبرد', style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 12),
                         Text('امتیاز: ${faNum(_score)}', style: TextStyle(color: pal.sel, fontSize: 30, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 8),
@@ -2023,7 +2023,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                   ),
                 ),
               ] else ...[
-                const Expanded(child: Center(child: Text('برای این چالش هنوز واژه‌ای در دسترس نیست.'))),
+                const Expanded(child: Center(child: Text('برای این نبرد هنوز واژه‌ای در دسترس نیست.'))),
               ],
             ]),
           ),
@@ -2526,7 +2526,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         builder: (context, setDialogState) {
           Future<void> requestCode() async {
             if (email.text.trim().isEmpty) {
-              setDialogState(() { message = 'نشانی ایمیل را وارد کنید.'; success = false; });
+              setDialogState(() { message = 'نشانی رایانامه را وارد کنید.'; success = false; });
               return;
             }
             setDialogState(() { busy = true; message = ''; });
@@ -2540,8 +2540,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 success = sent;
                 message = sent
                     ? ((mode == 'loginOtp' || mode == 'reset')
-                        ? 'اگر این ایمیل به حساب تأییدشده‌ای متصل باشد، کد ارسال می‌شود؛ صندوق ورودی و هرزنامه را بررسی کنید.'
-                        : 'کد به ایمیل شما فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کنید.')
+                        ? 'اگر این رایانامه به حساب تأییدشده‌ای متصل باشد، کد ارسال می‌شود؛ صندوق ورودی و هرزنامه را بررسی کنید.'
+                        : 'کد به رایانامه شما فرستاده شد؛ صندوق ورودی و هرزنامه را بررسی کنید.')
                     : (result['error']?.toString() ?? 'ارسال کد انجام نشد.');
               });
             } catch (_) {
@@ -2641,7 +2641,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                   _applyAccountUser(Map<String, dynamic>.from(user));
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
-                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'تأیید ایمیل انجام نشد.'; success = false; });
+                  setDialogState(() { busy = false; message = result['error']?.toString() ?? 'تأیید رایانامه انجام نشد.'; success = false; });
                 }
                 return;
               }
@@ -2724,7 +2724,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               borderRadius: BorderRadius.circular(capR(56)),
             ),
             title: Text(
-              mode == 'register' ? 'ساخت حساب سورن' : mode == 'link' ? 'اتصال ایمیل به حساب' : mode == 'reset' ? 'بازیابی گذرواژه' : mode == 'changePassword' ? 'تغییر گذرواژه' : mode == 'loginOtp' ? 'ورود با کد یک‌بارمصرف' : 'ورود به حساب سورن',
+              mode == 'register' ? 'ساخت حساب سورن' : mode == 'link' ? 'اتصال رایانامه به حساب' : mode == 'reset' ? 'بازیابی گذرواژه' : mode == 'changePassword' ? 'تغییر گذرواژه' : mode == 'loginOtp' ? 'ورود با کد یک‌بارمصرف' : 'ورود به حساب سورن',
               style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800),
             ),
             content: SingleChildScrollView(
@@ -2733,16 +2733,16 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(
                     mode == 'login'
-                        ? 'با نام کاربری یا ایمیل و گذرواژه وارد شوید.'
+                        ? 'با نام کاربری یا رایانامه و گذرواژه وارد شوید.'
                         : mode == 'loginOtp'
-                            ? 'کد یک‌بارمصرف به ایمیل حساب شما فرستاده می‌شود.'
+                            ? 'کد یک‌بارمصرف به رایانامه حساب شما فرستاده می‌شود.'
                             : mode == 'changePassword'
                                 ? 'برای امنیت بیشتر، گذرواژهٔ فعلی و گذرواژهٔ تازه را وارد کنید.'
                                 : mode == 'register'
-                            ? 'برای ساخت حساب، ایمیل را تأیید کنید؛ هنگام ثبت‌نام گذرواژه لازم نیست.'
+                            ? 'برای ساخت حساب، رایانامه را تأیید کنید؛ هنگام ثبت‌نام گذرواژه لازم نیست.'
                             : mode == 'reset'
-                                ? 'برای تغییر گذرواژه، کد تأیید به ایمیل حساب فرستاده می‌شود.'
-                                : 'برای اتصال یا تغییر ایمیل حساب، کد را به نشانی تازه می‌فرستیم.',
+                                ? 'برای تغییر گذرواژه، کد تأیید به رایانامه حساب فرستاده می‌شود.'
+                                : 'برای اتصال یا تغییر رایانامه حساب، کد را به نشانی تازه می‌فرستیم.',
                     style: TextStyle(color: pal.muted, height: 1.7, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
@@ -2774,25 +2774,25 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                       ),
                     ]),
                   if (mode == 'login') ...[
-                    field(identifier, 'نام کاربری یا ایمیل'),
+                    field(identifier, 'نام کاربری یا رایانامه'),
                     field(password, 'گذرواژه', obscure: true),
                     Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: busy ? null : () => setDialogState(() { mode = 'reset'; sent = false; message = ''; }), child: const Text('گذرواژه را فراموش کرده‌اید؟'))),
                   ] else if (mode == 'loginOtp') ...[
-                    field(email, 'نشانی ایمیل حساب', keyboard: TextInputType.emailAddress),
-                    if (sent) field(code, 'کد شش‌رقمی ایمیل', keyboard: TextInputType.number),
+                    field(email, 'نشانی رایانامه حساب', keyboard: TextInputType.emailAddress),
+                    if (sent) field(code, 'کد شش‌رقمی رایانامه', keyboard: TextInputType.number),
                   ] else if (mode == 'changePassword') ...[
                     field(currentPassword, 'گذرواژهٔ فعلی', obscure: true),
                     field(newPassword, 'گذرواژهٔ تازه (حداقل ۸ نویسه)', obscure: true),
                   ] else if (mode == 'register') ...[
                     field(displayName, 'نام نمایشی'),
                     field(username, 'نام کاربری (۳ تا ۲۴ نویسه)'),
-                    field(email, 'نشانی ایمیل', keyboard: TextInputType.emailAddress),
-                    if (sent) field(code, 'کد شش‌رقمی ایمیل', keyboard: TextInputType.number),
+                    field(email, 'نشانی رایانامه', keyboard: TextInputType.emailAddress),
+                    if (sent) field(code, 'کد شش‌رقمی رایانامه', keyboard: TextInputType.number),
                   ] else if (mode == 'link') ...[
-                    field(email, 'نشانی ایمیل', keyboard: TextInputType.emailAddress),
-                    if (sent) field(code, 'کد شش‌رقمی ایمیل', keyboard: TextInputType.number),
+                    field(email, 'نشانی رایانامه', keyboard: TextInputType.emailAddress),
+                    if (sent) field(code, 'کد شش‌رقمی رایانامه', keyboard: TextInputType.number),
                   ] else ...[
-                    field(email, 'نشانی ایمیل حساب', keyboard: TextInputType.emailAddress),
+                    field(email, 'نشانی رایانامه حساب', keyboard: TextInputType.emailAddress),
                     if (sent) ...[
                       field(code, 'کد شش‌رقمی بازیابی', keyboard: TextInputType.number),
                       field(newPassword, 'گذرواژهٔ تازه (دست‌کم ۸ نویسه)', obscure: true),
@@ -4649,7 +4649,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       (LucideIcons.award, 'یادگیری من', () => _pushPage(_learningPage())),
       (
         LucideIcons.keyboard,
-        'کیبورد سورن',
+        'صفحه‌کلید سورن',
         () => _open(const KeyboardGuidePage()),
       ),
     ];
@@ -4907,7 +4907,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               child: Padding(
                 padding: const EdgeInsets.all(30),
                 child: Text(
-                  'کیبورد سورن از انتخاب‌ها و اصلاح‌های شما روی همین دستگاه یاد می‌گیرد.\nهنوز چیزی نیاموخته است؛ با کیبورد سورن بنویسید تا اینجا ببینید چه یاد گرفته.',
+                  'صفحه‌کلید سورن از انتخاب‌ها و اصلاح‌های شما روی همین دستگاه یاد می‌گیرد.\nهنوز چیزی نیاموخته است؛ با صفحه‌کلید سورن بنویسید تا اینجا ببینید چه یاد گرفته.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: pal.muted, height: 1.9),
                 ),
@@ -4976,8 +4976,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     'liker': (LucideIcons.heart, 'دل‌باختهٔ واژه', '۱۰ واژه را بپسندید'),
     'keyboardStudent': (
       LucideIcons.keyboard,
-      'شاگرد کیبورد',
-      '۲۰ اصلاح کیبورد را بپذیرید',
+      'شاگرد صفحه‌کلید',
+      '۲۰ اصلاح صفحه‌کلید را بپذیرید',
     ),
     'hundred': (LucideIcons.star, 'باشگاه صدتایی‌ها', 'به ۱۰۰ امتیاز برسید'),
     'collector': (LucideIcons.archive, 'گنجینه‌دار', '۲۵ واژه نشان کنید'),
@@ -5071,10 +5071,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         'واژه‌های پسندیده: ${faNum(liked.length)}',
         'واژه‌های آموخته‌شده: ${faNum(learnedWords)}',
         'اصلاح‌های پذیرفته‌شده: ${faNum(learnedCorrections)}',
-        'بهترین استریک آریو: ${faNum(arioGame.bestStreak)} روز',
+        'بهترین زنجیره آریو: ${faNum(arioGame.bestStreak)} روز',
         'رکورد نبرد شبح: ${faNum(arioGame.bestBattleScore)}',
       ],
-      caption: 'نمایهٔ آفلاین سورن و آریو · داده‌های ذخیره‌شده روی همین دستگاه',
+      caption: 'نمایهٔ بدون کلید ورودنت سورن و آریو · داده‌های ذخیره‌شده روی همین دستگاه',
       isProfile: true,
       profileScore: score,
       profileLevel: currentLevel.$2,
@@ -5112,13 +5112,13 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                   children: [
                     Text('نمایهٔ شخصی', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: pal.ink)),
                     const SizedBox(height: 4),
-                    Text('آواتار مشترک سورن و آریو', style: TextStyle(color: pal.muted, fontSize: 12.5)),
+                    Text('پیکرک مشترک سورن و آریو', style: TextStyle(color: pal.muted, fontSize: 12.5)),
                     const SizedBox(height: 3),
                     Text('اطلاعات فقط روی همین دستگاه نگهداری می‌شوند.', style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.6)),
                   ],
                 )),
                 IconButton(
-                  tooltip: 'شخصی‌سازی آواتار',
+                  tooltip: 'شخصی‌سازی پیکرک',
                   onPressed: () => _open(_arioAvatarPicker()),
                   icon: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
                 ),
@@ -5182,7 +5182,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 7),
               decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
               child: Column(children: [
-                _statRow('بهترین استریک آریو', arioGame.bestStreak),
+                _statRow('بهترین زنجیره آریو', arioGame.bestStreak),
                 _statRow('رکورد زنجیرهٔ پاسخ درست', arioBestStreak),
                 _statRow('رکورد نبرد شبح', arioGame.bestBattleScore, last: true),
               ]),
@@ -5230,7 +5230,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               child: Column(children: [
                 _statRow('واژه‌های نشان‌شده', favorites.length),
                 _statRow('واژه‌های پسندیده', liked.length),
-                _statRow('واژه‌های آموختهٔ کیبورد', learnedWords),
+                _statRow('واژه‌های آموختهٔ صفحه‌کلید', learnedWords),
                 _statRow('اصلاح‌های پذیرفته‌شده', learnedCorrections, last: true),
               ]),
             ),
@@ -5277,7 +5277,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               ),
             ),
             const SizedBox(height: 8),
-            Center(child: Text('بدون حساب آنلاین؛ فقط داده‌های شخصی همین دستگاه', style: TextStyle(color: pal.muted, fontSize: 11))),
+            Center(child: Text('بدون حساب برخط؛ فقط داده‌های شخصی همین دستگاه', style: TextStyle(color: pal.muted, fontSize: 11))),
           ],
         ),
       ),
@@ -5443,7 +5443,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             const SizedBox(height: 8),
             _toggleRow(
               title: 'جایگزینی حروف و اعداد عربی با فارسی',
-              subtitle: 'حروف عربی و رقم‌های عربی‌هندی هنگام تایپ به شکل فارسی تبدیل می‌شوند',
+              subtitle: 'حروف عربی و رقم‌های عربی‌هندی هنگام نوشتن به شکل فارسی تبدیل می‌شوند',
               value: settings.replaceArabic,
               onChanged: (v) async {
                 setState(() => settings.replaceArabic = v);
@@ -5469,7 +5469,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'رفتار کیبورد',
+                'رفتار صفحه‌کلید',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5),
               ),
             ),
@@ -5490,7 +5490,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                          'ارتفاع کیبورد با بازشدن دوبارهٔ کیبورد اعمال می‌شود',
+                          'ارتفاع صفحه‌کلید با بازشدن دوبارهٔ صفحه‌کلید اعمال می‌شود',
                         ),
                       ),
                     );
@@ -5565,18 +5565,18 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             const Divider(height: 32),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('مدیریت کیبورد', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
+              child: Text('مدیریت صفحه‌کلید', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
             ),
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(LucideIcons.keyboard),
-              title: const Text('فعال‌کردن کیبورد سورن'),
-              subtitle: const Text('تنظیمات کیبورد اندروید باز می‌شود'),
+              title: const Text('فعال‌کردن صفحه‌کلید سورن'),
+              subtitle: const Text('تنظیمات صفحه‌کلید اندروید باز می‌شود'),
               onTap: () => SharedFiles.openInputSettings(),
             ),
             ListTile(
               leading: const Icon(LucideIcons.repeat),
-              title: const Text('برگزیدن کیبورد سورن به‌عنوان کیبورد کنونی'),
+              title: const Text('برگزیدن صفحه‌کلید سورن به‌عنوان صفحه‌کلید کنونی'),
               onTap: () => SharedFiles.showKeyboardPicker(),
             ),
             const Divider(height: 32),
@@ -5595,7 +5595,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             ),
             ListTile(
               leading: const Icon(LucideIcons.download),
-              title: const Text('به‌روزرسانی آنلاین پایگاه واژه‌ها'),
+              title: const Text('به‌روزرسانی برخط پایگاه واژه‌ها'),
               subtitle: Text(
                 'نسخهٔ کنونی: ${faNum(d.version)} — دریافت نسخهٔ تازه؛ هیچ دادهٔ شخصی ارسال نمی‌شود',
               ),
@@ -5606,7 +5606,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             ),
             ListTile(
               leading: Icon(ganjoorPackInstalled ? LucideIcons.database : LucideIcons.download, color: pal.ink),
-              title: const Text('پایگاه آفلاین گنجور'),
+              title: const Text('پایگاه بدون کلید ورودنت گنجور'),
               subtitle: Text(ganjoorPackBusy
                   ? '${faNum(ganjoorPackReceived ~/ (1024 * 1024))} از ${faNum(ganjoorPackTotal ~/ (1024 * 1024))} مگابایت دریافت شده'
                   : ganjoorPackInstalled
@@ -5640,7 +5640,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'درباره: سورن دیکشنری عربی به فارسی با کیبوردی برای درست‌نویسی فارسی است. داده‌های نمایه، پسندیده‌ها، نشان‌شده‌ها و یادگیری کیبورد فقط روی دستگاه نگهداری می‌شوند و به سرور ارسال نمی‌شوند.',
+                'درباره: سورن واژه‌نامه عربی به فارسی با صفحه‌کلیدی برای درست‌نویسی فارسی است. داده‌های نمایه، پسندیده‌ها، نشان‌شده‌ها و یادگیری صفحه‌کلید فقط روی دستگاه نگهداری می‌شوند و به سرور ارسال نمی‌شوند.',
                 style: TextStyle(color: pal.muted, height: 1.9, fontSize: 13),
               ),
             ),
@@ -5895,7 +5895,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       final installed = await GanjoorPack.isInstalled();
       if (mounted) {
         setState(() { ganjoorPackInstalled = installed; ganjoorPackBusy = false; });
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(installed ? 'پایگاه آفلاین گنجور نصب شد' : 'نصب پایگاه گنجور تأیید نشد')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(installed ? 'پایگاه بدون کلید ورودنت گنجور نصب شد' : 'نصب پایگاه گنجور تأیید نشد')));
       }
     } catch (error) {
       if (mounted) {
@@ -5911,7 +5911,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final installed = await GanjoorPack.isInstalled();
     if (mounted) {
       setState(() => ganjoorPackInstalled = installed);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('پایگاه آفلاین گنجور حذف شد')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('پایگاه بدون کلید ورودنت گنجور حذف شد')));
     }
   }
 
@@ -6532,7 +6532,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     )));
   }
 
-  Widget _arioAvatarPicker() => _arioPageShell('شخصی‌سازی آواتار', edgeFade(child: ListView(
+  Widget _arioAvatarPicker() => _arioPageShell('شخصی‌سازی پیکرک', edgeFade(child: ListView(
     padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
     children: [
       const SizedBox(height: 16),
@@ -6566,7 +6566,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           ]),
         )),
       const SizedBox(height: 10),
-      Text('رنگ آواتار', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
+      Text('رنگ پیکرک', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
       const SizedBox(height: 10),
       Row(children: [
         for (var tone = 0; tone < 4; tone++)
@@ -6621,10 +6621,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
         _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
         const SizedBox(height: 8),
-        _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً آفلاین', LucideIcons.target, () => _openArioGhostBattle(entries)),
+        _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً بدون کلید ورودنت', LucideIcons.target, () => _openArioGhostBattle(entries)),
         _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
         _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioProfile(d))),
-        _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
+        _arioAction('رویدادهای بدون کلید ورودنت', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
       ],
     )));
   }
@@ -6779,7 +6779,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         const SizedBox(height: 10),
         _arioWorkshopAction('تمرین آزاد واژگان', LucideIcons.repeat, () => _openArioLabQuiz(d)),
         _arioWorkshopAction('مرور هوشمند', LucideIcons.clock, () => _openArioLabReview(d)),
-        _arioWorkshopAction('چالش ترکیبی', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
+        _arioWorkshopAction('آزمون ترکیبی', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
         const SizedBox(height: 6),
         Text('ابزارهای آموزشی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 9),
@@ -6809,7 +6809,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   void _openArioLabQuiz(Dictionary d, {bool mixed = false}) {
     _open(ArioLabQuizPage(
       entries: _arioLabDictionary(d),
-      title: mixed ? 'چالش ترکیبی' : 'تمرین آزاد واژگان',
+      title: mixed ? 'آزمون ترکیبی' : 'تمرین آزاد واژگان',
       mixedChallenge: mixed,
       onAnswered: _recordArioLabAnswer,
       onFinished: _completeArioLabQuiz,
@@ -6976,7 +6976,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
 
   Widget _arioEvents() {
     final event = arioGame.offlineEvent();
-    return _arioPageShell('رویدادهای آفلاین', edgeFade(child: ListView(
+    return _arioPageShell('رویدادهای بدون کلید ورودنت', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
         Pressable(
@@ -7165,8 +7165,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       profileStat('درصد پیشرفت', completed),
       profileStat('واژه‌های پایگاه آموزشی', words),
       profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
-      profileStat('استریک روزانه', arioGame.streakOn(DateTime.now())),
-      profileStat('بهترین استریک', arioGame.bestStreak),
+      profileStat('زنجیره روزانه', arioGame.streakOn(DateTime.now())),
+      profileStat('بهترین زنجیره', arioGame.bestStreak),
       profileStat('رکورد نبرد شبح', arioGame.bestBattleScore),
     ];
 
@@ -7261,7 +7261,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'آواتار مشترک سورن و آریو',
+                        'پیکرک مشترک سورن و آریو',
                         textAlign: TextAlign.right,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(color: pal.muted, fontSize: 12.5),
@@ -7298,7 +7298,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'شخصی‌سازی آواتار',
+                    'شخصی‌سازی پیکرک',
                     textAlign: TextAlign.right,
                     style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 14),
                   ),
@@ -7435,7 +7435,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 runSpacing: 8,
                 children: [
                   actionButton(
-                    accountUser == null ? 'ورود یا ثبت‌نام' : 'اتصال یا تغییر ایمیل',
+                    accountUser == null ? 'ورود یا ثبت‌نام' : 'اتصال یا تغییر رایانامه',
                     accountBusy ? null : _showAccountDialog,
                   ),
                   if (accountUser != null)
@@ -7832,7 +7832,7 @@ class _CorrectorPageState extends State<CorrectorPage> {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'متن بنویسید تا با همان موتوری که در کیبورد سورن کار می‌کند، درست شود:',
+              'متن بنویسید تا با همان سازوکاری که در صفحه‌کلید سورن کار می‌کند، درست شود:',
               style: TextStyle(color: pal.muted, height: 1.8),
             ),
             const SizedBox(height: 14),
@@ -7967,7 +7967,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(28),
                         child: Text(
-                          'فعلاً شعری برای این واژه‌ها پیدا نشد. برای دریافت شعرها، اتصال به اینترنت یا بستهٔ آفلاین گنجور لازم است.',
+                          'فعلاً شعری برای این واژه‌ها پیدا نشد. برای دریافت شعرها، اتصال به کلید ورودنت یا بستهٔ بدون کلید ورودنت گنجور لازم است.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: pal.muted, height: 1.8),
                         ),
@@ -8225,7 +8225,7 @@ class NimeFaselePage extends StatelessWidget {
       ),
       (
         '«ها»ی جمع',
-        'کتاب‌ها، واژه‌ها، کتابها هم اگر چسبیده تایپ شود کیبورد آن را کتاب‌ها می‌کند.',
+        'کتاب‌ها، واژه‌ها، کتابها هم اگر چسبیده نوشتن شود صفحه‌کلید آن را کتاب‌ها می‌کند.',
       ),
       (
         'پایان فعل‌های گذشتهٔ نقلی',
@@ -8252,7 +8252,7 @@ class NimeFaselePage extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'کیبورد سورن همهٔ این قاعده‌ها را هنگام تایپ، خودکار رعایت می‌کند.',
+              'صفحه‌کلید سورن همهٔ این قاعده‌ها را هنگام نوشتن، خودکار رعایت می‌کند.',
               style: TextStyle(color: pal.muted, height: 1.8),
             ),
             const SizedBox(height: 14),
@@ -9270,7 +9270,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
         builder: (dialogContext, setDialogState) => AlertDialog(
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
-          title: Text('محتوای آفلاین گنجور',
+          title: Text('محتوای بدون کلید ورودنت گنجور',
               textAlign: TextAlign.right,
               style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
           content: Column(
@@ -9368,7 +9368,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
     showTopBanner(
       context,
       title: 'داده‌های کتابخانهٔ شعر',
-      message: 'با نصب بسته، متن‌ها و فهرست کتاب‌ها از فایل فشردهٔ محلی خوانده می‌شوند. در نبود بسته، مسیر آنلاین فعلی حفظ می‌شود؛ جست‌وجوی متن شعر همچنان از API گنجور است.',
+      message: 'با نصب بسته، متن‌ها و فهرست کتاب‌ها از فایل فشردهٔ محلی خوانده می‌شوند. در نبود بسته، مسیر برخط فعلی حفظ می‌شود؛ جست‌وجوی متن شعر همچنان از API گنجور است.',
     );
   }
 
@@ -9561,7 +9561,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'محتوای آفلاین',
+                      tooltip: 'محتوای بدون کلید ورودنت',
                       onPressed: _manageOfflinePack,
                       icon: Icon(LucideIcons.download, color: pal.muted, size: 20),
                     ),
@@ -10424,7 +10424,7 @@ Widget _ganjoorError(String message, VoidCallback retry) {
   );
 }
 
-// ================= راهنمای کیبورد =================
+// ================= راهنمای صفحه‌کلید =================
 class _ArioLearningPathPainter extends CustomPainter {
   final List<Offset> points;
   final Color color;
@@ -10474,27 +10474,27 @@ class KeyboardGuidePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return subScaffold(
-      'کیبورد سورن',
+      'صفحه‌کلید سورن',
       edgeFade(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             const Text(
-              'چیدمان و بازخورد لمسی کیبورد سورن با الهام از Samsung Keyboard بازطراحی شده است:\n\n'
-              '• نوار بالا هنگام تایپ جای خود را به پیشنهادها می‌دهد و با پیکان برمی‌گردد.\n'
-              '• هنگام زدن فاصله یا اینتر، اصلاح و جایگزینی خودکار انجام می‌شود: میخام ← می‌خوام، سوال ← پرسش.\n'
-              '• روی هر کلید نگه دارید: پنجره‌ای بالای کلید باز می‌شود با همهٔ نویسه‌های لایهٔ شیفت و خویشاوندهای آن کلید؛ انگشت را بکشید و رها کنید تا همان نویسه بنشیند.\n'
-              '• کلید شیفت لایهٔ اعراب و شکل‌های عربی/همزه‌دار را روی کلیدها نشان می‌دهد؛ نگه‌داشتنش لایه را قفل می‌کند.\n'
+              'چیدمان و بازخورد لمسی صفحه‌کلید سورن با الهام از Samsung Keyboard بازطراحی شده است:\n\n'
+              '• نوار بالا هنگام نوشتن جای خود را به پیشنهادها می‌دهد و با پیکان برمی‌گردد.\n'
+              '• هنگام زدن فاصله یا کلید ورود، اصلاح و جایگزینی خودکار انجام می‌شود: میخام ← می‌خوام، سوال ← پرسش.\n'
+              '• روی هر کلید نگه دارید: پنجره‌ای بالای کلید باز می‌شود با همهٔ نویسه‌های لایهٔ لایهٔ جایگزین و خویشاوندهای آن کلید؛ انگشت را بکشید و رها کنید تا همان نویسه بنشیند.\n'
+              '• کلید لایهٔ جایگزین لایهٔ اعراب و شکل‌های عربی/همزه‌دار را روی کلیدها نشان می‌دهد؛ نگه‌داشتنش لایه را قفل می‌کند.\n'
               '• برای انگلیسی، روی کلید فاصله به چپ یا راست بکشید؛ زبان عوض می‌شود. نگه‌داشتن فاصله آن را به صفحهٔ حرکتِ نشانگر تبدیل می‌کند.\n'
               '• کلید نیم‌فاصله در ردیف پایین است؛ نگه‌داشتنش «چسبان» (ZWJ) می‌دهد.\n• رقم‌های عربی‌هندی نیز در صورت روشن‌بودن جایگزینی، به رقم‌های فارسی تبدیل می‌شوند.\n'
               '• کلید کنار فاصله «سفارشی» است: نگهش دارید و نمادی برگزینید؛ همان نماد روی کلید می‌ماند.\n'
               '• نگه‌داشتن نقطه، ده نماد و نشانهٔ پرکاربرد (اعراب و ؟) را باز می‌کند.\n'
-              '• پنل ایموجی از نوار ابزار باز می‌شود: دسته‌بندی، جست‌وجو با واژه (مثل گربه یا خنده)، ایموجی‌های اخیر، و با نگه‌داشتن روی ایموجی‌های آدم، رنگ پوست.\n'
-              '• صفحهٔ دوم نمادها (کلید =<) لیگچرها و گلیف‌های عربی را دارد: ﷽ ﷲ ﷺ ﷻ ﷼ و اعراب کامل و کشیده.\n'
-              '• پنل کلیپ‌بورد از نوار ابزار باز می‌شود و بریده‌هایتان را نگه می‌دارد.\n'
-              '• ارتفاع کیبورد از تنظیمات برنامه کم‌وزیاد می‌شود.\n'
-              '• کیبورد از انتخاب‌های شما روی همین دستگاه یاد می‌گیرد.\n\n'
-              'برای فعال‌کردن: نخست از دکمهٔ زیر تنظیمات کیبورد را باز کنید و «کیبورد سورن» را روشن کنید، سپس آن را به‌عنوان کیبورد کنونی برگزینید.',
+              '• بخش شکلک از نوار ابزار باز می‌شود: دسته‌بندی، جست‌وجو با واژه (مثل گربه یا خنده)، شکلک‌های اخیر، و با نگه‌داشتن روی شکلک‌های آدم، رنگ پوست.\n'
+              '• صفحهٔ دوم نمادها (کلید =<) پیوندحرف‌ها و نویسه‌نگاره‌های عربی را دارد: ﷽ ﷲ ﷺ ﷻ ﷼ و اعراب کامل و کشیده.\n'
+              '• بخش حافظهٔ موقت از نوار ابزار باز می‌شود و بریده‌هایتان را نگه می‌دارد.\n'
+              '• ارتفاع صفحه‌کلید از تنظیمات برنامه کم‌وزیاد می‌شود.\n'
+              '• صفحه‌کلید از انتخاب‌های شما روی همین دستگاه یاد می‌گیرد.\n\n'
+              'برای فعال‌کردن: نخست از دکمهٔ زیر تنظیمات صفحه‌کلید را باز کنید و «صفحه‌کلید سورن» را روشن کنید، سپس آن را به‌عنوان صفحه‌کلید کنونی برگزینید.',
               style: TextStyle(height: 2, fontSize: 15),
             ),
             const SizedBox(height: 20),
@@ -10504,13 +10504,13 @@ class KeyboardGuidePage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               onPressed: () => SharedFiles.openInputSettings(),
-              child: const Text('بازکردن تنظیمات کیبورد اندروید'),
+              child: const Text('بازکردن تنظیمات صفحه‌کلید اندروید'),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
               style: OutlinedButton.styleFrom(side: BorderSide(color: pal.div)),
               onPressed: () => SharedFiles.showKeyboardPicker(),
-              child: const Text('برگزیدن کیبورد کنونی'),
+              child: const Text('برگزیدن صفحه‌کلید کنونی'),
             ),
           ],
         ),
