@@ -6731,6 +6731,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   Future<void> _completeArioWritingLesson(String lessonId, Set<String> reviewed, Set<String> missed) async {
+    AppHaptics.levelUp();
     final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       arioCompletedWritingLessons.add(lessonId);
