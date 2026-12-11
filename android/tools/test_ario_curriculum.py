@@ -16,14 +16,14 @@ class ArioCurriculumTest(unittest.TestCase):
             categories = json.load(source)["cats"]
         entries = level_dictionary(dataset["entries"], categories)
         curriculum = build_curriculum(entries)
-        self.assertEqual(len(entries), 552)
+        self.assertEqual(len(entries), 616)
         self.assertEqual({entry["level"] for entry in entries}, set(range(1, 101)))
         self.assertEqual(len(curriculum["stages"]), (len(entries) + 4) // 5)
         self.assertGreater(len(curriculum["stages"]), 100)
         self.assertEqual(curriculum["stageSize"], 5)
         words = [word for stage in curriculum["stages"] for unit in stage["units"] for lesson in unit["lessons"] for section in lesson["sections"] if section["type"] == "learn" for word in section["entryIds"]]
-        self.assertEqual(len(words), 552)
-        self.assertEqual(len(set(words)), 552)
+        self.assertEqual(len(words), 616)
+        self.assertEqual(len(set(words)), 616)
         for index, stage in enumerate(curriculum["stages"], 1):
             self.assertEqual(stage["level"], index)
             self.assertGreaterEqual(stage["difficultyMin"], 1)
