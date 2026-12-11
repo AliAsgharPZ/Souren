@@ -4552,7 +4552,7 @@ class _ShellState extends State<Shell> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 14,
-                childAspectRatio: 1.25,
+                childAspectRatio: 2.0,
                 children: [
                   for (var i = 0; i < tiles.length; i++)
                     Enter(
