@@ -69,7 +69,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
               ]),
             ))),
           if (widget.streak >= 2 && widget.trigger > 0)
-            Positioned(top: -10, end: 12, child: IgnorePointer(child:
+            PositionedDirectional(top: -10, end: 12, child: IgnorePointer(child:
               Transform.scale(
                 scale: _reduceMotion ? 1 : 1.0 + .12 * math.sin(math.pi * t),
                 child: DecoratedBox(
@@ -92,9 +92,9 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
               ),
             )),
           if (!_reduceMotion && t < .92 && (widget.points > 0 || widget.coins > 0))
-            Positioned(top: 0, start: 8, child: IgnorePointer(child:
+            PositionedDirectional(top: 0, start: 8, child: IgnorePointer(child:
               Opacity(
-                opacity: (1 - t).clamp(0.0, 1.0).toDouble(), 
+                opacity: (1 - t).clamp(0.0, 1.0).toDouble(),
                 child: Transform.translate(
                   offset: Offset(0.0, -54.0 * t),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -119,7 +119,7 @@ class AnswerRewardChip extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color, foreground;
-  const AnswerRewardChip({required this.label, required this.icon, required this.color, required this.foreground});
+  const AnswerRewardChip({super.key, required this.label, required this.icon, required this.color, required this.foreground});
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
