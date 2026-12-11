@@ -4976,7 +4976,7 @@ class _ShellState extends State<Shell> {
             LayoutBuilder(
               builder: (context, constraints) {
                 // Match the height of one tile in the sections grid.
-                final tileHeight = ((constraints.maxWidth - 14) / 2) / 1.25;
+                final tileHeight = ((constraints.maxWidth - 14) / 2) / 2.0;
                 return Container(
                   height: tileHeight,
                   padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -4988,9 +4988,14 @@ class _ShellState extends State<Shell> {
                   child: Row(children: [
                     Pressable(
                       onTap: () => _open(_arioAvatarPicker()),
-                      child: CircleAvatar(
-                        radius: 34,
-                        backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                      child: Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: _arioAvatarColor(arioGame.avatarTone),
+                          borderRadius: BorderRadius.circular(capR(68)),
+                        ),
+                        alignment: Alignment.center,
                         child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
                       ),
                     ),
