@@ -8,7 +8,7 @@ SOURCE = (ROOT / "android" / "lib" / "main.dart").read_text()
 class ArioPortalNavigationTests(unittest.TestCase):
     def test_exact_five_tabs_and_page_order(self):
         self.assertIn(
-            "? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioProfile(d), _arioSettings()]",
+            "? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioShop(), _arioProfile(d), _arioSettings()]",
             SOURCE,
         )
         expected = [
@@ -23,7 +23,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
         nav = SOURCE[start:end].split(": <(IconData, String)>", 1)[0]
         positions = [nav.index(item) for item in expected]
         self.assertEqual(positions, sorted(positions))
-        self.assertEqual(nav.count("(Symbols."), 5)
+        self.assertEqual(nav.count("(Symbols.") + nav.count("(LucideIcons.shoppingCart"), 6)
 
     def test_learning_is_a_route_not_a_tab(self):
         self.assertIn("_open(_arioLearning(d))", SOURCE)
@@ -31,14 +31,20 @@ class ArioPortalNavigationTests(unittest.TestCase):
         pages = SOURCE.split("final pages = arioMode", 1)[1].split(": <Widget>", 1)[0]
         self.assertNotIn("_arioLearning(d)", pages)
 
-    def test_portal_keeps_continue_daily_mission_and_speed_header(self):
+    def test_home_uses_curriculum_path_and_workshop_daily_word(self):
         start = SOURCE.index("Widget _arioHome(Dictionary d)")
         end = SOURCE.index("Widget _arioLearning(Dictionary d)", start)
         home = SOURCE[start:end]
-        self.assertIn("\u0627\u062f\u0627\u0645\u0647\u0654 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc", home)
-        self.assertIn("\u0645\u0623\u0645\u0648\u0631\u06cc\u062a \u0631\u0648\u0632\u0627\u0646\u0647", home)
-        self.assertIn("\u062a\u0645\u0631\u06cc\u0646 \u0627\u0645\u0631\u0648\u0632", home)
-        self.assertIn("headerAction: () => _openArioDailyBoss(words)", home)
+        self.assertIn("\\u0645\\u0633\\u06cc\\u0631 \\u06cc\\u0627\\u062f\\u06af\\u06cc\\u0631\\u06cc", home)
+        self.assertIn("_nextArioLesson(lessonCount)", home)
+        self.assertIn("_openArioLesson(d, currentLesson + i)", home)
+        self.assertIn("\\u0646\\u0645\\u0627\\u06cc\\u0634 \\u0647\\u0645\\u0647\\u0654 \\u0645\\u0631\\u062d\\u0644\\u0647\\u200c\\u0647\\u0627", home)
+        workshop_start = SOURCE.index("Widget _arioWorkshop(Dictionary d)")
+        workshop_end = SOURCE.index("List<Entry> _arioLabDictionary", workshop_start)
+        workshop = SOURCE[workshop_start:workshop_end]
+        self.assertIn("dailyWordFor(d.entries, DateTime.now())", workshop)
+        self.assertIn("\\u0648\\u0627\\u0698\\u0647\\u0654 \\u0627\\u0645\\u0631\\u0648\\u0632", workshop)
+        self.assertIn("_showDailyWordSheet(d, daily)", workshop)
 
     def test_workshop_contains_independent_practice_and_review(self):
         start = SOURCE.index("Widget _arioWorkshop(Dictionary d)")
@@ -76,9 +82,9 @@ class ArioPortalNavigationTests(unittest.TestCase):
         end = SOURCE.index("class ArioLogo", start)
         challenge = SOURCE[start:end]
         self.assertIn("arioGame.toJson()", SOURCE)
-        self.assertIn("_openArioGhostChallenge", SOURCE)
-        self.assertIn("initialGhostTrack: arioGame.ghostBestTrack", SOURCE)
-        self.assertIn("onGhostRunCompleted: _recordArioGhostRun", SOURCE)
+        self.assertIn("_openArioGhostBattle", SOURCE)
+        self.assertIn("initialBattleTrack: arioGame.battleBestTrack", SOURCE)
+        self.assertIn("onBattleCompleted: _recordArioGhostBattle", SOURCE)
         self.assertIn("\u0686\u0627\u0644\u0634 \u0634\u0628\u062d", SOURCE)
         for forbidden in ("HttpClient", "AccountApi", "Uri.parse", "workers.dev", "http://", "https://"):
             self.assertNotIn(forbidden, model)
