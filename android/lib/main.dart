@@ -7247,18 +7247,58 @@ class _ShellState extends State<Shell> {
   }
 
   Widget _arioSettings() {
+    Widget sectionTitle(String title) => Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Text(
+        title,
+        style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15),
+      ),
+    );
+
+    Widget actionButton(String label, VoidCallback onPressed) => Pressable(
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: pal.pillC,
+          foregroundColor: pal.ink,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(capR(42)),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Text(label),
+      ),
+    );
+
     return _arioPageShell('پیکربندی', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-
-        Text('پوستهٔ برنامه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        capsuleGroup<String>(options: const [('light', 'روشن'), ('dark', 'تیره')], value: settings.theme, onChanged: (v) async { setState(() => settings.theme = v); await _persistSettings(); }),
-        const SizedBox(height: 18),
-        Text('اندازهٔ نوشته‌ها', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        capsuleGroup<String>(options: const [('small', 'کوچک'), ('normal', 'معمولی'), ('large', 'بزرگ')], value: settings.textSize, onChanged: (v) async { setState(() => settings.textSize = v); await _persistSettings(); }),
-        const SizedBox(height: 8),
+        sectionTitle('پوستهٔ برنامه'),
+        capsuleGroup<String>(
+          options: const [('light', 'روشن'), ('dark', 'تیره')],
+          value: settings.theme,
+          onChanged: (v) async {
+            if (settings.theme == v) return;
+            setState(() => settings.theme = v);
+            await _persistSettings();
+          },
+        ),
+        const SizedBox(height: 20),
+        sectionTitle('اندازهٔ نوشته‌ها'),
+        capsuleGroup<String>(
+          options: const [
+            ('small', 'کوچک'),
+            ('normal', 'معمولی'),
+            ('large', 'بزرگ'),
+          ],
+          value: settings.textSize,
+          onChanged: (v) async {
+            if (settings.textSize == v) return;
+            setState(() => settings.textSize = v);
+            await _persistSettings();
+          },
+        ),
+        const SizedBox(height: 24),
+        sectionTitle('حساب مشترک سورن و آریو'),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -7269,28 +7309,37 @@ class _ShellState extends State<Shell> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('حساب مشترک سورن و آریو',
-                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 5),
-              Text(
-                accountUser == null
-                    ? 'برای ورود، ثبت‌نام یا همگام‌سازی حساب، ایمیل خود را تأیید کنید.'
-                    : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'),
-                style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.6),
-              ),
-              const SizedBox(height: 10),
+              if (accountUser != null)
+                Text(
+                  accountUser?['email']?.toString() ??
+                      accountUser?['username']?.toString() ??
+                      'حساب متصل است',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(color: pal.muted, fontSize: 12.5),
+                ),
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
-                  TextButton(
-                    onPressed: accountBusy ? null : _showAccountDialog,
-                    child: Text(accountUser == null ? 'ورود / ثبت‌نام' : 'اتصال یا تغییر ایمیل'),
+                  actionButton(
+                    accountUser == null ? 'ورود یا ثبت‌نام' : 'اتصال یا تغییر ایمیل',
+                    accountBusy ? () {} : _showAccountDialog,
                   ),
                   if (accountUser != null)
-                    TextButton(
-                      onPressed: accountBusy ? null : _logoutAccount,
-                      child: const Text('خروج'),
+                    actionButton(
+                      accountUser?['passwordSetupRequired'] == true
+                          ? 'تنظیم گذرواژه'
+                          : 'تغییر گذرواژه',
+                      accountBusy
+                          ? () {}
+                          : () => _showAccountDialog(
+                                initialMode: accountUser?['passwordSetupRequired'] == true
+                                    ? 'reset'
+                                    : 'changePassword',
+                              ),
                     ),
+                  if (accountUser != null)
+                    actionButton('خروج', accountBusy ? () {} : _logoutAccount),
                 ],
               ),
             ],
