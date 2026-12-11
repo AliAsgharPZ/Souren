@@ -498,6 +498,7 @@ class _PressableState extends State<Pressable>
 
   void _set(bool value) {
     if (_pressed == value) return;
+    if (value) AppHaptics.press();
     final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     setState(() => _pressed = value);
     if (reduceMotion) {
@@ -1567,6 +1568,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   void _checkTypedRecall(Entry entry) {
     if (selectedAnswer != null || typedAnswer.text.trim().isEmpty) return;
     final correct = _normalizeRecallAnswer(typedAnswer.text) == _normalizeRecallAnswer(entry.ar);
+    AppHaptics.answer(correct);
     setState(() {
       selectedAnswer = typedAnswer.text.trim();
       exerciseCorrect = correct;
@@ -1718,6 +1720,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                 for (final choice in options) Padding(padding: const EdgeInsets.only(bottom: 8), child: Pressable(
                   onTap: selectedAnswer == null ? () {
                     final correct = choice == (meaningRecall == true ? entry.ar : entry.fa.first);
+                    AppHaptics.answer(correct);
                     setState(() {
                       selectedAnswer = choice; exerciseCorrect = correct; reviewedWords.add(entry.ar);
                       if (!correct) missedWords.add(entry.ar);
@@ -1885,6 +1888,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
     final current = _current;
     if (current == null) return;
     final correct = current.fa.contains(answer);
+    AppHaptics.answer(correct);
     setState(() {
       _selected = answer;
       _correct = correct;
@@ -3019,7 +3023,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     await SharedFiles.writeJson('liked.json', {'words': liked.toList()});
   }
 
-  void _go(int i) => setState(() => tab = i);
+  void _go(int i) {
+    if (tab == i) return;
+    AppHaptics.selection();
+    setState(() => tab = i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -5594,6 +5602,15 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               },
             ),
             _toggleRow(
+              title: 'بازخورد لمسی',
+              subtitle: 'هماهنگ با لمس، انتخاب، پاسخ‌ها و پاداش‌ها؛ در کنار تنظیم دستگاه',
+              value: settings.hapticsEnabled,
+              onChanged: (v) async {
+                setState(() => settings.hapticsEnabled = v);
+                await _persistSettings();
+              },
+            ),
+            _toggleRow(
               title: 'صدای واژه‌ها و تمرین‌ها',
               subtitle: 'پخش تلفظ واژه‌ها و فعال‌بودن تمرین شنیداری',
               value: settings.soundEnabled,
@@ -5972,6 +5989,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final earnedPoints = arioGame.points - pointsBefore;
     final earnedCoins = arioGame.coins - coinsBefore;
     if (earnedPoints <= 0 && earnedCoins <= 0) return;
+    AppHaptics.reward();
     showTopBanner(context, title: title, message: '+${faNum(earnedPoints)} امتیاز · +${faNum(earnedCoins)} سکه');
   }
 
@@ -6658,6 +6676,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         await _saveArioProgress();
       },
       onComplete: () async {
+        AppHaptics.levelUp();
         final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
         setState(() {
           arioCompletedLessons.add(lesson);
@@ -7169,6 +7188,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   void _recordArioLabAnswer(Entry entry, bool correct) {
+    AppHaptics.answer(correct);
     setState(() {
       arioLab.ensureWords([entry.ar]);
       if (correct) {
@@ -7392,6 +7412,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         for (final choice in shuffledOptions)
           Padding(padding: const EdgeInsets.only(bottom: 9), child: Pressable(onTap: arioSelectedAnswer == null ? () {
             final correct = current.fa.contains(choice);
+            AppHaptics.answer(correct);
             setState(() {
               arioSelectedAnswer = choice;
               arioAnswerCorrect = correct;
@@ -7699,6 +7720,17 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           },
         ),
         const SizedBox(height: 20),
+        sectionTitle('بازخورد'),
+        _toggleRow(
+          title: 'بازخورد لمسی',
+          subtitle: 'هماهنگ با لمس، انتخاب، پاسخ‌ها و پاداش‌ها؛ در کنار تنظیم دستگاه',
+          value: settings.hapticsEnabled,
+          onChanged: (value) async {
+            setState(() => settings.hapticsEnabled = value);
+            await _persistSettings();
+          },
+        ),
+        const SizedBox(height: 12),
         sectionTitle('صدا'),
         _toggleRow(
           title: 'صدای واژه‌ها و تمرین‌ها',
