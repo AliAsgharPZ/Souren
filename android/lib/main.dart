@@ -5988,7 +5988,7 @@ class _ShellState extends State<Shell> {
     ]);
   }
 
-  Widget _arioAction(String title, String _subtitle, IconData icon, VoidCallback onTap) => Padding(
+  Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
