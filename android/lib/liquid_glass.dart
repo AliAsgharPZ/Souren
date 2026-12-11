@@ -39,6 +39,11 @@ class _LiquidGlassState extends State<LiquidGlass> {
 
   late final Future<ui.FragmentProgram?> _programFuture;
   ui.FragmentShader? _shader;
+  ui.UniformFloatSlot? _touchX;
+  ui.UniformFloatSlot? _touchY;
+  ui.UniformFloatSlot? _pressedUniform;
+  ui.UniformFloatSlot? _radiusUniform;
+  ui.UniformFloatSlot? _refractionUniform;
   Offset _touch = const Offset(0.5, 0.5);
   double _pressed = 0;
 
@@ -48,7 +53,13 @@ class _LiquidGlassState extends State<LiquidGlass> {
     _programFuture = _loadProgram();
     _programFuture.then((program) {
       if (!mounted || program == null) return;
-      _shader = program.fragmentShader();
+      final shader = program.fragmentShader();
+      _shader = shader;
+      _touchX = shader.getUniformFloat('u_touch', 0);
+      _touchY = shader.getUniformFloat('u_touch', 1);
+      _pressedUniform = shader.getUniformFloat('u_pressed');
+      _radiusUniform = shader.getUniformFloat('u_radius');
+      _refractionUniform = shader.getUniformFloat('u_refraction');
       setState(() {});
     });
   }
@@ -84,11 +95,11 @@ class _LiquidGlassState extends State<LiquidGlass> {
     final ui.ImageFilter glassFilter;
     if (ui.ImageFilter.isShaderFilterSupported && shader != null) {
       final dpr = MediaQuery.devicePixelRatioOf(context);
-      shader.getUniformFloat('u_touch', 0).set(_touch.dx);
-      shader.getUniformFloat('u_touch', 1).set(_touch.dy);
-      shader.getUniformFloat('u_pressed').set(_pressed);
-      shader.getUniformFloat('u_radius').set(widget.radius * dpr);
-      shader.getUniformFloat('u_refraction').set(widget.refraction * dpr);
+      _touchX!.set(_touch.dx);
+      _touchY!.set(_touch.dy);
+      _pressedUniform!.set(_pressed);
+      _radiusUniform!.set(widget.radius * dpr);
+      _refractionUniform!.set(widget.refraction * dpr);
       glassFilter = ui.ImageFilter.shader(
         shader,
         filterQuality: ui.FilterQuality.medium,
@@ -129,6 +140,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
     return Listener(
       onPointerDown: (event) => _trackPointer(event, pressed: 1),
       onPointerMove: (event) => _trackPointer(event),
+      onPointerHover: (event) => _trackPointer(event),
       onPointerUp: (event) => _trackPointer(event, pressed: 0),
       onPointerCancel: (event) => _trackPointer(event, pressed: 0),
       child: filtered,
