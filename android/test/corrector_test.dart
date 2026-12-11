@@ -78,7 +78,7 @@ void main() {
   });
   group('v3 expansions (owner 2026-10-25)', () {
     test('جایگزینی با چند برابر: نخستین تک‌واژه‌ای', () {
-      // احترام has two equivalents; old rule never replaced it.
+      // The word “respect” has two equivalents; the old rule never replaced it.
       expect(correctWord('احترام', dictionary: dict).fixed, 'گرامیداشت');
       expect(correctWord('احترام', dictionary: dict).suggestions,
           ['گرامیداشت', 'ارج']);

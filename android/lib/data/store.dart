@@ -344,8 +344,8 @@ class SettingsStore {
   }
 }
 
-/// Word categories (زمینه‌ها و پیشه‌ها), bundled as assets/db/categories.json.
-/// Words not listed anywhere belong to the computed «همگانی» category.
+/// Word categories (contexts and professions), bundled as assets/db/categories.json.
+/// Words not listed anywhere belong to the computed “General” category.
 class Categories {
   final Map<String, List<String>> cats;
   const Categories(this.cats);

@@ -3295,7 +3295,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- پیشگاه ----------
+  // ---------- Learning hub ----------
   Widget _home(Dictionary d) {
     final allWords = d.entries.where((e) => e.hasFa).toList();
     final results = query.isEmpty
@@ -4109,7 +4109,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  /// عربی درشت و پررنگ (سر‌واژه)، فارسی کوچک و کم‌رنگ (برابر).
+  /// Large, bold Arabic headword with a smaller, lighter Persian equivalent.
   Widget _pairRow(Entry e, {bool singleLine = false}) {
     final wordStyle = TextStyle(
       fontWeight: FontWeight.w700,
@@ -4467,7 +4467,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
 
-  // ---------- پسندیده‌ها ----------
+  // ---------- Likes ----------
   Widget _likedPage(Dictionary d) {
     final mine = d.entries.where((e) => liked.contains(e.ar)).toList();
     final savedRoots = PersianRoots.index(d)
@@ -4547,7 +4547,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- نشان‌شده ----------
+  // ---------- Bookmarks ----------
   Widget _favoritesPage(Dictionary d) {
     final favs = d.entries.where((e) => favorites.contains(e.ar)).toList();
     final savedRoots = PersianRoots.index(d)
@@ -4792,7 +4792,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- بخش‌ها (همهٔ قابلیت‌ها) ----------
+  // ---------- Sections (all features) ----------
   Widget _ganjoorPage(Dictionary d) => GanjoorPage(
     dictionary: d,
     liked: liked,
@@ -4923,7 +4923,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- دسته‌بندی‌ها ----------
+  // ---------- Categories ----------
   Widget _categoriesPage(Dictionary d) {
     return _pageShell(
       'دسته‌بندی‌ها',
@@ -4995,7 +4995,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- واژهٔ روز ----------
+  // ---------- Word of the day ----------
   Widget _dailyPage(Dictionary d) {
     final e = dailyWordFor(d.entries, DateTime.now());
     if (e == null) {
@@ -5053,7 +5053,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- یادگیری من ----------
+  // ---------- My learning ----------
   Widget _learningPage() {
     return _pageShell(
       'یادگیری من',
@@ -5125,7 +5125,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- نمایهٔ کاربری ----------
+  // ---------- User profile ----------
   static const _badgeMeta = <String, (IconData, String, String)>{
     'member': (LucideIcons.badgeCheck, 'عضو سورن', 'با نمایه وارد شده‌اید'),
     'firstLike': (LucideIcons.heart, 'نخستین پسند', 'نخستین واژه را بپسندید'),
@@ -5619,7 +5619,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     );
   }
 
-  // ---------- تنظیمات ----------
+  // ---------- Settings ----------
   Widget _settingsPage(Dictionary d) {
     return _pageShell(
       'پیکربندی',
@@ -7964,7 +7964,7 @@ Widget subScaffold(String title, Widget body, {bool backOnLeft = false}) {
   );
 }
 
-// ================= گنجینهٔ واژه‌ها =================
+// ================= Word collection =================
 
 class LexiconPage extends StatefulWidget {
   final Dictionary dict;
@@ -8169,7 +8169,7 @@ class _LexiconPageState extends State<LexiconPage> {
   }
 }
 
-// ================= درست‌نویسی =================
+// ================= Writing correction =================
 class CorrectorPage extends StatefulWidget {
   final Dictionary dict;
   const CorrectorPage({super.key, required this.dict});
@@ -8306,7 +8306,7 @@ class _CorrectorPageState extends State<CorrectorPage> {
 }
 
 
-// ================= آموزش ادبیات آریو =================
+// ================= Ario literature lessons =================
 
 class ArioPoetryTeachingPage extends StatelessWidget {
   final Dictionary dictionary;
@@ -8606,7 +8606,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
   }
 }
 
-// ================= نیم‌فاصله =================
+// ================= Zero-width non-joiner =================
 class NimeFaselePage extends StatelessWidget {
   const NimeFaselePage({super.key});
   @override
@@ -8692,7 +8692,7 @@ class NimeFaselePage extends StatelessWidget {
   }
 }
 
-// ================= پندواژه (ضرب‌المثل‌ها) =================
+// ================= Proverbs =================
 class PandvazhePage extends StatefulWidget {
   final List<(String, String)> proverbs;
   final Dictionary dict;
@@ -8904,7 +8904,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
   }
 }
 
-// ================= واژه‌های تازه =================
+// ================= New words =================
 /// New words of the platform's LATEST update — not the keyboard-learned
 /// history (that meaning moved out). The update's new entries are recorded
 /// at import time (fresh_words.json); if an update predates that recording,
@@ -9075,7 +9075,7 @@ class _FreshPageState extends State<FreshPage> {
   }
 }
 
-// ================= ریشه‌شناسی فارسی =================
+// ================= Persian etymology =================
 
 class _RootInfoCard extends StatelessWidget {
   final String word;
@@ -9330,7 +9330,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
   }
 }
 
-// ================= کتابخانهٔ شعر =================
+// ================= Poetry library =================
 
 /// Ganjoor static corpus for reading and the official API for full-text
 /// poem search and the book catalogue.
@@ -10821,7 +10821,7 @@ Widget _ganjoorError(String message, VoidCallback retry) {
   );
 }
 
-// ================= راهنمای صفحه‌کلید =================
+// ================= Keyboard guide =================
 class _ArioLearningPathPainter extends CustomPainter {
   final List<Offset> points;
   final Color color;

@@ -104,13 +104,13 @@ object Corrector {
         if (w.endsWith("ه‌ی")) {
             w = w.dropLast(2) + "ه" + HAMZA
         }
-        // Attached ezafe ی after a known ه-final head: همهی → همهٔ
+        // Handle an attached ezafe marker after a known heh-final head.
         if (w.length > 2 && w.endsWith("ی") && !w.contains(HAMZA)) {
             val stem = w.dropLast(1)
             if (stem in ezafeHeads) w = stem + HAMZA
         }
 
-        // می/نمی + verb stem (guarded)
+        // Handle the mi/nemi prefix plus a verb stem (guarded).
         if (w !in miExceptions) {
             for (prefix in listOf("نمی", "می")) {
                 if (w.startsWith(prefix) && w.length > prefix.length + 1 && !w.contains(ZWNJ)) {
@@ -127,7 +127,7 @@ object Corrector {
             stemFix[parts[1]]?.let { w = parts[0] + ZWNJ + it }
         }
 
-        // ترین / تر
+        // Handle comparative and superlative suffixes.
         if (w !in fusedComparatives && !w.contains(ZWNJ)) {
             if (w.endsWith("ترین") && w.length > 5) {
                 w = splitBefore(w, "ترین")
@@ -136,12 +136,12 @@ object Corrector {
             }
         }
 
-        // ها attached
+        // Handle an attached plural suffix.
         if (w !in haExceptions && w.endsWith("ها") && w.length > 3 && !w.contains(ZWNJ)) {
             w = splitBefore(w, "ها")
         }
 
-        // past-perfect endings after ه
+        // Handle past-perfect endings after heh.
         if (!w.contains(ZWNJ)) {
             for (ending in listOf("است", "ایم", "اید", "اند", "ام", "ای")) {
                 if (w.endsWith(ending)) {
@@ -167,12 +167,12 @@ object Corrector {
             }
         }
 
-        // شده compounds
+        // Handle compounds with the past participle shode.
         if (w.endsWith("شده") && w.length - 3 >= 2 && !w.contains(ZWNJ)) {
             w = splitBefore(w, "شده")
         }
 
-        // بی prefix
+        // Handle the bi- prefix.
         if (w.startsWith("بی") && w.length > 4 && !w.contains(ZWNJ)) {
             val rest = w.substring(2)
             if (rest in biStems) w = "بی" + ZWNJ + rest
@@ -185,7 +185,7 @@ object Corrector {
             if (replaceArabic) {
                 // First single-word equivalent wins (the old rule needed
                 // exactly one equivalent, so multi-equivalent words like
-                // اتفاق never got replaced at all).
+                // the word for “event” was never replaced at all).
                 val preferred = eq.firstOrNull {
                     !it.contains(' ') && !it.contains('،')
                 }
@@ -207,7 +207,7 @@ object Corrector {
         val rawLast = words.last()
         if (rawLast.isEmpty()) return null
         // Strip trailing punctuation for the lookup; it is re-attached
-        // to the replacement («اتفاق،» used to match nothing).
+        // to the replacement (the punctuated form of “event” previously matched nothing).
         var punct = ""
         var last = rawLast
         while (last.length > 1 && last.last() in "،.؟!؛:") {

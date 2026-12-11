@@ -96,7 +96,7 @@ void main() {
           expect(seen.add(w), isTrue, reason: '«$w» در دو دسته آمده');
         }
       }
-      // همگانی = complement, non-empty and disjoint
+      // General = complement; non-empty and disjoint.
       final general = cats.inCategory(dict, Categories.generalId);
       expect(general, isNotEmpty);
       expect(general.any((e) => seen.contains(e.ar)), isFalse);
