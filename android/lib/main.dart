@@ -966,13 +966,13 @@ class _DetailSheetState extends State<DetailSheet> {
                   onTap: () {
                     showModalBottomSheet<void>(
                       context: context,
-                      backgroundColor: pal.bg,
+                      backgroundColor: Colors.transparent,
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(26),
                         ),
                       ),
-                      builder: (_) => _ShareSheet(card: widget.card),
+                      builder: (_) => LiquidGlass(radius: capR(52), child: _ShareSheet(card: widget.card)),
                     );
                   },
                   child: Container(
@@ -1587,7 +1587,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
             ? (widget.words.length + recallIndex) / (widget.words.length * 3)
             : (widget.words.length * 2 + exerciseIndex + (selectedAnswer == null ? 0 : 1)) / (widget.words.length * 2 + activeExercises.length);
     return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(22, 12, 22, 24), child: Column(children: [
         Row(children: [
           Expanded(child: Text('${widget.stageTitle} · ${widget.unitTitle} · درس ${faNum(widget.lesson)}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 16))),
@@ -1847,7 +1847,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: pal.bg,
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
@@ -3627,9 +3627,13 @@ class _ShellState extends State<Shell> {
   Widget _searchCapsule() {
     return SizedBox(
       height: 58,
-      child: TextField(
-        scrollPadding: EdgeInsets.zero,
-        controller: _searchCtl,
+      child: LiquidGlass(
+        radius: capR(58),
+        refraction: 2.5,
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: TextField(
+          scrollPadding: EdgeInsets.zero,
+          controller: _searchCtl,
         focusNode: _searchFocus,
         onChanged: (v) => setState(() {
           query = v.trim();
@@ -3647,8 +3651,7 @@ class _ShellState extends State<Shell> {
             offset: const Offset(-4, 0),
             child: Icon(LucideIcons.search, color: pal.muted, size: 20),
           ),
-          filled: true,
-          fillColor: pal.cardC,
+          filled: false,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 18),
           border: OutlineInputBorder(
@@ -3670,6 +3673,7 @@ class _ShellState extends State<Shell> {
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(capR(58)),
             borderSide: BorderSide.none,
+          ),
           ),
         ),
       ),
@@ -3982,13 +3986,17 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: (sheetContext)
+      ) => ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4022,11 +4030,15 @@ class _ShellState extends State<Shell> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: (sheetContext)
+      ) => ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4063,11 +4075,15 @@ class _ShellState extends State<Shell> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: (sheetContext)
+      ) => ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -5145,7 +5161,7 @@ class _ShellState extends State<Shell> {
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (_) => _ShareSheet(card: profileCard),
+                  builder: (_) => LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)),
                 ),
               ),
             ),
@@ -6305,7 +6321,7 @@ class _ShellState extends State<Shell> {
       reviewDue: arioWritingReviewDue,
       onLessonCompleted: _completeArioWritingLesson,
       onReviewCompleted: _completeArioWritingReview,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       cardColor: pal.cardC,
       pillColor: pal.pillC,
       textColor: pal.ink,
@@ -6511,14 +6527,17 @@ class _ShellState extends State<Shell> {
       barrierColor: Colors.black.withValues(alpha: .28),
       builder: (sheetContext) {
         final bottomInset = MediaQuery.viewPaddingOf(sheetContext).bottom;
-        return SafeArea(
-          top: false,
+        return LiquidGlass(
+          radius: capR(120),
+          tint: pal.cardC.withValues(alpha: 0.12),
+          child: SafeArea(
+            top: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(capR(120)),
               child: Material(
-                color: pal.bg,
+                color: Colors.transparent,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
                   child: Column(
@@ -6594,6 +6613,7 @@ class _ShellState extends State<Shell> {
                 ),
               ),
             ),
+          ),
           ),
         );
       },
@@ -6676,7 +6696,7 @@ class _ShellState extends State<Shell> {
       mixedChallenge: mixed,
       onAnswered: _recordArioLabAnswer,
       onFinished: _completeArioLabQuiz,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       cardColor: pal.cardC,
       pillColor: pal.pillC,
       textColor: pal.ink,
@@ -6749,7 +6769,7 @@ class _ShellState extends State<Shell> {
       entries: _arioLabReviewEntries(d),
       reviewState: arioLab,
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating),
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       cardColor: pal.cardC,
       textColor: pal.ink,
       mutedColor: pal.muted,
@@ -6763,7 +6783,7 @@ class _ShellState extends State<Shell> {
     _open(ArioLabFlashcardsPage(
       entries: _arioLabDictionary(d),
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating, flashcard: true),
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       cardColor: pal.cardC,
       textColor: pal.ink,
       mutedColor: pal.muted,
@@ -6782,7 +6802,7 @@ class _ShellState extends State<Shell> {
     _open(ArioLabExplorerPage(
       entries: _arioLabDictionary(d),
       onSearch: _recordArioLabExplorerSearch,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       cardColor: pal.cardC,
       textColor: pal.ink,
       mutedColor: pal.muted,
@@ -7385,7 +7405,7 @@ class BackIconButton extends StatelessWidget {
 /// without a background strip or rectangle beneath the tab title.
 Widget subScaffold(String title, Widget body, {bool backOnLeft = false}) {
   return Scaffold(
-    backgroundColor: pal.bg,
+    backgroundColor: Colors.transparent,
     body: SafeArea(
       child: Directionality(
         textDirection: TextDirection.rtl,
@@ -7806,7 +7826,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -7950,7 +7970,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: pal.bg,
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
@@ -8252,11 +8272,15 @@ class _PandvazhePageState extends State<PandvazhePage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: (sheetContext)
+      ) => ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8301,8 +8325,10 @@ class _PandvazhePageState extends State<PandvazhePage> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(capR(54)),
-                      child: BackdropFilter(
-                        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: LiquidGlass(
+                        radius: capR(54),
+                        refraction: 2.2,
+                        tint: pal.pillC.withValues(alpha: 0.16),
                         child: Container(
                           padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
                           decoration: BoxDecoration(
@@ -8632,11 +8658,15 @@ class _EtymologyPageState extends State<EtymologyPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: (sheetContext)
+      ) => ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8675,9 +8705,13 @@ class _EtymologyPageState extends State<EtymologyPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                controller: _ctrl,
-                onChanged: (value) => setState(
+              LiquidGlass(
+                radius: capR(54),
+                refraction: 2.2,
+                tint: pal.cardC.withValues(alpha: 0.12),
+                child: TextField(
+                  controller: _ctrl,
+                  onChanged: (value) => setState(
                   () => _query = PersianRoots.normalize(value),
                 ),
                 textDirection: TextDirection.rtl,
@@ -8685,11 +8719,11 @@ class _EtymologyPageState extends State<EtymologyPage> {
                 decoration: InputDecoration(
                   hintText: 'یک واژهٔ فارسی جست‌وجو کنید',
                   prefixIcon: Icon(LucideIcons.search, color: pal.muted, size: 22),
-                  filled: true,
-                  fillColor: pal.cardC,
+                  filled: false,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(capR(54)),
                     borderSide: BorderSide.none,
+                  ),
                   ),
                 ),
               ),
@@ -9372,7 +9406,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Directionality(
           textDirection: TextDirection.rtl,
@@ -9411,18 +9445,22 @@ class _GanjoorPageState extends State<GanjoorPage> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-                child: TextField(
-                  onChanged: _queryChanged,
+                child: LiquidGlass(
+                  radius: capR(54),
+                  refraction: 2.2,
+                  tint: pal.cardC.withValues(alpha: 0.12),
+                  child: TextField(
+                    onChanged: _queryChanged,
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.right,
                   decoration: InputDecoration(
                     hintText: 'جست‌وجو در شاعر و کتاب',
                     prefixIcon: Icon(LucideIcons.search, color: pal.muted),
-                    filled: true,
-                    fillColor: pal.cardC,
+                    filled: false,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(capR(54)),
                       borderSide: BorderSide.none,
+                    ),
                     ),
                   ),
                 ),
@@ -9968,11 +10006,15 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: pal.bg,
+      backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => ConstrainedBox(
+      builder: (sheetContext) => LiquidGlass(
+        radius: capR(56),
+        tint: pal.cardC.withValues(alpha: 0.12),
+        child: (sheetContext)
+      ) => ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
