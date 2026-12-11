@@ -126,7 +126,7 @@ Future<T?> showSpringDialog<T>({
     barrierLabel: 'بستن پنجره',
     barrierColor: Colors.black.withValues(alpha: 0.34),
     transitionDuration: Motion.slow,
-    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    pageBuilder: (context, animation, secondaryAnimation) => SafeArea(child: builder(context)),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final spring = CurvedAnimation(parent: animation, curve: Motion.bouncy);
       return SlideTransition(
