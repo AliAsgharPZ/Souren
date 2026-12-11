@@ -9464,7 +9464,6 @@ class _GanjoorPageState extends State<GanjoorPage> {
                   ),
                     ),
                   ),
-                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
