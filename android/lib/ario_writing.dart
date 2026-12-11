@@ -225,8 +225,15 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
   bool? _correct;
   final Set<String> _reviewed = {};
   final Set<String> _missed = {};
+  final Map<String, List<String>> _optionOrders = {};
   ArioWritingSectionPlan get _section => widget.lesson.sections[_sectionIndex];
   bool get _learning => _section.type == 'learn';
+
+  List<String> _optionsFor(ArioWritingExercisePlan exercise) {
+    return _optionOrders.putIfAbsent(exercise.id, () {
+      return List<String>.from(exercise.options)..shuffle(math.Random());
+    });
+  }
 
   void _answer(ArioWritingExercisePlan exercise, String choice) {
     if (_selected != null) return;
@@ -298,7 +305,7 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
       Text(exercise.prompt, style: TextStyle(color: widget.textColor, fontSize: 17, fontWeight: FontWeight.w800, height: 1.8)),
     ])),
     const SizedBox(height: 14),
-    for (final option in (List<String>.from(exercise.options)..shuffle(math.Random(exercise.id.hashCode)))) Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(color: Colors.transparent, child: InkWell(
+    for (final option in _optionsFor(exercise)) Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(color: Colors.transparent, child: InkWell(
       borderRadius: BorderRadius.circular(16), onTap: _selected == null ? () => _answer(exercise, option) : null,
       child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(color: _selected != option ? widget.pillColor : (_correct == true ? widget.selectedColor : widget.accentColor),
@@ -326,6 +333,14 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
   String? _selected;
   bool? _correct;
   final Set<String> _missed = {}, _reviewed = {};
+  final Map<String, List<String>> _optionOrders = {};
+
+  List<String> _optionsFor(ArioWritingExercisePlan exercise) {
+    return _optionOrders.putIfAbsent(exercise.id, () {
+      return List<String>.from(exercise.options)..shuffle(math.Random());
+    });
+  }
+
   void _choose(String option) {
     if (_selected != null) return;
     final exercise = widget.exercises[_index];
