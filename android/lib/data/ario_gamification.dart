@@ -242,8 +242,8 @@ class ArioGamificationState {
       bestStreak: _readInt(json['bestStreak']),
       points: _readInt(json['points']),
       coins: _readInt(json['coins']),
-      lives: _readInt(json['lives']).clamp(0, maxLives).toInt(),
-      energy: _readInt(json['energy']).clamp(0, maxEnergy).toInt(),
+      lives: (json.containsKey('lives') ? _readInt(json['lives']) : maxLives).clamp(0, maxLives).toInt(),
+      energy: (json.containsKey('energy') ? _readInt(json['energy']) : maxEnergy).clamp(0, maxEnergy).toInt(),
       correctStreak: _readInt(json['correctStreak']),
       streakKeepers: _readInt(json['streakKeepers']),
       energyUpdatedAt: _readInt(json['energyUpdatedAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _readInt(json['energyUpdatedAt']),
@@ -311,7 +311,7 @@ class ArioGamificationState {
       final gap = _dayAsUtc(key).difference(_dayAsUtc(previous)).inDays;
       if (gap == 1) {
         currentStreak++;
-      } else if (gap > 1 && streakKeepers > 0) {
+      } else if (gap == 2 && streakKeepers > 0) {
         streakKeepers--;
         currentStreak++;
       } else {
