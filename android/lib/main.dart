@@ -646,6 +646,8 @@ void showTopBanner(
   Duration duration = const Duration(seconds: 3),
   String? actionLabel,
   VoidCallback? onAction,
+  int rewardPoints = 0,
+  int rewardCoins = 0,
 }) {
   final overlay = Overlay.of(context);
   var gone = false;
@@ -657,6 +659,8 @@ void showTopBanner(
       duration: duration,
       actionLabel: actionLabel,
       onAction: onAction,
+      rewardPoints: rewardPoints,
+      rewardCoins: rewardCoins,
       onDone: () {
         if (!gone) {
           gone = true;
@@ -674,6 +678,7 @@ class _TopBanner extends StatefulWidget {
   final Duration duration;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final int rewardPoints, rewardCoins;
   final VoidCallback onDone;
   const _TopBanner({
     required this.title,
@@ -681,6 +686,8 @@ class _TopBanner extends StatefulWidget {
     required this.duration,
     required this.actionLabel,
     required this.onAction,
+    required this.rewardPoints,
+    required this.rewardCoins,
     required this.onDone,
   });
   @override
@@ -753,6 +760,30 @@ class _TopBannerState extends State<_TopBanner> {
                           Text(widget.title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: pal.ink)),
                           const SizedBox(height: 2),
                           Text(widget.message, style: TextStyle(fontSize: 12.5, color: pal.muted, height: 1.5)),
+                          if (widget.rewardPoints > 0 || widget.rewardCoins > 0) ...[
+                            const SizedBox(height: 9),
+                            AnimatedSlide(
+                              offset: _visible ? Offset.zero : const Offset(0, .8),
+                              duration: Motion.base,
+                              curve: Motion.bouncy,
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                if (widget.rewardPoints > 0) AnswerRewardChip(
+                                  label: '+${faNum(widget.rewardPoints)}',
+                                  icon: Icons.stars_rounded,
+                                  color: pal.sel,
+                                  foreground: pal.bg,
+                                ),
+                                if (widget.rewardPoints > 0 && widget.rewardCoins > 0)
+                                  const SizedBox(width: 7),
+                                if (widget.rewardCoins > 0) AnswerRewardChip(
+                                  label: '+${faNum(widget.rewardCoins)}',
+                                  icon: Icons.monetization_on_rounded,
+                                  color: pal.accent,
+                                  foreground: pal.bg,
+                                ),
+                              ]),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -6008,7 +6039,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final earnedCoins = arioGame.coins - coinsBefore;
     if (earnedPoints <= 0 && earnedCoins <= 0) return;
     if (levelUp) { AppHaptics.levelUp(); } else { AppHaptics.reward(); }
-    showTopBanner(context, title: title, message: '+${faNum(earnedPoints)} امتیاز · +${faNum(earnedCoins)} سکه');
+    showTopBanner(context, title: title, message: 'پاداش به موجودی اضافه شد.', rewardPoints: earnedPoints, rewardCoins: earnedCoins);
   }
 
   void _recordArioActivity({
