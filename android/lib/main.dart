@@ -8595,10 +8595,10 @@ class _GanjoorPageState extends State<GanjoorPage> {
       return Pressable(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(7),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: pal.cardC,
-            borderRadius: BorderRadius.circular(capR(52)),
+            borderRadius: BorderRadius.circular(capR(96)),
             border: Border.all(color: pal.div.withValues(alpha: .7)),
           ),
           child: Row(
@@ -8635,11 +8635,11 @@ class _GanjoorPageState extends State<GanjoorPage> {
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: _view == 1 ? 76 : 64,
+        height: _view == 1 ? 68 : 64,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: _view == 1 ? pal.cardC : Colors.transparent,
-          borderRadius: BorderRadius.circular(capR(49)),
+          borderRadius: BorderRadius.circular(capR(_view == 1 ? 68 : 64)),
           border: _view == 1 ? Border.all(color: pal.div) : null,
         ),
         child: Row(
@@ -8696,36 +8696,45 @@ class _GanjoorPageState extends State<GanjoorPage> {
             ],
           ),
         ),
-        if (grid)
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: _view == 1 ? 2 : 4,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              // The list-style two-column mode keeps its original fixed height;
-              // square cells apply to the four-column tile mode.
-              mainAxisExtent: _view == 1 ? 82 : null,
-              childAspectRatio: 1,
-            ),
-            itemBuilder: (_, i) => _resultTile(
-              item: items[i],
-              title: titleOf(items[i]),
-              subtitle: subtitleOf(items[i]),
-              icon: icon,
-              onTap: () => onTap(items[i]),
-            ),
-          )
-        else
-          ...items.map((item) => _resultTile(
-            item: item,
-            title: titleOf(item),
-            subtitle: subtitleOf(item),
-            icon: icon,
-            onTap: () => onTap(item),
-          )),
+        AnimatedSize(
+          duration: Motion.slow,
+          curve: Motion.spring,
+          alignment: Alignment.topCenter,
+          child: KeyedSubtree(
+            key: ValueKey(_view),
+            child: grid
+                ? GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: items.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: _view == 1 ? 2 : 4,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      mainAxisExtent: _view == 1 ? 68 : null,
+                      childAspectRatio: 1,
+                    ),
+                    itemBuilder: (_, i) => _resultTile(
+                      item: items[i],
+                      title: titleOf(items[i]),
+                      subtitle: subtitleOf(items[i]),
+                      icon: icon,
+                      onTap: () => onTap(items[i]),
+                    ),
+                  )
+                : Column(
+                    children: items
+                        .map((item) => _resultTile(
+                              item: item,
+                              title: titleOf(item),
+                              subtitle: subtitleOf(item),
+                              icon: icon,
+                              onTap: () => onTap(item),
+                            ))
+                        .toList(growable: false),
+                  ),
+          ),
+        ),
       ],
     );
   }
