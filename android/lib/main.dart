@@ -1587,7 +1587,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
             ? (widget.words.length + recallIndex) / (widget.words.length * 3)
             : (widget.words.length * 2 + exerciseIndex + (selectedAnswer == null ? 0 : 1)) / (widget.words.length * 2 + activeExercises.length);
     return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       body: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(22, 12, 22, 24), child: Column(children: [
         Row(children: [
           Expanded(child: Text('${widget.stageTitle} · ${widget.unitTitle} · درس ${faNum(widget.lesson)}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 16))),
@@ -1847,7 +1847,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: pal.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
@@ -3995,8 +3995,7 @@ class _ShellState extends State<Shell> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (sheetContext)
-      ) => ConstrainedBox(
+        child: (
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4009,6 +4008,7 @@ class _ShellState extends State<Shell> {
             onToggleBookmark: () => _toggleFav(key),
           ),
         ),
+      )
       ),
     );
   }
@@ -4037,8 +4037,7 @@ class _ShellState extends State<Shell> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (sheetContext)
-      ) => ConstrainedBox(
+        child: (
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4055,6 +4054,7 @@ class _ShellState extends State<Shell> {
             onToggleBookmark: () => _toggleFav(key),
           ),
         ),
+      )
       ),
     );
   }
@@ -4082,8 +4082,7 @@ class _ShellState extends State<Shell> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (sheetContext)
-      ) => ConstrainedBox(
+        child: (
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4112,6 +4111,7 @@ class _ShellState extends State<Shell> {
             ),
           ),
         ),
+      )
       ),
     );
   }
@@ -6321,7 +6321,7 @@ class _ShellState extends State<Shell> {
       reviewDue: arioWritingReviewDue,
       onLessonCompleted: _completeArioWritingLesson,
       onReviewCompleted: _completeArioWritingReview,
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       cardColor: pal.cardC,
       pillColor: pal.pillC,
       textColor: pal.ink,
@@ -6696,7 +6696,7 @@ class _ShellState extends State<Shell> {
       mixedChallenge: mixed,
       onAnswered: _recordArioLabAnswer,
       onFinished: _completeArioLabQuiz,
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       cardColor: pal.cardC,
       pillColor: pal.pillC,
       textColor: pal.ink,
@@ -6769,7 +6769,7 @@ class _ShellState extends State<Shell> {
       entries: _arioLabReviewEntries(d),
       reviewState: arioLab,
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating),
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
       mutedColor: pal.muted,
@@ -6783,7 +6783,7 @@ class _ShellState extends State<Shell> {
     _open(ArioLabFlashcardsPage(
       entries: _arioLabDictionary(d),
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating, flashcard: true),
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
       mutedColor: pal.muted,
@@ -6802,7 +6802,7 @@ class _ShellState extends State<Shell> {
     _open(ArioLabExplorerPage(
       entries: _arioLabDictionary(d),
       onSearch: _recordArioLabExplorerSearch,
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
       mutedColor: pal.muted,
@@ -7405,7 +7405,7 @@ class BackIconButton extends StatelessWidget {
 /// without a background strip or rectangle beneath the tab title.
 Widget subScaffold(String title, Widget body, {bool backOnLeft = false}) {
   return Scaffold(
-    backgroundColor: Colors.transparent,
+    backgroundColor: pal.bg,
     body: SafeArea(
       child: Directionality(
         textDirection: TextDirection.rtl,
@@ -7826,7 +7826,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -7970,7 +7970,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: pal.bg,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
@@ -8279,8 +8279,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (sheetContext)
-      ) => ConstrainedBox(
+        child: (
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8300,6 +8299,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
             },
           ),
         ),
+      )
       ),
     );
   }
@@ -8665,8 +8665,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (sheetContext)
-      ) => ConstrainedBox(
+        child: (
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8689,6 +8688,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
             },
           ),
         ),
+      )
       ),
     );
   }
@@ -8724,7 +8724,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
                     borderRadius: BorderRadius.circular(capR(54)),
                     borderSide: BorderSide.none,
                   ),
-                  ),
+                ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -9406,7 +9406,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: pal.bg,
       body: SafeArea(
         child: Directionality(
           textDirection: TextDirection.rtl,
@@ -9461,6 +9461,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
                       borderRadius: BorderRadius.circular(capR(54)),
                       borderSide: BorderSide.none,
                     ),
+                  ),
                     ),
                   ),
                 ),
@@ -10013,8 +10014,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (sheetContext)
-      ) => ConstrainedBox(
+        child: (
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -10051,6 +10051,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
                   },
           ),
         ),
+      )
       ),
     );
   }
