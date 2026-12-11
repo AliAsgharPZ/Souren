@@ -6301,10 +6301,14 @@ class _ShellState extends State<Shell> {
       children: [
         Text('تمرین‌ها، چالش‌ها و پیگیری پیشرفت روزانه.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
         const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(44))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        LayoutBuilder(
+          builder: (context, constraints) => Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: pal.cardC,
+              borderRadius: BorderRadius.circular(capR(constraints.maxWidth)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: Text('مأموریت روزانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800))),
               Text('امروز', style: TextStyle(color: pal.muted, fontSize: 11.5)),
@@ -6318,7 +6322,8 @@ class _ShellState extends State<Shell> {
               Expanded(child: Text('روزهای پیاپی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
               Text('${faNum(arioGame.streakOn(today))} روز · ${faNum(arioGame.completedDailyMissionsFor(today))} از ۳ مأموریت', style: TextStyle(color: pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
             ]),
-          ]),
+            ]),
+          ),
         ),
         const SizedBox(height: 14),
         _statCard('درس‌های تکمیل‌شده', arioCompletedLessons.length),
