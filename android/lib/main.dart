@@ -5747,6 +5747,20 @@ class _ShellState extends State<Shell> {
                 : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
           ),
+          if (title == 'نمایه')
+            Pressable(
+              onTap: accountBusy ? null : _showAccountDialog,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: pal.cardC,
+                  borderRadius: BorderRadius.circular(capR(40)),
+                ),
+                alignment: Alignment.center,
+                child: Icon(LucideIcons.user, color: pal.ink, size: 19),
+              ),
+            ),
           if (headerAction != null)
             Pressable(
               onTap: headerAction,
@@ -7024,9 +7038,32 @@ class _ShellState extends State<Shell> {
         profileAction('نمایش ویترین نمایه', LucideIcons.award, () => _open(_arioReport())),
         profileSurface(
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('حساب مشترک سورن و آریو', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
+            Row(textDirection: TextDirection.rtl, children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: pal.pillC,
+                  borderRadius: BorderRadius.circular(capR(38)),
+                ),
+                alignment: Alignment.center,
+                child: Icon(LucideIcons.user, color: pal.ink, size: 19),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text('حساب مشترک سورن و آریو', textAlign: TextAlign.right,
+                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
+              ),
+              Pressable(
+                onTap: accountBusy ? null : _showAccountDialog,
+                child: Padding(
+                  padding: const EdgeInsets.all(9),
+                  child: Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+                ),
+              ),
+            ]),
             const SizedBox(height: 6),
-            Text(accountUser == null ? 'برای اتصال حساب، وارد شوید یا حساب بسازید.' : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'), style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6)),
+            Text(accountUser == null ? 'برای اتصال حساب، وارد شوید یا حساب بسازید.' : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'), textAlign: TextAlign.right, textDirection: TextDirection.rtl, style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6)),
             const SizedBox(height: 10),
             Wrap(spacing: 8, children: [
               TextButton(onPressed: accountBusy ? null : _showAccountDialog, child: Text(accountUser == null ? 'ورود یا ثبت‌نام' : 'مدیریت حساب')),
