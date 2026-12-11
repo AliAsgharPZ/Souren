@@ -5927,18 +5927,6 @@ class _ShellState extends State<Shell> {
     );
   }
 
-  Widget _arioMiniStat(IconData icon, String value, String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-    decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36))),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 15, color: pal.sel),
-      const SizedBox(width: 5),
-      Text(value, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 12)),
-      const SizedBox(width: 4),
-      Text(label, style: TextStyle(color: pal.muted, fontSize: 10)),
-    ]),
-  );
-
   Widget _arioCurriculum(Dictionary d, int currentLesson) {
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
     return Column(children: [
