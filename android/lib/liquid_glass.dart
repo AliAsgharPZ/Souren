@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// GPU-backed Liquid Glass. Impeller applies real backdrop refraction; other
@@ -25,6 +26,13 @@ class LiquidGlass extends StatefulWidget {
 }
 
 class _LiquidGlassState extends State<LiquidGlass> {
+  // Android devices use the stable backdrop-blur implementation. Some
+  // mobile GPU/renderer combinations report shader-filter support but fail
+  // while binding or executing runtime effects; keep the entire app usable.
+  static bool get _useShaderFilter =>
+      defaultTargetPlatform != TargetPlatform.android &&
+      ui.ImageFilter.isShaderFilterSupported;
+
   static Future<ui.FragmentProgram?>? _cachedProgram;
   static Future<ui.FragmentProgram?> _loadProgram() {
     return _cachedProgram ??= ui.FragmentProgram.fromAsset(
@@ -41,23 +49,37 @@ class _LiquidGlassState extends State<LiquidGlass> {
   ui.UniformFloatSlot? _pressedUniform;
   ui.UniformFloatSlot? _radiusUniform;
   ui.UniformFloatSlot? _refractionUniform;
+  bool _shaderDisabled = false;
   Offset _touch = const Offset(0.5, 0.5);
   double _pressed = 0;
 
   @override
   void initState() {
     super.initState();
-    _programFuture = _loadProgram();
+    _programFuture = _useShaderFilter ? _loadProgram() : Future.value(null);
     _programFuture.then((program) {
       if (!mounted || program == null) return;
-      final shader = program.fragmentShader();
-      _shader = shader;
-      _touchX = shader.getUniformFloat('u_touch', 0);
-      _touchY = shader.getUniformFloat('u_touch', 1);
-      _pressedUniform = shader.getUniformFloat('u_pressed');
-      _radiusUniform = shader.getUniformFloat('u_radius');
-      _refractionUniform = shader.getUniformFloat('u_refraction');
-      setState(() {});
+      ui.FragmentShader? shader;
+      try {
+        shader = program.fragmentShader();
+        final touchX = shader.getUniformFloat('u_touch', 0);
+        final touchY = shader.getUniformFloat('u_touch', 1);
+        final pressed = shader.getUniformFloat('u_pressed');
+        final radius = shader.getUniformFloat('u_radius');
+        final refraction = shader.getUniformFloat('u_refraction');
+        _shader = shader;
+        _touchX = touchX;
+        _touchY = touchY;
+        _pressedUniform = pressed;
+        _radiusUniform = radius;
+        _refractionUniform = refraction;
+      } catch (_) {
+        shader?.dispose();
+        _shaderDisabled = true;
+      }
+      if (mounted) setState(() {});
+    }).catchError((Object _) {
+      _shaderDisabled = true;
     });
   }
 
@@ -89,21 +111,24 @@ class _LiquidGlassState extends State<LiquidGlass> {
   @override
   Widget build(BuildContext context) {
     final shader = _shader;
-    final ui.ImageFilter glassFilter;
-    if (ui.ImageFilter.isShaderFilterSupported && shader != null) {
-      final dpr = MediaQuery.devicePixelRatioOf(context);
-      _touchX!.set(_touch.dx);
-      _touchY!.set(_touch.dy);
-      _pressedUniform!.set(_pressed);
-      _radiusUniform!.set(widget.radius * dpr);
-      _refractionUniform!.set(widget.refraction * dpr);
-      glassFilter = ui.ImageFilter.shader(shader);
-    } else {
-      glassFilter = ui.ImageFilter.blur(
-        sigmaX: widget.fallbackSigma,
-        sigmaY: widget.fallbackSigma,
-      );
+    ui.ImageFilter? shaderFilter;
+    if (_useShaderFilter && !_shaderDisabled && shader != null) {
+      try {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        _touchX?.set(_touch.dx);
+        _touchY?.set(_touch.dy);
+        _pressedUniform?.set(_pressed);
+        _radiusUniform?.set(widget.radius * dpr);
+        _refractionUniform?.set(widget.refraction * dpr);
+        shaderFilter = ui.ImageFilter.shader(shader);
+      } catch (_) {
+        _shaderDisabled = true;
+      }
     }
+    final glassFilter = shaderFilter ?? ui.ImageFilter.blur(
+      sigmaX: widget.fallbackSigma,
+      sigmaY: widget.fallbackSigma,
+    );
 
     final surface = DecoratedBox(
       decoration: BoxDecoration(
