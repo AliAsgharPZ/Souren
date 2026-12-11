@@ -6453,12 +6453,12 @@ class _ShellState extends State<Shell> {
                             }
                           });
                         },
-                        child: Row(
+                        child: const Row(
                           textDirection: TextDirection.rtl,
                           children: [
-                            const Expanded(child: Text('شروع تمرین این واژه')),
-                            const SizedBox(width: 8),
-                            const Icon(LucideIcons.arrowLeft, size: 18),
+                            Expanded(child: Text('شروع تمرین این واژه')),
+                            SizedBox(width: 8),
+                            Icon(LucideIcons.arrowLeft, size: 18),
                           ],
                         ),
                       ),
