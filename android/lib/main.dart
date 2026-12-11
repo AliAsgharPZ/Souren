@@ -117,47 +117,36 @@ class SpringPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-Future<T?> showSpringDialog<T>({
+Future<T?> showSpringBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
 }) {
-  return showGeneralDialog<T>(
+  return showModalBottomSheet<T>(
     context: context,
-    barrierDismissible: barrierDismissible,
-    barrierLabel: 'بستن پنجره',
+    isScrollControlled: true,
+    useSafeArea: true,
+    isDismissible: barrierDismissible,
+    enableDrag: barrierDismissible,
+    backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.34),
-    transitionDuration: Motion.slow,
-    pageBuilder: (dialogContext, animation, secondaryAnimation) => SafeArea(
-      top: false,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(dialogContext).bottom),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 560,
-              maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.92,
-            ),
-            child: LiquidGlass(
-              radius: capR(56),
-              refraction: 2.6,
-              child: builder(dialogContext),
-            ),
-          ),
+    sheetAnimationStyle: AnimationStyle(
+      curve: Motion.bouncy,
+      reverseCurve: Motion.snappy,
+      duration: Motion.slow,
+      reverseDuration: Motion.base,
+    ),
+    builder: (sheetContext) => LiquidGlass(
+      radius: capR(56),
+      refraction: 2.6,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 560,
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.92,
         ),
+        child: builder(sheetContext),
       ),
     ),
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final spring = CurvedAnimation(parent: animation, curve: Motion.bouncy);
-      return SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(spring),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.975, end: 1).animate(spring),
-          child: child,
-        ),
-      );
-    },
   );
 }
 
@@ -2506,7 +2495,7 @@ class _ShellState extends State<Shell> {
     var message = '';
     var success = false;
 
-    await showSpringDialog<void>(
+    await showSpringBottomSheet<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
@@ -9183,7 +9172,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
     var received = 0;
     var total = 0;
     String? error;
-    await showSpringDialog<void>(
+    await showSpringBottomSheet<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
