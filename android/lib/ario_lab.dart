@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'lucide.dart';
 import 'scroll_header.dart';
+import 'popup_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
@@ -560,7 +561,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       isScrollControlled: true,
       backgroundColor: widget.backgroundColor,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (context) => SafeArea(
+      builder: (context) => PopupSheetFrame(child: (SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -580,7 +581,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
             Text('رتبهٔ بسامد تخمینی: ${entry.frequencyRankEstimate}', style: TextStyle(color: widget.mutedColor)),
           ]),
         ),
-      ),
+      ))),
     );
   }
 }
