@@ -136,7 +136,12 @@ class SharedFiles {
 
   static Future<bool> playWordAudio(String wordId) async {
     final id = wordId.trim();
-    if (id.isEmpty || id.contains('/') || id.contains(r'\\')) return false;
+    if (!SettingsStore.current.soundEnabled ||
+        id.isEmpty ||
+        id.contains('/') ||
+        id.contains(r'\\')) {
+      return false;
+    }
     final assetPath = wordAudioAssetPath(id);
     try {
       await rootBundle.load(assetPath);
