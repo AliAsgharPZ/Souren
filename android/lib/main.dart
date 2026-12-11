@@ -4207,8 +4207,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   void _updateSavedFilterDrag(double delta) {
-    _savedFilterDrag.value =
-        (_savedFilterDrag.value + delta).clamp(-140.0, 140.0).toDouble();
+    final next = _savedFilterDrag.value + delta;
+    const limit = 120.0;
+    final resisted = next.abs() <= limit
+        ? next
+        : next.sign * (limit + (next.abs() - limit) * 0.18);
+    _savedFilterDrag.value = resisted.clamp(-150.0, 150.0).toDouble();
   }
 
   void _endSavedFilterDrag({
@@ -8084,7 +8088,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
                     child: AnimatedSwitcher(
                       duration: Motion.base,
                       switchInCurve: Motion.spring,
-                      switchOutCurve: Curves.easeInCubic,
+                      switchOutCurve: Motion.snappy,
                       transitionBuilder: (child, animation) => SlideTransition(
                         position: Tween<Offset>(begin: const Offset(.08, 0), end: Offset.zero).animate(animation),
                         child: ScaleTransition(
