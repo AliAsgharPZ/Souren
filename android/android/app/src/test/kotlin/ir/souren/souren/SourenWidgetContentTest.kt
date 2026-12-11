@@ -102,8 +102,7 @@ class SourenWidgetContentTest {
                 "currentStreak" to 3,
                 "bestStreak" to 8,
                 "bestAnswerStreak" to 14,
-                "bestDailyBossScore" to 20,
-                "bestGhostScore" to 17,
+                "bestBattleScore" to 20,
                 "achievementCount" to 4
             )
         )
