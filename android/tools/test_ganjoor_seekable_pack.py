@@ -64,7 +64,7 @@ class SeekablePackTests(unittest.TestCase):
             report = build(source, output, chunk_mib=8, max_total_mib=20)
             self.assertEqual(report["chunk_mib"], 8)
             self.assertEqual(report["compression"], "zstandard")
-            self.assertEqual(report["compression_level"], 19)
+            self.assertEqual(report["compression_level"], 22)
             self.assertLessEqual(report["max_frame_raw_bytes"], 8 * 1024 * 1024)
             self.assertTrue(all(c["raw_length"] <= 8 * 1024 * 1024 for c in json.loads(subprocess.run(
                 ["zstd", "-q", "-d", "-c", str(output / "souren-ganjoor-index.json.zst")],
