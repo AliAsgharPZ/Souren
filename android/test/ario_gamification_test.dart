@@ -133,6 +133,30 @@ void main() {
       expect(restored.unlockedAchievements, containsAll(['first-lesson', 'fifty-words', 'ghost-battle-ten']));
     });
 
+    test('legacy challenge records and achievements migrate into Ghost Battle', () {
+      final state = ArioGamificationState.fromJson({
+        'bestDailyBossScore': 12,
+        'bestGhostScore': 9,
+        'ghostBestTrack': [1, 2, 9],
+        'unlockedAchievements': ['daily-boss-ten', 'ghost-ten'],
+        'history': {
+          '2026-11-14': {
+            'bossAttempts': 2,
+            'dailyBossBest': 8,
+            'ghostAttempts': 1,
+            'ghostBest': 9,
+          },
+        },
+      });
+
+      expect(state.bestBattleScore, 12);
+      expect(state.battleBestTrack, [12]);
+      expect(state.recordFor(DateTime(2026, 11, 14)).battleAttempts, 3);
+      expect(state.recordFor(DateTime(2026, 11, 14)).battleBest, 9);
+      expect(state.unlockedAchievements, {'ghost-battle-ten'});
+      expect(state.toJson(), isNot(contains('bestDailyBossScore')));
+    });
+
     test('unknown avatar ids fall back safely and tone is clamped', () {
       final state = ArioGamificationState.fromJson({
         'avatarId': 'remote-user-avatar',
