@@ -6697,20 +6697,43 @@ class _ShellState extends State<Shell> {
 
   Widget _arioAchievementItem(ArioAchievement achievement) {
     final unlocked = arioGame.unlockedAchievements.contains(achievement.id);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36)), border: Border.all(color: unlocked ? pal.sel : pal.div)),
-      child: Row(children: [
-        Icon(unlocked ? LucideIcons.award : LucideIcons.lock, color: unlocked ? pal.sel : pal.muted, size: 22),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(achievement.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Text(achievement.description, style: TextStyle(color: pal.muted, fontSize: 11.5)),
-        ])),
-        if (unlocked) Text('دریافت‌شده', style: TextStyle(color: pal.sel, fontSize: 10.5, fontWeight: FontWeight.w700)),
-      ]),
+    return Pressable(
+      onTap: () => showTopBanner(
+        context,
+        title: achievement.title,
+        message: achievement.description,
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(
+          color: unlocked ? pal.sel : pal.pillC,
+          borderRadius: BorderRadius.circular(capR(46)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              unlocked ? LucideIcons.award : LucideIcons.lock,
+              size: 19,
+              color: unlocked ? pal.bg : pal.muted,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                achievement.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  color: unlocked ? pal.bg : pal.muted,
+                  fontWeight: unlocked ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+            if (unlocked) Icon(LucideIcons.check, size: 16, color: pal.bg),
+          ],
+        ),
+      ),
     );
   }
 
