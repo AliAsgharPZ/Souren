@@ -1944,10 +1944,10 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                               color: pal.sel,
                               borderRadius: BorderRadius.circular(capR(48)),
                             ),
-                            child: const Text(
+                            child: Text(
                               'تلاش دوباره',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Color(0xFFF7F1E3), fontWeight: FontWeight.w800),
+                              style: TextStyle(color: pal.bg, fontWeight: FontWeight.w800),
                             ),
                           ),
                         ),
