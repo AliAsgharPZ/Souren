@@ -6894,14 +6894,6 @@ class _ShellState extends State<Shell> {
   // The former word catalogue tab is now the learner profile.
 
 
-  Widget _rowStatCards(String firstLabel, int firstValue, String secondLabel, int secondValue) => Row(
-    children: [
-      Expanded(child: _statCard(firstLabel, firstValue)),
-      const SizedBox(width: 10),
-      Expanded(child: _statCard(secondLabel, secondValue)),
-    ],
-  );
-
   Widget _arioProfile(Dictionary d) {
     final words = d.entries.where((e) => e.hasFa).length;
     final completed = arioCompletedLessons.length;
