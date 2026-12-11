@@ -2399,6 +2399,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   int arioLastLesson = 0;
   int arioQuizIndex = 0;
   int arioBestStreak = 0;
+  int arioCorrectStreak = 0;
   String? arioSelectedAnswer;
   bool? arioAnswerCorrect;
   String? _pendingWidgetAction;
@@ -7417,14 +7418,18 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       children: [
         Text('تمرین ${faNum(arioQuizIndex + 1)}', style: TextStyle(color: pal.muted, fontSize: 13)),
         const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
+        AnswerCelebration(
+          trigger: arioAnswerCorrect == true ? arioQuizIndex + 1 : 0,
+          streak: arioCorrectStreak,
+          accent: pal.accent, secondary: pal.sel, foreground: pal.ink, surface: pal.bg,
+          child: Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
           Text('برابر فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 14)),
           const SizedBox(height: 18),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800))),
             ArioWordAudioButton(wordId: current.ar, enabled: settings.soundEnabled, color: pal.sel),
           ]),
-        ])),
+        ]))),
         const SizedBox(height: 16),
         for (final choice in shuffledOptions)
           Padding(padding: const EdgeInsets.only(bottom: 9), child: Pressable(onTap: arioSelectedAnswer == null ? () {
@@ -7433,6 +7438,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             setState(() {
               arioSelectedAnswer = choice;
               arioAnswerCorrect = correct;
+              arioCorrectStreak = correct ? arioCorrectStreak + 1 : 0;
               arioLab.ensureWords([current.ar]);
               if (correct) { arioKnownWords.add(current.ar); arioReviewWords.remove(current.ar); arioLab.rateWord(current.ar, ArioReviewRating.good); }
               else { arioReviewWords.add(current.ar); arioLab.rateWord(current.ar, ArioReviewRating.again); }
