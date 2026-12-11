@@ -4491,9 +4491,8 @@ class _ShellState extends State<Shell> {
                     onTap: () => _pushPage(_categoriesPage(d)),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // Same height as the grid tiles: tile width is
-                        // (row - 14 spacing) / 2, height = width / 1.25.
-                        final tileH = ((constraints.maxWidth - 14) / 2) / 1.25;
+                        // Full-width card with the height of one square grid tile.
+                        final tileH = (constraints.maxWidth - 14) / 2;
                         return Container(
                           height: tileH,
                           decoration: BoxDecoration(
@@ -4534,7 +4533,7 @@ class _ShellState extends State<Shell> {
                                 ),
                               ),
                               Icon(
-                                LucideIcons.chevronLeft,
+                                LucideIcons.chevronRight,
                                 size: 17,
                                 color: pal.muted,
                               ),
