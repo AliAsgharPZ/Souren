@@ -31,8 +31,6 @@ open class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
-            .setMethodCallHandler { call, result ->
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/device")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -59,6 +57,8 @@ open class MainActivity : FlutterActivity() {
                 }
             }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
+            .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "secureRead" -> {
                         val key = call.argument<String>("key")
