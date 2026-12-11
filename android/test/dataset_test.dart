@@ -24,8 +24,27 @@ void main() {
     expect(byWord['أم']?.fa, ['مادر']);
     expect(byWord['بيت']?.fa, ['خانه']);
     expect(byWord['وقت']?.fa, ['هنگام', 'گاه']);
-    expect(dictionary.entries.every((entry) => entry.fa.isNotEmpty), isTrue);
     expect(byWord['حرکت']?.fa, ['جنبش']);
     expect(byWord['كتاب']?.concept, isNotEmpty);
+  });
+
+  test('every Arabic entry has a real, non-placeholder Persian equivalent', () async {
+    final dictionary = await Dictionary.load();
+    final placeholder = RegExp(
+      r'برابر فارسی ثبت نشده|ثبت نشده|نامشخص|ناموجود|placeholder',
+      caseSensitive: false,
+    );
+
+    expect(dictionary.entries, isNotEmpty);
+    expect(
+      dictionary.entries.every(
+        (entry) => entry.fa.isNotEmpty &&
+            entry.fa.every(
+              (meaning) =>
+                  meaning.trim().isNotEmpty && !placeholder.hasMatch(meaning),
+            ),
+      ),
+      isTrue,
+    );
   });
 }
