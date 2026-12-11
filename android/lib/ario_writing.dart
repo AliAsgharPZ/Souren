@@ -96,8 +96,6 @@ class _ArioWritingPageState extends State<ArioWritingPage> {
       appBar: AppBar(backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, title: const Text('فارسی‌نویسی و ادبیات')),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
         Text('مهارت‌های نوشتن و شناخت آرایه‌ها', style: TextStyle(color: widget.textColor, fontSize: 20, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Text('هر درس با آموزش آغاز می‌شود، با یادآوری ادامه پیدا می‌کند و با تمرین به پایان می‌رسد.', style: TextStyle(color: widget.mutedColor, height: 1.8)),
         const SizedBox(height: 14),
         Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)), child: Column(children: [
           Row(children: [Expanded(child: Text('پیشرفت این مسیر', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700))), Text('${_completed.length} از $total درس', style: TextStyle(color: widget.mutedColor, fontSize: 12))]),
@@ -108,7 +106,6 @@ class _ArioWritingPageState extends State<ArioWritingPage> {
         Card(color: widget.cardColor, elevation: 0, child: ListTile(
           leading: Icon(Icons.history_rounded, color: widget.selectedColor),
           title: Text('مرور پاسخ‌های دشوار', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
-          subtitle: Text(queued == 0 ? 'پاسخ نادرستی در صف مرور نیست.' : '$queued تمرین برای مرور ذخیره شده است.', style: TextStyle(color: widget.mutedColor)),
           trailing: Icon(Icons.chevron_left, color: widget.mutedColor), onTap: queued == 0 ? null : _openReview,
         )),
         const SizedBox(height: 14),
@@ -116,14 +113,12 @@ class _ArioWritingPageState extends State<ArioWritingPage> {
           Card(color: widget.cardColor, elevation: 0, margin: const EdgeInsets.only(bottom: 10), child: ExpansionTile(
             iconColor: widget.selectedColor, collapsedIconColor: widget.mutedColor,
             title: Text(course.title, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-            subtitle: Text(course.description, style: TextStyle(color: widget.mutedColor, height: 1.6)),
             childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
             children: [for (final unit in course.units) ExpansionTile(
               iconColor: widget.selectedColor, collapsedIconColor: widget.mutedColor,
               title: Text(unit.title, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
               children: [for (final lesson in unit.lessons) ListTile(
                 title: Text(lesson.title, style: TextStyle(color: widget.textColor)),
-                subtitle: Text(lesson.summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: widget.mutedColor)),
                 leading: Icon(_completed.contains(lesson.id) ? Icons.check_circle_rounded : Icons.menu_book_rounded, color: _completed.contains(lesson.id) ? widget.selectedColor : widget.mutedColor),
                 trailing: Icon(Icons.chevron_left, color: widget.mutedColor),
                 onTap: () => _openLesson(course, unit, lesson),
