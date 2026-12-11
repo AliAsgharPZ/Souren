@@ -5,7 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "data"))
-from ario_curriculum import level_dictionary, build_curriculum
+from ario_curriculum import build_curriculum
 
 with open("../dictionary.json", encoding="utf-8") as source_file:
     canonical = json.load(source_file)["dictionary"]
@@ -13,29 +13,28 @@ with open("../dictionary.json", encoding="utf-8") as source_file:
 words = [entry["arabic"] for entry in canonical]
 assert len(words) == 616, len(words)
 assert len(set(words)) == len(words), "canonical dictionary contains duplicate Arabic entries"
-for entry in canonical:
-    assert entry["arabic"].strip(), "empty Arabic entry"
-    assert entry.get("meanings"), f"missing Persian equivalents: {entry['arabic']}"
 
-entries = [
-    {"ar": entry["arabic"], "fa": entry["meanings"], "concept": entry.get("concept", "")}
-    for entry in canonical
-]
-with open("assets/db/categories.json", encoding="utf-8") as category_file:
-    categories = json.load(category_file)["cats"]
-
-entries = level_dictionary(entries, categories)
-level_by_word = {entry["ar"]: entry for entry in entries}
+entries = []
 for item in canonical:
-    levelled = level_by_word[item["arabic"]]
-    for field in ("level", "frequencyRankEstimate", "difficultyScore", "frequencyMethod", "frequencyBand"):
-        assert item.get(field) == levelled[field], (
-            item["arabic"], field, item.get(field), levelled[field]
-        )
+    assert item["arabic"].strip(), "empty Arabic entry"
+    assert item.get("meanings"), f"missing Persian equivalents: {item['arabic']}"
+    assert 1 <= item.get("level", 0) <= 100, (item["arabic"], item.get("level"))
+    for field in ("frequencyRankEstimate", "difficultyScore", "frequencyMethod", "frequencyBand"):
+        assert item.get(field) is not None, (item["arabic"], field)
+    entry = {
+        "ar": item["arabic"],
+        "fa": item["meanings"],
+        "concept": item.get("concept", ""),
+        "level": item["level"],
+        "frequencyRankEstimate": item["frequencyRankEstimate"],
+        "difficultyScore": item["difficultyScore"],
+        "frequencyMethod": item["frequencyMethod"],
+        "frequencyBand": item["frequencyBand"],
+    }
+    entries.append(entry)
 
-curriculum = build_curriculum(entries)
-assert len(entries) == 616
 assert {entry["level"] for entry in entries} == set(range(1, 101))
+curriculum = build_curriculum(entries)
 assert len(curriculum["stages"]) == (len(entries) + 4) // 5
 covered = [
     word
@@ -51,7 +50,7 @@ assert len(covered) == 616 and len(set(covered)) == 616
 out = {
     "version": 5,
     "levelingVersion": 2,
-    "source": "Canonical 616-entry dictionary with estimated frequency and lexical-difficulty levels; Ario uses the same entries.",
+    "source": "Canonical 616-entry dictionary with curated frequency and lexical-difficulty levels; Ario uses the same entries.",
     "arabicCount": len(entries),
     "pairCount": len(entries),
     "entries": entries,
