@@ -5941,12 +5941,20 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     if (current != null) await _refreshWidgetSnapshot(current);
   }
 
+  void _showArioReward(String title, int pointsBefore, int coinsBefore) {
+    final earnedPoints = arioGame.points - pointsBefore;
+    final earnedCoins = arioGame.coins - coinsBefore;
+    if (earnedPoints <= 0 && earnedCoins <= 0) return;
+    showTopBanner(context, title: title, message: '+${faNum(earnedPoints)} امتیاز · +${faNum(earnedCoins)} سکه');
+  }
+
   void _recordArioActivity({
     int lessons = 0,
     int answers = 0,
     int correctAnswers = 0,
     int topicAnswers = 0,
   }) {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       if (lessons > 0) arioGame.awardLesson(noMistakes: answers > 0 && correctAnswers >= answers);
       arioGame.recordActivity(
@@ -5961,10 +5969,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         completedLessons: arioCompletedLessons.length,
       );
     });
+    _showArioReward('پاداش فعالیت', pointsBefore, coinsBefore);
     _saveArioProgress();
   }
 
   void _recordArioGhostBattle(List<int> scoreTrack) {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       arioGame.recordGhostBattle(DateTime.now(), scoreTrack);
       arioGame.refreshAchievements(
@@ -5972,6 +5982,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         completedLessons: arioCompletedLessons.length,
       );
     });
+    _showArioReward('پاداش نبرد شبح', pointsBefore, coinsBefore);
     _saveArioProgress();
   }
 
@@ -6540,6 +6551,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         await _saveArioProgress();
       },
       onComplete: () async {
+        final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
         setState(() {
           arioCompletedLessons.add(lesson);
           arioKnownWords.addAll(words.map((e) => e.ar));
@@ -6548,6 +6560,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           arioGame.awardLesson(noMistakes: lessonNoMistakes);
           arioGame.refreshAchievements(knownWords: arioKnownWords.length, completedLessons: arioCompletedLessons.length);
         });
+        _showArioReward('پاداش درس', pointsBefore, coinsBefore);
         await _saveArioProgress();
       },
     ));
@@ -6566,6 +6579,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       exercisePool: pool,
       exercises: const <ArioExercisePlan>[],
       onResult: (reviewed, missed) async {
+        final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
         setState(() {
           arioGame.awardReview();
           arioReviewWords.removeAll(reviewed.difference(missed));
@@ -6583,6 +6597,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
           );
         });
+        _showArioReward('پاداش مرور', pointsBefore, coinsBefore);
         await _saveArioProgress();
       },
       onComplete: () async {},
@@ -6590,6 +6605,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   Future<void> _completeArioWritingLesson(String lessonId, Set<String> reviewed, Set<String> missed) async {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       arioCompletedWritingLessons.add(lessonId);
       arioGame.recordActivity(
@@ -6612,10 +6628,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         }
       }
     });
+    _showArioReward('پاداش درس', pointsBefore, coinsBefore);
     await _saveArioProgress();
   }
 
   Future<void> _completeArioWritingReview(Set<String> reviewed, Set<String> missed) async {
+    final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       for (final id in reviewed) {
         if (missed.contains(id)) {
@@ -6635,6 +6653,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
       );
     });
+    _showArioReward('پاداش مرور', pointsBefore, coinsBefore);
     await _saveArioProgress();
   }
 
@@ -7102,7 +7121,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       entries: _arioLabReviewEntries(d),
       reviewState: arioLab,
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating),
-      onFinished: () { setState(() => arioGame.awardReview()); _saveArioProgress(); },
+      onFinished: () { final pointsBefore = arioGame.points, coinsBefore = arioGame.coins; setState(() => arioGame.awardReview()); _showArioReward('پاداش مرور', pointsBefore, coinsBefore); _saveArioProgress(); },
       backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
@@ -7117,7 +7136,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     _open(ArioLabFlashcardsPage(
       entries: _arioLabDictionary(d),
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating, flashcard: true),
-      onFinished: () { setState(() => arioGame.awardReview()); _saveArioProgress(); },
+      onFinished: () { final pointsBefore = arioGame.points, coinsBefore = arioGame.coins; setState(() => arioGame.awardReview()); _showArioReward('پاداش مرور', pointsBefore, coinsBefore); _saveArioProgress(); },
       backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
