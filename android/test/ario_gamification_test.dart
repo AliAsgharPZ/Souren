@@ -150,7 +150,9 @@ void main() {
       });
 
       expect(state.bestBattleScore, 12);
-      expect(state.battleBestTrack, [12]);
+      expect(state.battleBestTrack, [1, 2, 9]);
+      state.recordGhostBattle(DateTime(2026, 11, 15), [1, 2, 3, 10]);
+      expect(state.battleBestTrack, [1, 2, 3, 10]);
       expect(state.recordFor(DateTime(2026, 11, 14)).battleAttempts, 3);
       expect(state.recordFor(DateTime(2026, 11, 14)).battleBest, 9);
       expect(state.unlockedAchievements, {'ghost-battle-ten'});
