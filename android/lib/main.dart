@@ -6926,6 +6926,13 @@ class _LexiconPageState extends State<LexiconPage> {
   static const double _headerH = 40;
   static const double _rowH = 51;
 
+  static const List<String> _alphabet = <String>[
+    'ا', 'ب', 'پ', 'ت', 'ث', 'ج', 'چ', 'ح',
+    'خ', 'د', 'ذ', 'ر', 'ز', 'ژ', 'س', 'ش',
+    'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق',
+    'ک', 'گ', 'ل', 'م', 'ن', 'و', 'ه', 'ی',
+  ];
+
   late final List<String> _letters;
   late final Map<String, double> _offsets;
   late final List<Object> _items; // String = letter header, Entry = row
@@ -6935,24 +6942,41 @@ class _LexiconPageState extends State<LexiconPage> {
   @override
   void initState() {
     super.initState();
-    final entries = [...widget.dict.entries]
-      ..sort((a, b) => a.ar.compareTo(b.ar));
-    _letters = [];
+    _letters = _alphabet;
     _offsets = {};
     _items = [];
+
+    final grouped = <String, List<Entry>>{
+      for (final letter in _letters) letter: <Entry>[],
+    };
+
+    for (final entry in widget.dict.entries) {
+      final normalized = entry.ar
+          .trim()
+          .replaceAll('ي', 'ی')
+          .replaceAll('ك', 'ک')
+          .replaceAll(RegExp(r'^[آأإٱ]'), 'ا');
+
+      if (normalized.isEmpty) continue;
+
+      final letter = normalized.substring(0, 1);
+      grouped[letter]?.add(entry);
+    }
+
     var offset = 0.0;
-    String? cur;
-    for (final e in entries) {
-      final c = e.ar.isEmpty ? '' : e.ar[0];
-      if (c.isNotEmpty && c != cur) {
-        cur = c;
-        if (!_letters.contains(c)) _letters.add(c);
-        _offsets[c] = offset;
-        _items.add(c);
-        offset += _headerH;
+
+    for (final letter in _letters) {
+      final section = grouped[letter]!
+        ..sort((a, b) => a.ar.compareTo(b.ar));
+
+      _offsets[letter] = offset;
+      _items.add(letter);
+      offset += _headerH;
+
+      for (final entry in section) {
+        _items.add(entry);
+        offset += _rowH;
       }
-      _items.add(e);
-      offset += _rowH;
     }
   }
 
@@ -6969,22 +6993,22 @@ class _LexiconPageState extends State<LexiconPage> {
     if (animate) {
       _scroll.animateTo(
         target,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
+        duration: Motion.slow,
+        curve: Motion.spring,
       );
     } else {
       _scroll.jumpTo(target);
     }
   }
 
-  void _railAt(double dy, double height) {
+  void _railAt(double dy, double height, {bool animate = false}) {
     if (_letters.isEmpty || height <= 0) return;
     final slot = height / _letters.length;
     var idx = (dy / slot).floor().clamp(0, _letters.length - 1);
     final letter = _letters[idx];
     if (letter != _railLetter) {
       _railLetter = letter;
-      _jumpTo(letter, animate: false);
+      _jumpTo(letter, animate: animate);
     }
   }
 
@@ -7001,7 +7025,11 @@ class _LexiconPageState extends State<LexiconPage> {
               builder: (context, c) {
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => _railAt(d.localPosition.dy, c.maxHeight),
+                  onTapDown: (d) => _railAt(
+                    d.localPosition.dy,
+                    c.maxHeight,
+                    animate: true,
+                  ),
                   onVerticalDragStart: (d) =>
                       _railAt(d.localPosition.dy, c.maxHeight),
                   onVerticalDragUpdate: (d) =>

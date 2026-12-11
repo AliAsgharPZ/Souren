@@ -1,9 +1,9 @@
 {
- "version": 4,
+ "version": 5,
  "levelingVersion": 1,
- "source": "Canonical 552-entry dictionary with estimated frequency and lexical-difficulty levels; Ario uses the same entries.",
- "arabicCount": 552,
- "pairCount": 552,
+ "source": "Canonical 582-entry dictionary with estimated frequency and lexical-difficulty levels; all 32 Persian letters are represented; Ario uses the same entries.",
+ "arabicCount": 582,
+ "pairCount": 582,
  "entries": [
   {
    "ar": "ابتدا",
@@ -6771,6 +6771,36 @@
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج",
    "level": 54
-  }
+  },
+{"ar":"پاداش","fa":["جایزه","مزد"],"concept":"","frequencyRankEstimate":1400,"difficultyScore":35,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":60},
+{"ar":"پایدار","fa":["ماندگار","استوار"],"concept":"","frequencyRankEstimate":1000,"difficultyScore":34,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":58},
+{"ar":"پیکر","fa":["تن","کالبد"],"concept":"","frequencyRankEstimate":1800,"difficultyScore":39,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":54},
+{"ar":"پناه","fa":["جای امن","پشتیبانی"],"concept":"","frequencyRankEstimate":1250,"difficultyScore":32,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":60},
+{"ar":"چابک","fa":["چالاک","زرنگ"],"concept":"","frequencyRankEstimate":1800,"difficultyScore":40,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":55},
+{"ar":"چاره","fa":["راه‌حل","راه گریز"],"concept":"","frequencyRankEstimate":1100,"difficultyScore":34,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":60},
+{"ar":"چشمه","fa":["سرچشمهٔ آب"],"concept":"","frequencyRankEstimate":900,"difficultyScore":31,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":62},
+{"ar":"چکیده","fa":["گزیده","خلاصه"],"concept":"","frequencyRankEstimate":1600,"difficultyScore":38,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":55},
+{"ar":"ژاله","fa":["شبنم"],"concept":"","frequencyRankEstimate":3000,"difficultyScore":50,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":45},
+{"ar":"ژرف","fa":["عمیق"],"concept":"","frequencyRankEstimate":2200,"difficultyScore":46,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":48},
+{"ar":"ژرفا","fa":["عمق"],"concept":"","frequencyRankEstimate":2600,"difficultyScore":48,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":47},
+{"ar":"ژرف‌نگری","fa":["بررسی عمیق و دقیق"],"concept":"","frequencyRankEstimate":5000,"difficultyScore":60,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":35},
+{"ar":"گام","fa":["قدم","مرحله"],"concept":"","frequencyRankEstimate":900,"difficultyScore":30,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":65},
+{"ar":"گفتار","fa":["سخن","گفت‌وگو"],"concept":"","frequencyRankEstimate":1100,"difficultyScore":34,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":60},
+{"ar":"گنج","fa":["دارایی ارزشمند پنهان"],"concept":"","frequencyRankEstimate":1200,"difficultyScore":33,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":60},
+{"ar":"گوارا","fa":["خوشایند","دلپذیر"],"concept":"","frequencyRankEstimate":1800,"difficultyScore":38,"frequencyMethod":"lexical_estimate","frequencyBand":"میانه","level":54},
+{"ar":"لاله","fa":["گل لاله"],"concept":"","frequencyRankEstimate":900,"difficultyScore":30,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":65},
+{"ar":"لبخند","fa":["خندهٔ آرام"],"concept":"","frequencyRankEstimate":600,"difficultyScore":28,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":70},
+{"ar":"واژه","fa":["کلمه"],"concept":"","frequencyRankEstimate":300,"difficultyScore":20,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":85},
+{"ar":"ورزش","fa":["فعالیت بدنی"],"concept":"","frequencyRankEstimate":450,"difficultyScore":22,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":80},
+{"ar":"وضعیت","fa":["حالت","شرایط"],"concept":"","frequencyRankEstimate":300,"difficultyScore":22,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":85},
+{"ar":"وفاداری","fa":["پایبندی","یکرنگی"],"concept":"","frequencyRankEstimate":1200,"difficultyScore":36,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":60},
+{"ar":"هنر","fa":["توانایی آفرینش اثر زیبا"],"concept":"","frequencyRankEstimate":300,"difficultyScore":20,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":85},
+{"ar":"همراه","fa":["هم‌قدم","هم‌سفر"],"concept":"","frequencyRankEstimate":250,"difficultyScore":20,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":88},
+{"ar":"هنگام","fa":["زمان"],"concept":"","frequencyRankEstimate":500,"difficultyScore":23,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":80},
+{"ar":"هوشمند","fa":["باهوش","خردمند"],"concept":"","frequencyRankEstimate":700,"difficultyScore":28,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":75},
+{"ar":"یاد","fa":["خاطره","به‌یادآوری"],"concept":"","frequencyRankEstimate":200,"difficultyScore":18,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":90},
+{"ar":"یار","fa":["دوست","همراه"],"concept":"","frequencyRankEstimate":500,"difficultyScore":23,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":80},
+{"ar":"یاری","fa":["کمک","پشتیبانی"],"concept":"","frequencyRankEstimate":600,"difficultyScore":24,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":78},
+{"ar":"یکتا","fa":["بی‌همتا","یگانه"],"concept":"","frequencyRankEstimate":1000,"difficultyScore":30,"frequencyMethod":"lexical_estimate","frequencyBand":"رایج","level":68}
  ]
 }
