@@ -2253,6 +2253,7 @@ class _ShellState extends State<Shell> {
   double _indWidth = 0;
   String query = '';
   int _homeCollection = 0; // words, proverbs, poets, books
+  bool _homeCollectionMenuOpen = false;
   Future<List<Map<String, dynamic>>>? _homePoets;
   Future<List<Map<String, dynamic>>>? _homePoems;
   Future<List<Map<String, dynamic>>>? _homeBooks;
@@ -3022,11 +3023,29 @@ class _ShellState extends State<Shell> {
                                   _homeCollectionHeader(),
                                   const SizedBox(height: 6),
                                   Expanded(
-                                    child: KeyedSubtree(
-                                      key: ValueKey(
-                                        'home-$_homeCollection-$_searchFocused',
+                                    child: AnimatedSwitcher(
+                                      duration: Motion.slow,
+                                      switchInCurve: Motion.spring,
+                                      switchOutCurve: Motion.spring,
+                                      transitionBuilder: (child, animation) {
+                                        final position = Tween<Offset>(
+                                          begin: const Offset(0.10, 0),
+                                          end: Offset.zero,
+                                        ).animate(CurvedAnimation(
+                                          parent: animation,
+                                          curve: Motion.spring,
+                                        ));
+                                        return SlideTransition(
+                                          position: position,
+                                          child: child,
+                                        );
+                                      },
+                                      child: KeyedSubtree(
+                                        key: ValueKey(
+                                          'home-$_homeCollection-$_searchFocused',
+                                        ),
+                                        child: _homeCollectionView(d, results),
                                       ),
-                                      child: _homeCollectionView(d, results),
                                     ),
                                   ),
                                 ],
@@ -3178,117 +3197,141 @@ class _ShellState extends State<Shell> {
       Symbols.person_rounded,
       Symbols.menu_book_rounded,
     ];
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 8),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(pal.cardC),
-        elevation: const WidgetStatePropertyAll(12),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(capR(54)),
-            side: BorderSide(color: pal.div),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Pressable(
+          onTap: () => setState(
+            () => _homeCollectionMenuOpen = !_homeCollectionMenuOpen,
           ),
-        ),
-      ),
-      menuChildren: [
-        for (var i = 0; i < labels.length; i++)
-          MenuItemButton(
-            onPressed: () {
-              setState(() {
-                _homeCollection = i;
-                if (i == 2) {
-                  _homePoets = _loadHomePoets();
-                } else if (i == 3) {
-                  _homeBooks = GanjoorData.bookCatalog();
-                }
-              });
-            },
-            style: ButtonStyle(
-              minimumSize: const WidgetStatePropertyAll(Size(190, 48)),
-              padding: const WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: 12),
-              ),
-              backgroundColor: WidgetStatePropertyAll(
-                i == _homeCollection ? pal.pillC : Colors.transparent,
-              ),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(capR(46)),
-                ),
-              ),
-            ),
-            child: SizedBox(
-              width: 190,
-              height: 48,
-              child: Row(
-                textDirection: TextDirection.rtl,
-                children: [
-                  Icon(
-                    icons[i],
-                    size: 19,
-                    color: i == _homeCollection ? pal.sel : pal.muted,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      labels[i],
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: i == _homeCollection ? pal.ink : pal.muted,
-                        fontSize: 13.5,
-                        fontWeight: i == _homeCollection
-                            ? FontWeight.w800
-                            : FontWeight.w500,
-                      ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Expanded(
+                  child: Text(
+                    labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: pal.ink,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (i == _homeCollection) ...[
-                    const SizedBox(width: 8),
-                    Icon(Symbols.check_rounded, size: 18, color: pal.sel),
-                  ],
-                ],
-              ),
-            ),
-          ),
-      ],
-      builder: (context, controller, child) => Pressable(
-        onTap: () => controller.isOpen ? controller.close() : controller.open(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(
-            textDirection: TextDirection.rtl,
-            children: [
-              Expanded(
-                child: Text(
-                  labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    color: pal.ink,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                ),
+                const SizedBox(width: 10),
+                AnimatedRotation(
+                  turns: _homeCollectionMenuOpen ? 0.5 : 0,
+                  duration: Motion.base,
+                  curve: Motion.spring,
+                  child: Icon(
+                    Symbols.expand_more_rounded,
+                    size: 20,
+                    color: pal.muted,
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              AnimatedRotation(
-                turns: controller.isOpen ? 0.5 : 0,
-                duration: Motion.fast,
-                curve: Motion.curve,
-                child: Icon(
-                  Symbols.expand_more_rounded,
-                  size: 20,
-                  color: pal.muted,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+        ClipRect(
+          child: AnimatedSize(
+            duration: Motion.slow,
+            curve: Motion.spring,
+            alignment: Alignment.topCenter,
+            child: _homeCollectionMenuOpen
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 6),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: pal.cardC,
+                        borderRadius: BorderRadius.circular(capR(54)),
+                        border: Border.all(color: pal.div),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < labels.length; i++)
+                            Pressable(
+                              onTap: () {
+                                setState(() {
+                                  _homeCollection = i;
+                                  _homeCollectionMenuOpen = false;
+                                  if (i == 2) {
+                                    _homePoets = _loadHomePoets();
+                                  } else if (i == 3) {
+                                    _homeBooks = GanjoorData.bookCatalog();
+                                  }
+                                });
+                              },
+                              child: AnimatedContainer(
+                                duration: Motion.base,
+                                curve: Motion.spring,
+                                width: double.infinity,
+                                height: 48,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i == _homeCollection
+                                      ? pal.pillC
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    capR(46),
+                                  ),
+                                ),
+                                child: Row(
+                                  textDirection: TextDirection.rtl,
+                                  children: [
+                                    Icon(
+                                      icons[i],
+                                      size: 19,
+                                      color: i == _homeCollection
+                                          ? pal.sel
+                                          : pal.muted,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        labels[i],
+                                        textDirection: TextDirection.rtl,
+                                        textAlign: TextAlign.right,
+                                        style: TextStyle(
+                                          color: i == _homeCollection
+                                              ? pal.ink
+                                              : pal.muted,
+                                          fontSize: 13.5,
+                                          fontWeight: i == _homeCollection
+                                              ? FontWeight.w800
+                                              : FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    if (i == _homeCollection) ...[
+                                      const SizedBox(width: 8),
+                                      Icon(
+                                        Symbols.check_rounded,
+                                        size: 18,
+                                        color: pal.sel,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ),
+      ],
     );
   }
 
