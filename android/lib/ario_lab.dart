@@ -1,9 +1,23 @@
 import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'lucide.dart';
+import 'scroll_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
+
+
+Widget _arioLabHeader(String title, Color color) => SizedBox(
+  height: 56,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    child: Row(children: [
+      Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w700))),
+      ArioLabBackAction(color: color),
+    ]),
+  ),
+);
 
 typedef ArioLabRatedCallback = Future<void> Function(String wordId, ArioReviewRating rating);
 
@@ -171,8 +185,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: Text(widget.title), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
-        body: SafeArea(
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader(widget.title, widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
@@ -251,7 +264,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -291,8 +304,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('مرور هوشمند'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
-        body: SafeArea(
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('مرور هوشمند', widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
@@ -347,7 +359,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -388,8 +400,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('فلش‌کارت واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
-        body: SafeArea(
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('فلش‌کارت واژگان', widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
@@ -445,7 +456,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -477,8 +488,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('کاوشگر واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
-        body: SafeArea(
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('کاوشگر واژگان', widget.textColor), body: SafeArea(
           child: Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
@@ -515,7 +525,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
               ),
             ),
           ]),
-        ),
+        )),
       ),
     );
   }
