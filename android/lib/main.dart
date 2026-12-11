@@ -5241,8 +5241,48 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     Text('نمایهٔ شخصی', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: pal.ink)),
                     const SizedBox(height: 4),
                     Text('پیکرک مشترک سورن و آریو', style: TextStyle(color: pal.muted, fontSize: 12.5)),
-                    const SizedBox(height: 3),
-                    Text('اطلاعات فقط روی همین دستگاه نگهداری می‌شوند.', style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.6)),
+                    const SizedBox(height: 8),
+                    Pressable(
+                      onTap: accountBusy ? null : _showAccountDialog,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: pal.pillC,
+                          borderRadius: BorderRadius.circular(capR(34)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              accountUser == null ? LucideIcons.userRound : LucideIcons.badgeCheck,
+                              size: 15,
+                              color: accountUser == null ? pal.muted : pal.sel,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                accountBusy
+                                    ? 'در حال بررسی حساب…'
+                                    : accountUser == null
+                                        ? 'ورود یا ساخت حساب'
+                                        : (accountUser?['email']?.toString() ??
+                                            accountUser?['username']?.toString() ??
+                                            'حساب مشترک متصل است'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: accountUser == null ? pal.ink : pal.sel,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(LucideIcons.arrowLeft, size: 13, color: pal.muted),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 )),
                 IconButton(
