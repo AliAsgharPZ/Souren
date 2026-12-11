@@ -6948,13 +6948,63 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('نمایه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        profileSurface(
-          Column(children: [
-            CircleAvatar(radius: 30, backgroundColor: _arioAvatarColor(arioGame.avatarTone), child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 28)),
-            const SizedBox(height: 10),
-            Text(accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
-          ]),
-          padding: const EdgeInsets.all(20),
+        ClipPath(
+          clipper: const _NinetyPercentRoundClipper(),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: pal.cardC,
+              border: Border.all(color: pal.div),
+            ),
+            child: Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Pressable(
+                  onTap: () => _open(_arioAvatarPicker()),
+                  child: CircleAvatar(
+                    radius: 34,
+                    backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                    child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری',
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'آواتار مشترک سورن و آریو',
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: pal.muted, fontSize: 12.5),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'اطلاعات فقط روی همین دستگاه نگهداری می‌شوند.',
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.6),
+                      ),
+                    ],
+                  ),
+                ),
+                Pressable(
+                  onTap: () => _open(_arioAvatarPicker()),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         Row(children: [
