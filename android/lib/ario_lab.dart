@@ -402,14 +402,16 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
 class ArioLabFlashcardsPage extends StatefulWidget {
   final List<Entry> entries;
   final ArioLabRatedCallback onRated;
+  final VoidCallback? onFinished;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabFlashcardsPage({super.key, required this.entries, required this.onRated, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabFlashcardsPage({super.key, required this.entries, required this.onRated, this.onFinished, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabFlashcardsPage> createState() => _ArioLabFlashcardsPageState();
 }
 
 class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
   late final List<Entry> _order = [...widget.entries]..shuffle(math.Random());
+  final Set<String> _ratedThisRound = <String>{};
   int _index = 0;
   bool _revealed = false;
   Entry? get _current => _order.isEmpty ? null : _order[_index % _order.length];
@@ -430,7 +432,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
               else ...[
                 Row(children: [
                   Expanded(child: Text('کارت ${_index % _order.length + 1} از ${_order.length}', style: TextStyle(color: widget.mutedColor, fontWeight: FontWeight.w700))),
-                  TextButton.icon(onPressed: () => setState(() { _order.shuffle(math.Random()); _index = 0; _revealed = false; }), icon: Icon(Icons.shuffle, color: widget.selectedColor, size: 18), label: Text('درهم‌ریزی', style: TextStyle(color: widget.selectedColor))),
+                  TextButton.icon(onPressed: () => setState(() { _order.shuffle(math.Random()); _index = 0; _revealed = false; _ratedThisRound.clear(); }), icon: Icon(Icons.shuffle, color: widget.selectedColor, size: 18), label: Text('درهم‌ریزی', style: TextStyle(color: widget.selectedColor))),
                 ]),
                 const SizedBox(height: 10),
                 InkWell(
@@ -462,9 +464,9 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
                 const SizedBox(height: 14),
                 if (_revealed)
                   Row(children: [
-                    Expanded(child: OutlinedButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.again); if (mounted) setState(() { _index++; _revealed = false; }); }, style: OutlinedButton.styleFrom(foregroundColor: widget.accentColor, side: BorderSide(color: widget.accentColor)), child: const Text('نیاز به تمرین'))),
+                    Expanded(child: OutlinedButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.again); if (mounted) setState(() { _ratedThisRound.add(entry.ar); _index++; _revealed = false; }); if (_ratedThisRound.length == _order.length) { _ratedThisRound.clear(); widget.onFinished?.call(); } }, style: OutlinedButton.styleFrom(foregroundColor: widget.accentColor, side: BorderSide(color: widget.accentColor)), child: const Text('نیاز به تمرین'))),
                     const SizedBox(width: 9),
-                    Expanded(child: FilledButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.easy); if (mounted) setState(() { _index++; _revealed = false; }); }, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor), child: const Text('بلدم'))),
+                    Expanded(child: FilledButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.easy); if (mounted) setState(() { _ratedThisRound.add(entry.ar); _index++; _revealed = false; }); if (_ratedThisRound.length == _order.length) { _ratedThisRound.clear(); widget.onFinished?.call(); } }, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor), child: const Text('بلدم'))),
                   ])
                 else
                   OutlinedButton(onPressed: () => setState(() => _revealed = true), style: OutlinedButton.styleFrom(foregroundColor: widget.textColor, side: BorderSide(color: widget.dividerColor), padding: const EdgeInsets.symmetric(vertical: 13)), child: const Text('نمایش پاسخ')),
