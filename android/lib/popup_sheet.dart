@@ -45,7 +45,7 @@ class _PopupSheetFrameState extends State<PopupSheetFrame> {
     super.didChangeDependencies();
     final nextAnimation = ModalRoute.of(context)?.animation;
     if (identical(nextAnimation, _routeAnimation)) return;
-    _routeAnimation?.removeStatusListener(_onRouteAnimation);
+    _routeAnimation?.removeStatusListener(_routeAnimationStatusChanged);
     _routeAnimation = nextAnimation;
     _routeAnimation?.addStatusListener(_routeAnimationStatusChanged);
     _onRouteAnimation();
