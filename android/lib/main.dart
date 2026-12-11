@@ -5794,17 +5794,18 @@ class _ShellState extends State<Shell> {
                             width: 64,
                             height: 64,
                             child: _arioPathStageNode(
-                              stage: stages[currentLesson + i],
                               index: currentLesson + i,
                               isCompleted: arioCompletedLessons.contains(currentLesson + i),
                               isCurrent: currentLesson + i == currentLesson &&
                                   !arioCompletedLessons.contains(currentLesson + i),
-                              onTap: () => _openArioLesson(d, currentLesson + i),
+                              onTap: arioCompletedLessons.contains(currentLesson + i) || currentLesson + i == currentLesson
+                                  ? () => _openArioLesson(d, currentLesson + i)
+                                  : null,
                             ),
                           ),
                         for (var i = 0; i < visibleCount; i++)
                           Positioned(
-                            left: (width * pathFractions[i] - 72).clamp(0.0, width - 144),
+                            left: (width * pathFractions[i] - 72).clamp(0.0, width - 144).toDouble(),
                             top: pathY[i] + 34,
                             width: 144,
                             height: 38,
@@ -5923,7 +5924,6 @@ class _ShellState extends State<Shell> {
   }
 
   Widget _arioPathStageNode({
-    required ArioStagePlan stage,
     required int index,
     required bool isCompleted,
     required bool isCurrent,
