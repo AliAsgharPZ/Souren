@@ -6515,8 +6515,6 @@ class _ShellState extends State<Shell> {
   }
 
   Widget _arioWorkshop(Dictionary d) {
-    final reviewIds = {...arioKnownWords, ...arioReviewWords};
-    final dueReviewCount = arioLab.dueWordIds(reviewIds).length;
     return _arioPageShell('کارگاه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
@@ -6529,7 +6527,7 @@ class _ShellState extends State<Shell> {
               padding: const EdgeInsets.all(17),
               decoration: BoxDecoration(
                 color: pal.cardC,
-                borderRadius: BorderRadius.circular(capR(84)),
+                borderRadius: BorderRadius.circular(capR(92)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(textDirection: TextDirection.rtl, children: [
