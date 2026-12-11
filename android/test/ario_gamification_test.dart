@@ -37,40 +37,32 @@ void main() {
   });
 
   group('Daily missions and offline records', () {
-    test('daily missions reflect lesson, practice and Daily Boss progress', () {
+    test('daily missions reflect lesson, practice and Ghost Battle progress', () {
       final state = ArioGamificationState();
       final today = DateTime(2026, 11, 15);
       state.recordActivity(today, lessons: 1, answers: 3, correctAnswers: 2);
-      state.recordDailyBoss(today, 7);
+      state.recordGhostBattle(today, [7]);
 
       final missions = state.dailyMissions(today);
-      expect(missions.map((item) => item.id), ['lesson', 'practice', 'boss']);
+      expect(missions.map((item) => item.id), ['lesson', 'practice', 'ghost-battle']);
       expect(missions.map((item) => item.complete), [true, false, true]);
       expect(state.completedDailyMissionsFor(today), 2);
-      expect(state.recordFor(today).dailyBossBest, 7);
+      expect(state.recordFor(today).battleBest, 7);
     });
 
-    test('Daily Boss keeps daily and all-time personal bests', () {
+    test('Ghost Battle keeps the best personal run and grants its reward', () {
       final state = ArioGamificationState();
-      state.recordDailyBoss(DateTime(2026, 11, 14), 9);
-      state.recordDailyBoss(DateTime(2026, 11, 14), 6);
-      state.recordDailyBoss(DateTime(2026, 11, 15), 12);
+      state.recordGhostBattle(DateTime(2026, 11, 14), [1, 1, 2, 9]);
+      state.recordGhostBattle(DateTime(2026, 11, 14), [1, 2, 2, 6]);
+      state.recordGhostBattle(DateTime(2026, 11, 15), [1, 2, 3, 12]);
 
-      expect(state.recordFor(DateTime(2026, 11, 14)).bossAttempts, 2);
-      expect(state.recordFor(DateTime(2026, 11, 14)).dailyBossBest, 9);
-      expect(state.recordFor(DateTime(2026, 11, 15)).dailyBossBest, 12);
-      expect(state.bestDailyBossScore, 12);
-    });
-
-    test('ghost challenge stores only a better local personal run', () {
-      final state = ArioGamificationState();
-      state.recordGhostRun(DateTime(2026, 11, 14), [1, 1, 2, 3]);
-      state.recordGhostRun(DateTime(2026, 11, 15), [1, 2, 2]);
-
-      expect(state.bestGhostScore, 3);
-      expect(state.ghostBestTrack, [1, 1, 2, 3]);
-      expect(state.recordFor(DateTime(2026, 11, 14)).ghostAttempts, 1);
-      expect(state.recordFor(DateTime(2026, 11, 15)).ghostAttempts, 1);
+      expect(state.recordFor(DateTime(2026, 11, 14)).battleAttempts, 2);
+      expect(state.recordFor(DateTime(2026, 11, 14)).battleBest, 9);
+      expect(state.recordFor(DateTime(2026, 11, 15)).battleBest, 12);
+      expect(state.bestBattleScore, 12);
+      expect(state.battleBestTrack, [1, 2, 3, 12]);
+      expect(state.points, 60);
+      expect(state.coins, 30);
     });
 
     test('topic practice is counted separately and can unlock an achievement', () {
@@ -88,7 +80,7 @@ void main() {
       final state = ArioGamificationState();
       state.recordActivity(DateTime(2026, 11, 2), lessons: 1, answers: 4, correctAnswers: 3);
       state.recordActivity(DateTime(2026, 11, 8), answers: 3, correctAnswers: 2);
-      state.recordDailyBoss(DateTime(2026, 11, 8), 8);
+      state.recordGhostBattle(DateTime(2026, 11, 8), [8]);
       state.recordActivity(DateTime(2026, 10, 31), lessons: 5, answers: 8, correctAnswers: 5);
 
       final week = state.weeklySummary(DateTime(2026, 11, 8));
@@ -98,7 +90,7 @@ void main() {
       expect(week.answers, 7);
       expect(week.correctAnswers, 5);
       expect(week.activeDays, 2);
-      expect(week.bestBossScore, 8);
+      expect(week.bestBattleScore, 8);
       expect(month.lessons, 1);
       expect(month.answers, 7);
       expect(month.activeDays, 2);
@@ -122,8 +114,8 @@ void main() {
     test('gamification state round-trips without losing personal progress', () {
       final state = ArioGamificationState();
       state.recordActivity(DateTime(2026, 11, 14), lessons: 2, answers: 9, correctAnswers: 7, topicAnswers: 3);
-      state.recordDailyBoss(DateTime(2026, 11, 14), 11);
-      state.recordGhostRun(DateTime(2026, 11, 14), [1, 2, 3, 4]);
+      state.recordGhostBattle(DateTime(2026, 11, 14), [1, 2, 3, 11]);
+      state.recordGhostBattle(DateTime(2026, 11, 14), [1, 2, 3, 4]);
       state.setAvatar('explorer', 2);
       state.refreshAchievements(knownWords: 55);
 
@@ -131,13 +123,14 @@ void main() {
 
       expect(restored.lastActiveDay, '2026-11-14');
       expect(restored.currentStreak, 1);
-      expect(restored.bestDailyBossScore, 11);
-      expect(restored.bestGhostScore, 4);
-      expect(restored.ghostBestTrack, [1, 2, 3, 4]);
+      expect(restored.bestBattleScore, 11);
+      expect(restored.battleBestTrack, [1, 2, 3, 11]);
+      expect(restored.points, 40);
+      expect(restored.coins, 20);
       expect(restored.avatarId, 'explorer');
       expect(restored.avatarTone, 2);
       expect(restored.recordFor(DateTime(2026, 11, 14)).topicAnswers, 3);
-      expect(restored.unlockedAchievements, containsAll(['first-lesson', 'fifty-words', 'daily-boss-ten']));
+      expect(restored.unlockedAchievements, containsAll(['first-lesson', 'fifty-words', 'ghost-battle-ten']));
     });
 
     test('unknown avatar ids fall back safely and tone is clamped', () {
