@@ -5742,8 +5742,16 @@ class _ShellState extends State<Shell> {
     final currentLesson = _nextArioLesson(lessonCount);
     final completed = arioCompletedLessons.length;
     final visibleCount = (lessonCount - currentLesson).clamp(0, 7).toInt();
-    final pathFractions = <double>[.78, .50, .22, .50, .78, .50, .22];
-    final pathY = List<double>.generate(visibleCount, (i) => 42 + i * 112.0);
+    // Stable pseudo-random positions: the nodes stay inside the central half
+    // and do not jump around when the page rebuilds.
+    final pathFractions = List<double>.generate(visibleCount, (i) {
+      var seed = (i + 17) * 1103515245 + 12345;
+      seed = (seed ^ (seed >> 11)) * 2654435761;
+      final normalized = (seed & 0x7fffffff) / 0x7fffffff;
+      return .25 + normalized * .50;
+    });
+    const pathStep = 112.0;
+    final pathY = List<double>.generate(visibleCount, (i) => 42 + i * pathStep);
     return _arioPageShell(
       'آریو',
       edgeFade(
@@ -9440,7 +9448,22 @@ class _ArioLearningPathPainter extends CustomPainter {
       final previous = points[i - 1];
       final next = points[i];
       final middleY = (previous.dy + next.dy) / 2;
-      path.cubicTo(previous.dx, middleY, next.dx, middleY, next.dx, next.dy);
+      // Alternate stable straight and curved links for a varied winding trail.
+      final bendSeed = (i * 1664525 + 1013904223) & 0x7fffffff;
+      if (bendSeed % 3 == 0) {
+        path.lineTo(next.dx, next.dy);
+      } else {
+        final bend = (bendSeed % 2 == 0 ? 1.0 : -1.0) *
+            (size.width * (.08 + (bendSeed % 13) / 100));
+        path.cubicTo(
+          previous.dx + bend,
+          middleY - 18,
+          next.dx - bend,
+          middleY + 18,
+          next.dx,
+          next.dy,
+        );
+      }
     }
     canvas.drawPath(path, paint);
   }
