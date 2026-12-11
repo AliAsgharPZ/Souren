@@ -5985,8 +5985,8 @@ class _ShellState extends State<Shell> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(46))),
-      child: Row(children: [
+      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))),
+      child: Row(textDirection: TextDirection.rtl, children: [
         Container(width: 42, height: 42, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(icon, color: pal.ink, size: 20)),
         const SizedBox(width: 13),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -5994,7 +5994,7 @@ class _ShellState extends State<Shell> {
           const SizedBox(height: 3),
           Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12.5)),
         ])),
-        Icon(LucideIcons.chevronLeft, color: pal.muted, size: 18),
+        Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
       ]),
     )),
   );
@@ -6334,6 +6334,98 @@ class _ShellState extends State<Shell> {
     )));
   }
 
+  void _showDailyWordSheet(Dictionary d, Entry entry) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: .28),
+      builder: (sheetContext) {
+        final bottomInset = MediaQuery.viewPaddingOf(sheetContext).bottom;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(capR(120)),
+              child: Material(
+                color: pal.bg,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: pal.faint.withValues(alpha: .55),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text('واژهٔ امروز', textAlign: TextAlign.center,
+                        style: TextStyle(color: pal.muted, fontSize: 12, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 10),
+                      Text(entry.ar, textAlign: TextAlign.center,
+                        style: TextStyle(color: pal.ink, fontSize: 32, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: pal.cardC,
+                          borderRadius: BorderRadius.circular(capR(76)),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('معنی و برابر فارسی', style: TextStyle(color: pal.muted, fontSize: 12)),
+                          const SizedBox(height: 7),
+                          Text(entry.fa.join('، '), textDirection: TextDirection.rtl,
+                            style: TextStyle(color: pal.ink, fontSize: 17, height: 1.8, fontWeight: FontWeight.w700)),
+                          if (entry.concept.trim().isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(entry.concept, textDirection: TextDirection.rtl,
+                              style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.8)),
+                          ],
+                        ]),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: pal.sel,
+                          foregroundColor: pal.bg,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(capR(58))),
+                        ),
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) {
+                              _open(_arioPractice(
+                                d,
+                                initialEntry: entry,
+                                title: 'تمرین واژهٔ امروز',
+                              ));
+                            }
+                          });
+                        },
+                        icon: const Icon(LucideIcons.dumbbell, size: 18),
+                        label: const Text('شروع تمرین این واژه'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _arioWorkshop(Dictionary d) {
     final reviewIds = {...arioKnownWords, ...arioReviewWords};
     final dueReviewCount = arioLab.dueWordIds(reviewIds).length;
@@ -6342,34 +6434,39 @@ class _ShellState extends State<Shell> {
       children: [
         Text('آزمایشگاه واژگان؛ مستقل از ترتیب درس‌ها و قابل استفاده به‌صورت آفلاین.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
         const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(44))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(LucideIcons.calendar, color: pal.ink, size: 19),
-              const SizedBox(width: 8),
-              Expanded(child: Text('واژهٔ امروز', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15))),
-              Text('روزانه', style: TextStyle(color: pal.muted, fontSize: 11)),
-            ]),
-            const SizedBox(height: 8),
-            Builder(builder: (context) {
-              final daily = dailyWordFor(d.entries, DateTime.now());
-              if (daily == null) return Text('واژه‌ای برای تمرین پیدا نشد.', style: TextStyle(color: pal.muted, fontSize: 12));
-              return Pressable(
-                onTap: () => _open(_arioPractice(d)),
-                child: Row(children: [
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text('معنی: ${daily.fa.first} · برای تمرین لمس کن', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-                  ])),
-                  Icon(LucideIcons.chevronLeft, color: pal.muted, size: 19),
+        Builder(builder: (context) {
+          final daily = dailyWordFor(d.entries, DateTime.now());
+          return Pressable(
+            onTap: daily == null ? null : () => _showDailyWordSheet(d, daily),
+            child: Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(
+                color: pal.cardC,
+                borderRadius: BorderRadius.circular(capR(120)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(textDirection: TextDirection.rtl, children: [
+                  Icon(LucideIcons.calendar, color: pal.ink, size: 19),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('واژهٔ امروز', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15))),
+                  Text('روزانه', style: TextStyle(color: pal.muted, fontSize: 11)),
                 ]),
-              );
-            }),
-          ]),
-        ),
+                const SizedBox(height: 9),
+                if (daily == null)
+                  Text('واژه‌ای برای تمرین پیدا نشد.', style: TextStyle(color: pal.muted, fontSize: 12))
+                else
+                  Row(textDirection: TextDirection.rtl, children: [
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 3),
+                      Text('معنی: ${daily.fa.join('، ')}', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6)),
+                    ])),
+                    Icon(LucideIcons.arrowLeft, color: pal.muted, size: 19),
+                  ]),
+              ]),
+            ),
+          );
+        }),
         const SizedBox(height: 12),
         _arioAction('کتابخانهٔ گنجور', 'شعر و متن ادبی برای خواندن و یادگیری', LucideIcons.notebookPen, () => _open(_ganjoorPage(d))),
         const SizedBox(height: 10),
@@ -6623,12 +6720,16 @@ class _ShellState extends State<Shell> {
   Widget _arioPractice(
     Dictionary d, {
     List<Entry>? sourceEntries,
+    Entry? initialEntry,
     String title = 'تمرین واژه‌ها',
     bool topicPractice = false,
   }) {
-    final words = sourceEntries ?? d.entries.where((e) => e.hasFa).toList();
+    final available = sourceEntries ?? d.entries.where((e) => e.hasFa).toList();
+    final words = initialEntry == null
+        ? available
+        : [initialEntry, ...available.where((entry) => entry.ar != initialEntry.ar)];
     if (words.isEmpty) return _arioPageShell('تمرین', const SizedBox.shrink());
-    final index = arioQuizIndex % words.length;
+    final index = initialEntry == null ? arioQuizIndex % words.length : 0;
     final current = words[index];
     final options = <String>{current.fa.first};
     for (var step = 1; options.length < 4 && step < words.length; step++) {
@@ -6639,7 +6740,7 @@ class _ShellState extends State<Shell> {
       children: [
         Text('تمرین ${faNum(arioQuizIndex + 1)}', style: TextStyle(color: pal.muted, fontSize: 13)),
         const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(52))), child: Column(children: [
+        Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
           Text('برابر فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 14)),
           const SizedBox(height: 18),
           Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800)),
