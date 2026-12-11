@@ -4672,7 +4672,7 @@ class _ShellState extends State<Shell> {
                       ),
                       const SizedBox(width: 9),
                       Icon(
-                        LucideIcons.arrowRight,
+                        LucideIcons.arrowLeft,
                         size: 17,
                         color: pal.accent,
                       ),
