@@ -424,16 +424,11 @@ class _ScrollAwarePageShellState extends State<ScrollAwarePageShell> {
           duration: const Duration(milliseconds: 360),
           curve: Curves.easeInOutQuart,
           height: _headerVisible ? widget.headerHeight : 0,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOutCubic,
-            opacity: _headerVisible ? 1 : 0,
-            child: AnimatedSlide(
-              duration: const Duration(milliseconds: 360),
-              curve: Curves.easeInOutQuart,
-              offset: Offset(0, _headerVisible ? 0 : -0.08),
-              child: widget.header,
-            ),
+          child: AnimatedSlide(
+            duration: Motion.slow,
+            curve: Motion.curve,
+            offset: Offset(0, _headerVisible ? 0 : -0.10),
+            child: widget.header,
           ),
         ),
       ),
@@ -525,9 +520,6 @@ class _PressableState extends State<Pressable>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final duration = reduceMotion
-        ? Duration.zero
-        : (_pressed ? Motion.pressDown : Motion.pressUp);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -704,10 +696,7 @@ class _TopBannerState extends State<_TopBanner> {
         offset: _visible ? Offset.zero : const Offset(0, -1.2),
         duration: Motion.base,
         curve: Motion.curve,
-        child: AnimatedOpacity(
-          opacity: _visible ? 1 : 0,
-          duration: Motion.fast,
-          child: GestureDetector(
+        child: GestureDetector(
             onTap: () {
               setState(() => _visible = false);
               Future.delayed(Motion.base, widget.onDone);
@@ -2260,12 +2249,9 @@ class Enter extends StatelessWidget {
       tween: Tween(begin: 0, end: 1),
       duration: Motion.base + Duration(milliseconds: (index % 10) * 22),
       curve: Motion.curve,
-      builder: (_, v, c) => Opacity(
-        opacity: v,
-        child: Transform.translate(
-          offset: Offset(0, 8 * (1 - v)),
-          child: Transform.scale(scale: 0.99 + (0.01 * v), child: c),
-        ),
+      builder: (_, v, c) => Transform.translate(
+        offset: Offset(0, 12 * (1 - v)),
+        child: Transform.scale(scale: 0.975 + (0.025 * v), child: c),
       ),
       child: child,
     );
@@ -3763,17 +3749,14 @@ class _ShellState extends State<Shell> {
                           duration: Motion.base,
                           switchInCurve: Motion.curve,
                           switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) => FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 0.16),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: ScaleTransition(
-                                scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
-                                child: child,
+                          transitionBuilder: (child, animation) => SlideTransition(
+                            position: Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero)
+                                .animate(CurvedAnimation(parent: animation, curve: Motion.bouncy)),
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 0.92, end: 1).animate(
+                                CurvedAnimation(parent: animation, curve: Motion.bouncy),
                               ),
+                              child: child,
                             ),
                           ),
                           child: FittedBox(
@@ -7755,8 +7738,7 @@ class _CorrectorPageState extends State<CorrectorPage> {
               ),
               child: AnimatedSwitcher(
                 duration: Motion.fast,
-                transitionBuilder: (child, anim) =>
-                    FadeTransition(opacity: anim, child: child),
+                transitionBuilder: enterTransition,
                 child: SizedBox(
                   key: ValueKey(_out),
                   width: double.infinity,
