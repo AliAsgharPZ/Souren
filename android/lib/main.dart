@@ -97,6 +97,24 @@ PageRoute<T> _softRoute<T>(Widget page) =>
 /// keeps a whisper of its corners.
 double capR(double height) => height * 0.45;
 
+/// Clips a card to exactly 90% of its maximum possible corner roundness.
+class _NinetyPercentRoundClipper extends CustomClipper<Path> {
+  const _NinetyPercentRoundClipper();
+
+  @override
+  Path getClip(Size size) {
+    final radius = size.shortestSide * 0.45;
+    return Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        Offset.zero & size,
+        Radius.circular(radius),
+      ));
+  }
+
+  @override
+  bool shouldReclip(covariant _NinetyPercentRoundClipper oldClipper) => false;
+}
+
 /// Return a deterministic daily word, or null when no translated entries exist.
 Entry? dailyWordFor(Iterable<Entry> entries, DateTime date) {
   final available = entries.where((entry) => entry.hasFa).toList(growable: false);
@@ -6887,35 +6905,91 @@ class _ShellState extends State<Shell> {
   Widget _arioProfile(Dictionary d) {
     final words = d.entries.where((e) => e.hasFa).length;
     final completed = arioCompletedLessons.length;
+
+    Widget profileSurface(Widget child, {EdgeInsets padding = EdgeInsets.zero}) =>
+        ClipPath(
+          clipper: const _NinetyPercentRoundClipper(),
+          child: Container(
+            padding: padding,
+            color: pal.cardC,
+            child: child,
+          ),
+        );
+
+    Widget profileStat(String title, int value) => Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: profileSurface(
+        Row(
+          children: [
+            Expanded(child: Text(title, style: TextStyle(color: pal.ink))),
+            Text(faNum(value), style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 18)),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+      ),
+    );
+
+    Widget profileAction(String title, String subtitle, IconData icon, VoidCallback onTap) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Pressable(
+            onTap: onTap,
+            child: profileSurface(
+              Row(textDirection: TextDirection.rtl, children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))),
+                  child: Icon(icon, color: pal.ink, size: 20),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
+                      const SizedBox(height: 3),
+                      Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12)),
+                    ],
+                  ),
+                ),
+                Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+              ]),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+            ),
+          ),
+        );
+
     return _arioPageShell('نمایه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))),
-          child: Column(children: [
+        profileSurface(
+          Column(children: [
             CircleAvatar(radius: 30, backgroundColor: _arioAvatarColor(arioGame.avatarTone), child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 28)),
             const SizedBox(height: 10),
             Text(accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
           ]),
+          padding: const EdgeInsets.all(20),
         ),
         const SizedBox(height: 12),
-        _rowStatCards('امتیاز', arioGame.points, 'سکه', arioGame.coins),
-        const SizedBox(height: 12),
-        _statCard('درس‌های گذرانده‌شده', completed),
-        _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
-        _statCard('درصد پیشرفت', completed),
-        _statCard('واژه‌های پایگاه آموزشی', words),
-        _statCard('رکورد پاسخ درست متوالی', arioBestStreak),
-        _statCard('استریک روزانه', arioGame.streakOn(DateTime.now())),
-        _statCard('بهترین استریک', arioGame.bestStreak),
-        _arioAction('شخصی‌سازی آواتار', 'نماد و رنگ نمایهٔ خودت را انتخاب کن', LucideIcons.user, () => _open(_arioAvatarPicker())),
-        _arioAction('نمایش ویترین نمایه', 'دستاوردها و آمار یادگیری', LucideIcons.award, () => _open(_arioReport())),
-        _arioAction('تنظیمات آریو', 'پوسته و اندازهٔ نوشته‌ها', LucideIcons.settings, () => _open(_arioSettings())),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: profileStat('امتیاز', arioGame.points)),
+          const SizedBox(width: 10),
+          Expanded(child: profileStat('سکه', arioGame.coins)),
+        ]),
+        const SizedBox(height: 3),
+        profileStat('درس‌های گذرانده‌شده', completed),
+        profileStat('واژه‌های آموخته‌شده', arioKnownWords.length),
+        profileStat('درصد پیشرفت', completed),
+        profileStat('واژه‌های پایگاه آموزشی', words),
+        profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
+        profileStat('استریک روزانه', arioGame.streakOn(DateTime.now())),
+        profileStat('بهترین استریک', arioGame.bestStreak),
+        profileAction('شخصی‌سازی آواتار', 'نماد و رنگ نمایهٔ خودت را انتخاب کن', LucideIcons.user, () => _open(_arioAvatarPicker())),
+        profileAction('نمایش ویترین نمایه', 'دستاوردها و آمار یادگیری', LucideIcons.award, () => _open(_arioReport())),
+        profileAction('تنظیمات آریو', 'پوسته و اندازهٔ نوشته‌ها', LucideIcons.settings, () => _open(_arioSettings())),
+        profileSurface(
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('حساب مشترک سورن و آریو', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             Text(accountUser == null ? 'برای اتصال حساب، وارد شوید یا حساب بسازید.' : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'), style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6)),
@@ -6926,6 +7000,7 @@ class _ShellState extends State<Shell> {
               if (accountUser != null) TextButton(onPressed: accountBusy ? null : _logoutAccount, child: const Text('خروج')),
             ]),
           ]),
+          padding: const EdgeInsets.all(18),
         ),
       ],
     )));
