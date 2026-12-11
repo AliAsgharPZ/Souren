@@ -5509,7 +5509,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => onChanged(!value),
+      onTap: () {
+        AppHaptics.selection();
+        onChanged(!value);
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -6649,6 +6652,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         setState(() { reward = arioGame.recordAnswer(correct); });
         _saveArioProgress();
         if (reward.life || reward.energy) {
+          AppHaptics.reward();
           showTopBanner(context, title: 'پاداش زنجیرهٔ پاسخ', message: reward.life && reward.energy ? 'یک جان و یک انرژی به دست آوردی.' : reward.life ? 'یک جان به دست آوردی.' : 'یک انرژی به دست آوردی.');
         } else if (!correct && arioGame.lives == 0) {
           showTopBanner(context, title: 'جان‌ها تمام شد', message: 'مرحله متوقف شد؛ می‌توانی از فروشگاه جان بخری.');
