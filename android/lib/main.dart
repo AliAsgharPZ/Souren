@@ -5996,6 +5996,47 @@ class _ShellState extends State<Shell> {
     ]);
   }
 
+  Widget _arioWorkshopAction(String title, IconData icon, VoidCallback onTap) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: pal.cardC,
+          borderRadius: BorderRadius.circular(capR(70)),
+        ),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: pal.pillC,
+                borderRadius: BorderRadius.circular(capR(42)),
+              ),
+              child: Icon(icon, color: pal.ink, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  color: pal.ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14.5,
+                ),
+              ),
+            ),
+            Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+          ],
+        ),
+      ),
+    ),
+  );
+
   Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
@@ -6488,7 +6529,7 @@ class _ShellState extends State<Shell> {
               padding: const EdgeInsets.all(17),
               decoration: BoxDecoration(
                 color: pal.cardC,
-                borderRadius: BorderRadius.circular(capR(120)),
+                borderRadius: BorderRadius.circular(capR(84)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(textDirection: TextDirection.rtl, children: [
@@ -6512,26 +6553,26 @@ class _ShellState extends State<Shell> {
           );
         }),
         const SizedBox(height: 12),
-        _arioAction('آموزش شعر', 'یادگیری بیت‌ها، معنی و آرایه‌های ادبی از داده‌های گنجور', LucideIcons.notebookPen, () => _openArioPoetryTeaching(d)),
-        _arioAction('آموزش پندواژه', 'یادگیری مفهوم و کاربرد پندواژه‌های فارسی', LucideIcons.messageSquare, _openArioProverbTeaching),
+        _arioWorkshopAction('آموزش شعر', LucideIcons.notebookPen, () => _openArioPoetryTeaching(d)),
+        _arioWorkshopAction('آموزش پندواژه', LucideIcons.messageSquare, _openArioProverbTeaching),
         const SizedBox(height: 10),
-        _arioAction('تمرین آزاد واژگان', 'تمرین ده‌پرسشی در جهت دلخواه یا حالت دوطرفه', LucideIcons.repeat, () => _openArioLabQuiz(d)),
-        _arioAction('مرور هوشمند', '${faNum(dueReviewCount)} واژه سررسیدشده · زمان‌بندی فاصله‌دار', LucideIcons.clock, () => _openArioLabReview(d)),
-        _arioAction('چالش ترکیبی', '۱۲ پرسش ترکیبی از ترجمه، یادآوری معکوس و تعریف واژه', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
+        _arioWorkshopAction('تمرین آزاد واژگان', LucideIcons.repeat, () => _openArioLabQuiz(d)),
+        _arioWorkshopAction('مرور هوشمند', LucideIcons.clock, () => _openArioLabReview(d)),
+        _arioWorkshopAction('چالش ترکیبی', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
         const SizedBox(height: 6),
         Text('ابزارهای آموزشی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 9),
-        _arioAction('فلش‌کارت واژگان', 'مرور دیداری، نمایش پاسخ و علامت‌گذاری دشواری', LucideIcons.layers, () => _openArioLabFlashcards(d)),
-        _arioAction('کاوشگر واژگان', 'جست‌وجوی عربی، معنی فارسی، تعریف و سطح دشواری', LucideIcons.search, () => _openArioLabExplorer(d)),
+        _arioWorkshopAction('فلش‌کارت واژگان', LucideIcons.layers, () => _openArioLabFlashcards(d)),
+        _arioWorkshopAction('کاوشگر واژگان', LucideIcons.search, () => _openArioLabExplorer(d)),
         const SizedBox(height: 6),
         Text('تمرین‌های تکمیلی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 9),
-        _arioAction('گروه‌بندی موضوعی', 'تمرین از میان گروه‌های معنایی واژگان', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-        _arioAction('مرور آموخته‌ها', '${faNum(arioKnownWords.length)} واژه در فهرست آموخته‌ها', LucideIcons.notebookPen, () => _open(_arioReview(d))),
+        _arioWorkshopAction('گروه‌بندی موضوعی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
+        _arioWorkshopAction('مرور آموخته‌ها', LucideIcons.notebookPen, () => _open(_arioReview(d))),
         if (arioReviewWords.isNotEmpty)
-          _arioAction('مرور واژه‌های دشوار', '${faNum(arioReviewWords.length)} واژه نیازمند تمرین', LucideIcons.refreshCw, () => _openArioWordReview(d)),
-        _arioAction('فارسی‌نویسی و ادبیات', 'تمرین املا، اضافه، نیم‌فاصله و آرایه‌ها', LucideIcons.notebookPen, _openArioWriting),
-        _arioAction('مسیر کامل درس‌ها', 'بازگشت به مسیر مرحله‌به‌مرحلهٔ اصلی', LucideIcons.compass, () => _open(_arioLearning(d))),
+          _arioWorkshopAction('مرور واژه‌های دشوار', LucideIcons.refreshCw, () => _openArioWordReview(d)),
+        _arioWorkshopAction('فارسی‌نویسی و ادبیات', LucideIcons.notebookPen, _openArioWriting),
+        _arioWorkshopAction('مسیر کامل درس‌ها', LucideIcons.compass, () => _open(_arioLearning(d))),
       ],
     )));
   }
