@@ -3995,7 +3995,7 @@ class _ShellState extends State<Shell> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4037,7 +4037,7 @@ class _ShellState extends State<Shell> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -4082,7 +4082,7 @@ class _ShellState extends State<Shell> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8279,7 +8279,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -8665,7 +8665,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
@@ -10014,7 +10014,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       builder: (sheetContext) => LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
-        child: (
+        child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
