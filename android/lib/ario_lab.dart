@@ -210,7 +210,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
             children: [
               if (!_started)
                 _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.mixedChallenge ? 'چالش چندمهارته' : 'تمرین مستقل واژگان', style: TextStyle(color: widget.textColor, fontSize: 19, fontWeight: FontWeight.w800)),
+                  Text(widget.mixedChallenge ? 'آزمون چندمهارته' : 'تمرین مستقل واژگان', style: TextStyle(color: widget.textColor, fontSize: 19, fontWeight: FontWeight.w800)),
                   if (!widget.mixedChallenge) ...[
                     const SizedBox(height: 18),
                     Text('شیوهٔ تمرین', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
@@ -234,7 +234,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                   const SizedBox(height: 5),
                   Text('دقت ${(_correct * 100 / _questions.length).round()}٪', style: TextStyle(color: widget.mutedColor)),
                   const SizedBox(height: 12),
-                  Text(widget.mixedChallenge ? 'بهترین درصد چالش ترکیبی در گزارش آزمایشگاه ذخیره می‌شود.' : 'واژه‌هایی که اشتباه پاسخ دادی به صف مرور هوشمند اضافه شدند.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
+                  Text(widget.mixedChallenge ? 'بهترین درصد آزمون ترکیبی در گزارش آزمایشگاه ذخیره می‌شود.' : 'واژه‌هایی که اشتباه پاسخ دادی به صف مرور هوشمند اضافه شدند.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
                 ]))
               else ...[
                 Row(children: [
@@ -279,7 +279,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
               ],
               if (!_started || _finished) ...[
                 const SizedBox(height: 14),
-                SizedBox(width: double.infinity, child: FilledButton(onPressed: poolCount < 2 ? null : _start, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(_finished ? 'یک دور دیگر' : (widget.mixedChallenge ? 'شروع چالش' : 'شروع تمرین')))),
+                SizedBox(width: double.infinity, child: FilledButton(onPressed: poolCount < 2 ? null : _start, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(_finished ? 'یک دور دیگر' : (widget.mixedChallenge ? 'شروع آزمون' : 'شروع تمرین')))),
               ],
             ],
           ),
