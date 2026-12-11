@@ -129,7 +129,7 @@ void main() {
 
     expect(reviewReviewed, {'missed-question'});
     expect(reviewMissed, isEmpty);
-    final reviewTile = tester.widget<ListTile>(find.ancestor(of: find.text('\\u0645\\u0631\\u0648\\u0631 \\u067e\\u0627\\u0633\\u062e‌\\u0647\\u0627\\u06cc \\u062f\\u0634\\u0648\\u0627\\u0631'), matching: find.byType(ListTile)));
+    final reviewTile = tester.widget<ListTile>(find.ancestor(of: find.text('\u0645\u0631\u0648\u0631 \u067e\u0627\u0633\u062e‌\u0647\u0627\u06cc \u062f\u0634\u0648\u0627\u0631'), matching: find.byType(ListTile)));
     expect(reviewTile.onTap, isNull);
   });
 }
