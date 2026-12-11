@@ -6944,13 +6944,7 @@ class _ShellState extends State<Shell> {
                 ),
                 const SizedBox(width: 13),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
-                      const SizedBox(height: 3),
-                    ],
-                  ),
+                  child: Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
                 ),
                 Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
               ]),
