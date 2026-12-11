@@ -426,8 +426,9 @@ class _ScrollFadeState extends State<ScrollFade> {
   }
 }
 
-/// Compatibility wrapper for the shared continuous collapsing header.
-class ScrollAwarePageShell extends StatelessWidget {
+/// Horizontal progression through every Souren level. The current level is
+/// brought into view on entry; edge masks hint that more levels continue both ways.
+class _LevelProgressionStrip extends StatefulWidget {
   final List<(int, String)> levels;
   final int currentIndex;
 
@@ -551,9 +552,8 @@ class _LevelProgressionStripState extends State<_LevelProgressionStrip> {
   }
 }
 
-/// Shared page scaffold: its header retracts on downward scroll and returns
-/// on upward scroll, with a short threshold to prevent direction jitter.
-class ScrollAwarePageShell extends StatefulWidget {
+/// Compatibility wrapper for the shared continuous collapsing header.
+class ScrollAwarePageShell extends StatelessWidget {
   final Widget header;
   final Widget body;
   final double headerHeight;
