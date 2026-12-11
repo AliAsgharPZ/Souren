@@ -115,6 +115,31 @@ class SpringPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
+Future<T?> showSpringDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: 'بستن پنجره',
+    barrierColor: Colors.black.withValues(alpha: 0.34),
+    transitionDuration: Motion.slow,
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final spring = CurvedAnimation(parent: animation, curve: Motion.bouncy);
+      return SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero).animate(spring),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.92, end: 1).animate(spring),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 PageRoute<T> _softRoute<T>(Widget page) =>
     MaterialPageRoute<T>(builder: (_) => page);
 
@@ -2498,7 +2523,7 @@ class _ShellState extends State<Shell> {
     var message = '';
     var success = false;
 
-    await showDialog<void>(
+    await showSpringDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
@@ -9114,7 +9139,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
     var received = 0;
     var total = 0;
     String? error;
-    await showDialog<void>(
+    await showSpringDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
