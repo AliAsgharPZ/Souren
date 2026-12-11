@@ -5926,7 +5926,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         _open(_arioEvents());
         break;
       case 'records':
-        if (mounted) setState(() => tab = 3);
+        if (mounted) setState(() => tab = 4);
         break;
       case 'daily_goal':
       case 'home':
@@ -5948,6 +5948,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     int topicAnswers = 0,
   }) {
     setState(() {
+      if (lessons > 0) arioGame.awardLesson(noMistakes: answers > 0 && correctAnswers >= answers);
       arioGame.recordActivity(
         DateTime.now(),
         lessons: lessons,
@@ -6336,10 +6337,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   Color get _arioCosmeticAccent => arioGame.colorTheme == 'sunrise' ? const Color(0xFFD98245) : pal.sel;
 
   String _arioLevelName(int points) {
-    const thresholds = <int>[0, 100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000];
+    final thresholds = <int>[0, 100, 250, 500, 1000, 2000];
+    while (thresholds.last <= points) { thresholds.add(thresholds.last * 2); }
     const names = <String>['نوآموز', 'واژه‌جو', 'واژه‌آموز', 'سخن‌دان', 'زبان‌یار', 'واژه‌پرداز', 'سخنور', 'استاد واژه', 'فرزانه', 'خردمند'];
-    final index = thresholds.lastIndexWhere((value) => points >= value).clamp(0, names.length - 1).toInt();
-    return names[index];
+    final index = thresholds.lastIndexWhere((value) => points >= value).clamp(0, thresholds.length - 1).toInt();
+    return index < names.length ? names[index] : '${names.last}ٔ ${faNum(index - names.length + 2)}';
   }
 
   void _buyArioItem(String id, int cost) {
@@ -6369,6 +6371,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       else { arioGame.refreshEnergy(); arioGame.energy = (arioGame.energy + 1).clamp(0, ArioGamificationState.maxEnergy).toInt(); if (arioGame.energy == ArioGamificationState.maxEnergy) arioGame.energyUpdatedAt = DateTime.now().millisecondsSinceEpoch; }
     });
     _saveArioProgress();
+    showTopBanner(context, title: life ? 'جان بازیابی شد' : 'انرژی بازیابی شد', message: 'یک واحد به موجودی اضافه شد.');
   }
 
   Widget _arioShop() {
@@ -6506,10 +6509,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       exercisePool: allWords,
       exercises: practice.exercises,
       onAnswer: (correct) {
-        setState(() => arioGame.recordAnswer(correct));
+        late final ({bool life, bool energy}) reward;
+        setState(() { reward = arioGame.recordAnswer(correct); });
         _saveArioProgress();
-        if (correct && arioGame.correctStreak % 5 == 0) {
-          showTopBanner(context, title: 'پاداش زنجیرهٔ پاسخ', message: arioGame.correctStreak % 10 == 0 ? 'یک جان و یک انرژی به دست آوردی.' : 'یک جان به دست آوردی.');
+        if (reward.life || reward.energy) {
+          showTopBanner(context, title: 'پاداش زنجیرهٔ پاسخ', message: reward.life && reward.energy ? 'یک جان و یک انرژی به دست آوردی.' : reward.life ? 'یک جان به دست آوردی.' : 'یک انرژی به دست آوردی.');
         } else if (!correct && arioGame.lives == 0) {
           showTopBanner(context, title: 'جان‌ها تمام شد', message: 'مرحله متوقف شد؛ می‌توانی از فروشگاه جان بخری.');
         }
@@ -7447,7 +7451,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       );
     }).toList(growable: false);
 
-    const levelThresholds = <int>[0, 100, 250, 500, 1000, 2000, 4000, 8000, 16000, 32000];
+    final levelThresholds = <int>[0, 100, 250, 500, 1000, 2000];
+    while (levelThresholds.last <= arioGame.points) { levelThresholds.add(levelThresholds.last * 2); }
     final levelIndex = levelThresholds.lastIndexWhere((value) => arioGame.points >= value).clamp(0, levelThresholds.length - 1).toInt();
     final nextLevel = levelIndex + 1 < levelThresholds.length ? levelThresholds[levelIndex + 1] : null;
     final levelStart = levelThresholds[levelIndex];
