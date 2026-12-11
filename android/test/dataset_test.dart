@@ -8,7 +8,7 @@ void main() {
     final dictionary = await Dictionary.load();
 
     expect(dictionary.entries, hasLength(586));
-    expect(dictionary.pairCount, 552);
+    expect(dictionary.pairCount, 586);
     expect(dictionary.entries.every((entry) => entry.level >= 1 && entry.level <= 100), isTrue);
     expect(dictionary.entries.map((entry) => entry.ar).toSet(), hasLength(586));
 
