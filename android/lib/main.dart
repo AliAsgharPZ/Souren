@@ -6929,7 +6929,7 @@ class _ShellState extends State<Shell> {
       ),
     );
 
-    Widget profileAction(String title, String subtitle, IconData icon, VoidCallback onTap) =>
+    Widget profileAction(String title, IconData icon, VoidCallback onTap) =>
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Pressable(
@@ -6949,7 +6949,6 @@ class _ShellState extends State<Shell> {
                     children: [
                       Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
                       const SizedBox(height: 3),
-                      Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -6985,9 +6984,9 @@ class _ShellState extends State<Shell> {
         profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
         profileStat('استریک روزانه', arioGame.streakOn(DateTime.now())),
         profileStat('بهترین استریک', arioGame.bestStreak),
-        profileAction('شخصی‌سازی آواتار', 'نماد و رنگ نمایهٔ خودت را انتخاب کن', LucideIcons.user, () => _open(_arioAvatarPicker())),
-        profileAction('نمایش ویترین نمایه', 'دستاوردها و آمار یادگیری', LucideIcons.award, () => _open(_arioReport())),
-        profileAction('تنظیمات آریو', 'پوسته و اندازهٔ نوشته‌ها', LucideIcons.settings, () => _open(_arioSettings())),
+        profileAction('شخصی‌سازی آواتار', LucideIcons.user, () => _open(_arioAvatarPicker())),
+        profileAction('نمایش ویترین نمایه', LucideIcons.award, () => _open(_arioReport())),
+        profileAction('تنظیمات آریو', LucideIcons.settings, () => _open(_arioSettings())),
         profileSurface(
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('حساب مشترک سورن و آریو', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
