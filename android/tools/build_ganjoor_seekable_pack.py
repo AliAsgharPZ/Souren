@@ -194,7 +194,7 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
 
     pack_bytes = pack_path.stat().st_size
     index = {
-        "format": 1,
+        "format": 2,
         "source": "https://github.com/ganjoor/ganjoor-data",
         "source_revision": os.environ.get("GANJOOR_SOURCE_SHA", "main"),
         "schema_version": schema_version,
