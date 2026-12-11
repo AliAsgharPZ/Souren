@@ -217,7 +217,7 @@ class _SwipePageTransition extends StatelessWidget {
     animation: Listenable.merge([animation, direction]),
     child: child,
     builder: (context, child) {
-      final progress = animation.value.clamp(0.0, 1.0).toDouble();
+      final progress = Motion.curve.transform(animation.value).clamp(0.0, 1.0).toDouble();
       final exiting = animation.status == AnimationStatus.reverse;
       final sign = direction.value * (exiting ? -1 : 1);
       return Transform.translate(
@@ -258,31 +258,33 @@ class AnimatedValue extends StatefulWidget {
 class _AnimatedValueState extends State<AnimatedValue>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
-  late Animation<double> _anim;
-  double _current = 0;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: Motion.slow);
-    _anim = Tween(
-      begin: 0.0,
-      end: widget.value,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Motion.curve));
-    _ctrl.addListener(() => _current = _anim.value);
-    _ctrl.forward();
+    _ctrl = AnimationController.unbounded(vsync: this);
+    if (widget.value != 0) _animateTo(widget.value);
+  }
+
+  void _animateTo(double target) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _ctrl.value = target;
+      return;
+    }
+    _ctrl.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 157.9, damping: 17.6),
+        _ctrl.value,
+        target,
+        _ctrl.velocity,
+      ),
+    );
   }
 
   @override
   void didUpdateWidget(covariant AnimatedValue old) {
     super.didUpdateWidget(old);
-    if (old.value != widget.value) {
-      _anim = Tween(
-        begin: _current,
-        end: widget.value,
-      ).animate(CurvedAnimation(parent: _ctrl, curve: Motion.curve));
-      _ctrl.forward(from: 0);
-    }
+    if (old.value != widget.value) _animateTo(widget.value);
   }
 
   @override
@@ -294,8 +296,8 @@ class _AnimatedValueState extends State<AnimatedValue>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _anim,
-      builder: (_, __) => widget.builder(_anim.value),
+      animation: _ctrl,
+      builder: (_, __) => widget.builder(_ctrl.value),
     );
   }
 }
@@ -2147,7 +2149,7 @@ class _SourenLogoState extends State<SourenLogo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: Motion.slow,
     value: widget.animate ? 0 : 1,
   );
 
@@ -2175,7 +2177,7 @@ class _SourenLogoState extends State<SourenLogo>
         builder: (context, _) => CustomPaint(
           painter: _SourenLogoPainter(
             progress: widget.animate
-                ? Curves.easeInOutCubic.transform(_controller.value)
+                ? Motion.curve.transform(_controller.value)
                 : 1.0,
             color: widget.color ?? pal.ink,
           ),
@@ -3734,7 +3736,7 @@ class _ShellState extends State<Shell> {
                         child: AnimatedSwitcher(
                           duration: Motion.base,
                           switchInCurve: Motion.curve,
-                          switchOutCurve: Curves.easeInCubic,
+                          switchOutCurve: Motion.snappy,
                           transitionBuilder: (child, animation) => SlideTransition(
                             position: Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero)
                                 .animate(CurvedAnimation(parent: animation, curve: Motion.bouncy)),
@@ -7537,8 +7539,8 @@ class _LexiconPageState extends State<LexiconPage> {
     if (animate) {
       _scroll.animateTo(
         target,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
+        duration: Motion.slow,
+        curve: Motion.curve,
       );
     } else {
       _scroll.jumpTo(target);
