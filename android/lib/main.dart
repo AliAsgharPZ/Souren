@@ -16,6 +16,7 @@ import 'share.dart';
 import 'scroll_header.dart';
 import 'liquid_glass.dart';
 import 'popup_sheet.dart';
+import 'answer_celebration.dart';
 
 import 'data/store.dart';
 import 'data/ario_curriculum.dart';
@@ -1544,6 +1545,7 @@ class ArioLessonPage extends StatefulWidget {
 
 class _ArioLessonPageState extends State<ArioLessonPage> {
   int phase = 0, index = 0, recallIndex = 0, exerciseIndex = 0;
+  int _correctStreak = 0;
   bool revealed = false, recallRevealed = false, _outOfLives = false;
   String? selectedAnswer;
   bool? exerciseCorrect;
@@ -1572,6 +1574,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
     setState(() {
       selectedAnswer = typedAnswer.text.trim();
       exerciseCorrect = correct;
+      _correctStreak = correct ? _correctStreak + 1 : 0;
       reviewedWords.add(entry.ar);
       if (!correct) missedWords.add(entry.ar);
     });
@@ -1685,7 +1688,11 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               ],
             ]))
           else
-            Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))), child: Column(children: [
+            AnswerCelebration(
+              trigger: exerciseCorrect == true ? exerciseIndex + 1 : 0,
+              streak: _correctStreak,
+              accent: pal.accent, secondary: pal.sel, foreground: pal.ink, surface: pal.bg,
+              child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))), child: Column(children: [
               Text('تمرین ${faNum(exerciseIndex + 1)} از ${faNum(activeExercises.length)}', style: TextStyle(color: pal.sel, fontSize: 12, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               Text(meaningRecall == true ? 'این تعریف به کدام واژه مربوط است؟' : reverse == true ? 'معادل عربی این واژه کدام است؟' : 'معادل فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
@@ -1722,7 +1729,9 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                     final correct = choice == (meaningRecall == true ? entry.ar : entry.fa.first);
                     AppHaptics.answer(correct);
                     setState(() {
-                      selectedAnswer = choice; exerciseCorrect = correct; reviewedWords.add(entry.ar);
+                      selectedAnswer = choice; exerciseCorrect = correct;
+                      _correctStreak = correct ? _correctStreak + 1 : 0;
+                      reviewedWords.add(entry.ar);
                       if (!correct) missedWords.add(entry.ar);
                     });
                     if (widget.onAnswer?.call(correct) == false && mounted) setState(() => _outOfLives = true);
@@ -1735,7 +1744,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                 Text(exerciseCorrect == true ? 'پاسخ درست است.' : 'پاسخ درست: ${reverse == true || meaningRecall == true ? entry.ar : entry.fa.first}', textAlign: TextAlign.center, style: TextStyle(color: exerciseCorrect == true ? pal.sel : pal.accent, fontWeight: FontWeight.w700)),
               if (_outOfLives)
                 Padding(padding: const EdgeInsets.only(top: 12), child: Text('جان‌هایت تمام شد؛ این مرحله متوقف شد.', textAlign: TextAlign.center, style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800))),
-            ])),
+            ]))),
         ]))),
         const SizedBox(height: 12),
         if (_outOfLives)
@@ -2044,14 +2053,19 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                         const SizedBox(height: 12),
                         ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: _seconds / 30, minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
                         const SizedBox(height: 16),
-                        Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
+                        AnswerCelebration(
+                          trigger: _correct == true ? _question + 1 : 0,
+                          streak: _streak,
+                          points: _correct == true ? 1 : 0,
+                          accent: pal.accent, secondary: pal.sel, foreground: pal.ink, surface: pal.bg,
+                          child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
                           Text(isGhostBattle ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
                           const SizedBox(height: 18),
                           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900))),
                             ArioWordAudioButton(wordId: current.ar, enabled: SettingsStore.current.soundEnabled, color: pal.sel),
                           ]),
-                        ])),
+                        ]))),
                         const SizedBox(height: 14),
                         for (final option in _options)
                           Padding(padding: const EdgeInsets.only(bottom: 8), child: Pressable(
