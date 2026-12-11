@@ -966,6 +966,8 @@ class _DetailSheetState extends State<DetailSheet> {
                   onTap: () {
                     showModalBottomSheet<void>(
                       context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
                       backgroundColor: Colors.transparent,
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
