@@ -5078,7 +5078,7 @@ class _ShellState extends State<Shell> {
               'نمایش همهٔ دستاوردها و گزارش‌ها',
               'رکوردها و سابقهٔ آموزشی ذخیره‌شده روی دستگاه',
               LucideIcons.award,
-              () => _open(_arioReport()),
+              () => _open(_arioProfile(dict!)),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -5628,7 +5628,7 @@ class _ShellState extends State<Shell> {
         _openArioGhostBattle(current.entries.where((entry) => entry.hasFa).toList(growable: false));
         break;
       case 'weekly_report':
-        _open(_arioReport());
+        _open(_arioProfile(current));
         break;
       case 'active_event':
         _open(_arioEvents());
@@ -6442,7 +6442,7 @@ class _ShellState extends State<Shell> {
         const SizedBox(height: 8),
         _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً آفلاین', LucideIcons.target, () => _openArioGhostBattle(entries)),
         _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-        _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
+        _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioProfile(d))),
         _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
       ],
     )));
@@ -6735,6 +6735,52 @@ class _ShellState extends State<Shell> {
       selectedColor: pal.sel,
       dividerColor: pal.div,
     ));
+  }
+
+  Widget _arioAchievementItem(ArioAchievement achievement) {
+    final unlocked = arioGame.unlockedAchievements.contains(achievement.id);
+    return Pressable(
+      onTap: () => showTopBanner(
+        context,
+        title: achievement.title,
+        message: achievement.description,
+      ),
+      child: ClipPath(
+        clipper: const _NinetyPercentRoundClipper(),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+          color: pal.cardC,
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(
+                unlocked ? LucideIcons.award : LucideIcons.lock,
+                color: unlocked ? pal.sel : pal.muted,
+                size: 22,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  achievement.title,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (unlocked)
+                Text(
+                  'دریافت‌شده',
+                  style: TextStyle(
+                    color: pal.sel,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _arioEvents() {
