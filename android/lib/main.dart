@@ -6166,29 +6166,36 @@ class _ShellState extends State<Shell> {
     _ => pal.sel,
   };
 
-  Widget _arioMissionItem(ArioDailyMission mission) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-    decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(34))),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(child: Text(mission.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 12.5))),
-        Text('${faNum(mission.progress)} / ${faNum(mission.target)}', style: TextStyle(color: mission.complete ? pal.sel : pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
-        if (mission.complete) ...[
-          const SizedBox(width: 5),
-          Icon(LucideIcons.check, color: pal.sel, size: 15),
-        ],
-      ]),
-      const SizedBox(height: 4),
-      Text(mission.description, style: TextStyle(color: pal.muted, fontSize: 11, height: 1.55)),
-      const SizedBox(height: 8),
-      ClipRRect(borderRadius: BorderRadius.circular(16), child: LinearProgressIndicator(
-        value: mission.fraction,
-        minHeight: 6,
-        backgroundColor: pal.div,
-        color: mission.complete ? pal.sel : pal.accent,
-      )),
-    ]),
+  Widget _arioMissionItem(ArioDailyMission mission) => LayoutBuilder(
+    builder: (context, constraints) => Pressable(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(
+          color: pal.pillC,
+          borderRadius: BorderRadius.circular(capR(constraints.maxWidth)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(mission.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 12.5))),
+            Text('${faNum(mission.progress)} / ${faNum(mission.target)}', style: TextStyle(color: mission.complete ? pal.sel : pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
+            if (mission.complete) ...[
+              const SizedBox(width: 5),
+              Icon(LucideIcons.check, color: pal.sel, size: 15),
+            ],
+          ]),
+          const SizedBox(height: 4),
+          Text(mission.description, style: TextStyle(color: pal.muted, fontSize: 11, height: 1.55)),
+          const SizedBox(height: 8),
+          ClipRRect(borderRadius: BorderRadius.circular(16), child: LinearProgressIndicator(
+            value: mission.fraction,
+            minHeight: 6,
+            backgroundColor: pal.div,
+            color: mission.complete ? pal.sel : pal.accent,
+          )),
+        ]),
+      ),
+    ),
   );
 
   Widget _arioTopics(Dictionary d) {
