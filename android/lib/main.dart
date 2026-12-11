@@ -2429,6 +2429,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final ario = await SharedFiles.readJson('ario_learning.json');
     final savedGame = ArioGamificationState.fromJson(ario?['gamification']);
     final savedLab = ArioLabState.fromJson(ario?['lab']);
+    final energyBeforeRefresh = savedGame.energy;
     savedGame.refreshEnergy();
     if (!mounted) return;
     setState(() {
@@ -2499,6 +2500,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
       );
     });
+    if (savedGame.energy != energyBeforeRefresh) await _saveArioProgress();
     if (!widget.initialArioMode) _syncDictionary(d);
     await _refreshWidgetSnapshot(d);
     if (!mounted) return;
@@ -6370,7 +6372,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   Widget _arioShop() {
-    arioGame.refreshEnergy();
     final items = <({String id, String title, String detail, int cost, IconData icon})>[
       (id: 'heart_refill', title: 'بازیابی جان‌ها', detail: 'جان‌ها را تا پنج پر می‌کند.', cost: 50, icon: LucideIcons.heart),
       (id: 'streak_keeper', title: 'نگه‌دارندهٔ زنجیره', detail: 'یک روز وقفه را بدون شکستن زنجیره جبران می‌کند.', cost: 100, icon: LucideIcons.shield),
@@ -6624,6 +6625,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         answers: reviewed.length,
         correctAnswers: reviewed.difference(missed).length,
       );
+      arioGame.awardReview();
       arioGame.refreshAchievements(
         knownWords: arioKnownWords.length,
         completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
@@ -7096,6 +7098,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       entries: _arioLabReviewEntries(d),
       reviewState: arioLab,
       onRated: (wordId, rating) => _rateArioLabWord(wordId, rating),
+      onFinished: () { setState(() => arioGame.awardReview()); _saveArioProgress(); },
       backgroundColor: pal.bg,
       cardColor: pal.cardC,
       textColor: pal.ink,
