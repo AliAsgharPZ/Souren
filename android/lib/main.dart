@@ -7172,12 +7172,7 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('پیکربندی', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(52))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('تنظیمات یادگیری و ظاهر', style: TextStyle(color: pal.muted, fontSize: 13)),
-          const SizedBox(height: 8),
-          Text('پیکربندی آریو', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800)),
-        ])),
-        const SizedBox(height: 12),
+
         Text('پوستهٔ برنامه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         capsuleGroup<String>(options: const [('light', 'روشن'), ('dark', 'تیره')], value: settings.theme, onChanged: (v) async { setState(() => settings.theme = v); await _persistSettings(); }),
