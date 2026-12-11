@@ -61,7 +61,7 @@ class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader>
 
   @override
   Widget build(BuildContext context) {
-    final progress = _collapse;
+    final progress = _collapse.clamp(0.0, 1.0).toDouble();
     final compactHeight = widget.headerHeight * 0.86;
     final content = Column(
       children: [
