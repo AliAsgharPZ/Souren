@@ -2150,7 +2150,6 @@ class _SourenAppState extends State<SourenApp> {
           selectionHandleColor: pal.sel,
         ),
         progressIndicatorTheme: ProgressIndicatorThemeData(color: pal.sel),
-        snackBarTheme: SnackBarThemeData(backgroundColor: pal.sel),
         textTheme: TextTheme(
           bodyMedium: TextStyle(color: pal.ink, fontSize: 15),
           bodySmall: TextStyle(color: pal.muted, fontSize: 13),
