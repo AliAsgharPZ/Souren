@@ -3768,14 +3768,27 @@ class _ShellState extends State<Shell> {
               }
               final title = value(['Title', 'title']).isEmpty ? 'شعر' : value(['Title', 'title']);
               final poet = value(['PoetName', 'PoetNickname', 'poetName']);
+              final fullTitle = value(['FullTitle', 'fullTitle']);
               final full = value(['FullUrl', 'fullUrl', 'Url', 'url']).replaceFirst(RegExp(r'^/'), '');
               return ListTile(
                 dense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 title: Text(title, textAlign: TextAlign.right,
                     style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-                subtitle: Text(poet, textAlign: TextAlign.right,
-                    style: TextStyle(color: pal.muted, fontSize: 11.5)),
+                subtitle: fullTitle.isEmpty
+                    ? Text(poet, textAlign: TextAlign.right,
+                        style: TextStyle(color: pal.muted, fontSize: 11.5))
+                    : _ganjoorBreadcrumb(
+                        context,
+                        fullTitle: fullTitle,
+                        path: 'poets/$full.json',
+                        dictionary: d,
+                        liked: liked,
+                        favorites: favorites,
+                        onToggleLike: _toggleLike,
+                        onToggleBookmark: _toggleFav,
+                        onOpenEntry: _showEntry,
+                      ),
                 trailing: Icon(LucideIcons.chevronLeft, size: 17, color: pal.muted),
                 onTap: full.isEmpty ? null : () => _open(GanjoorPoemPage(
                   title: title,
