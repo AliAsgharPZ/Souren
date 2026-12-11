@@ -25,8 +25,6 @@ const _arioSheetExitCurve = _ArioSheetSpringCurve(
   0.52,
 );
 
-
-
 Widget _arioLabHeader(String title, Color color) => SizedBox(
   height: 56,
   child: Padding(
