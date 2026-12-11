@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -20,6 +21,7 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -28,6 +30,8 @@ import java.io.File
 open class MainActivity : FlutterActivity() {
     private var pendingPick: MethodChannel.Result? = null
     private var arioChannel: MethodChannel? = null
+    private var wordAudioPlayer: MediaPlayer? = null
+    private var wordAudioFile: File? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -60,6 +64,46 @@ open class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "playWordAudio" -> {
+                        val assetPath = call.argument<String>("assetPath")
+                        if (assetPath.isNullOrBlank() ||
+                            !assetPath.startsWith("assets/audio/words/") ||
+                            !assetPath.endsWith(".mp3")) {
+                            result.success(false)
+                        } else {
+                            try {
+                                stopWordAudio()
+                                val assetKey = FlutterInjector.instance()
+                                    .flutterLoader()
+                                    .getLookupKeyForAsset(assetPath)
+                                val audioFile = File(cacheDir, "souren-word-audio.mp3")
+                                assets.open(assetKey).use { input ->
+                                    audioFile.outputStream().use { output -> input.copyTo(output) }
+                                }
+                                val player = MediaPlayer()
+                                wordAudioPlayer = player
+                                wordAudioFile = audioFile
+                                player.setDataSource(audioFile.absolutePath)
+                                player.setOnPreparedListener { it.start() }
+                                player.setOnCompletionListener {
+                                    if (wordAudioPlayer === it) stopWordAudio()
+                                }
+                                player.setOnErrorListener { mediaPlayer, _, _ ->
+                                    if (wordAudioPlayer === mediaPlayer) stopWordAudio()
+                                    true
+                                }
+                                player.prepareAsync()
+                                result.success(true)
+                            } catch (_: Exception) {
+                                stopWordAudio()
+                                result.success(false)
+                            }
+                        }
+                    }
+                    "stopWordAudio" -> {
+                        stopWordAudio()
+                        result.success(true)
+                    }
                     "secureRead" -> {
                         val key = call.argument<String>("key")
                         if (key.isNullOrBlank()) result.error("SECURE_KEY", "Missing secure key", null)
@@ -206,6 +250,16 @@ open class MainActivity : FlutterActivity() {
             }
     }
 
+    private fun stopWordAudio() {
+        try {
+            wordAudioPlayer?.release()
+        } catch (_: Exception) {
+        }
+        wordAudioPlayer = null
+        wordAudioFile?.delete()
+        wordAudioFile = null
+    }
+
     private fun secureKey(): SecretKey {
         val alias = "souren.account.session.aes"
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -313,6 +367,11 @@ open class MainActivity : FlutterActivity() {
         } catch (e: Exception) {
             false
         }
+    }
+
+    override fun onDestroy() {
+        stopWordAudio()
+        super.onDestroy()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
