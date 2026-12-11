@@ -6972,7 +6972,6 @@ class _ShellState extends State<Shell> {
         profileStat('بهترین استریک', arioGame.bestStreak),
         profileAction('شخصی‌سازی آواتار', LucideIcons.user, () => _open(_arioAvatarPicker())),
         profileAction('نمایش ویترین نمایه', LucideIcons.award, () => _open(_arioReport())),
-        profileAction('تنظیمات آریو', LucideIcons.settings, () => _open(_arioSettings())),
         profileSurface(
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('حساب مشترک سورن و آریو', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
