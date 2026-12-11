@@ -1651,7 +1651,10 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               const SizedBox(height: 10),
               Text('واژهٔ عربی', style: TextStyle(color: pal.muted, fontSize: 13)),
               const SizedBox(height: 12),
-              Text(entry.ar, style: TextStyle(color: pal.ink, fontSize: 36, fontWeight: FontWeight.w800)),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: Text(entry.ar, style: TextStyle(color: pal.ink, fontSize: 36, fontWeight: FontWeight.w800))),
+                ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+              ]),
               const SizedBox(height: 18),
               if (revealed) ...[
                 Divider(color: pal.div), const SizedBox(height: 10),
@@ -1667,7 +1670,14 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               Text('معادل فارسی را ببین و شکل عربی را از حافظه به یاد بیاور.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.7)),
               const SizedBox(height: 12),
               Text(entry.fa.join('، '), textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: 22, fontWeight: FontWeight.w800, height: 1.7)),
-              if (recallRevealed) ...[const SizedBox(height: 16), Divider(color: pal.div), Text(entry.ar, style: TextStyle(color: pal.sel, fontSize: 28, fontWeight: FontWeight.w800))],
+              if (recallRevealed) ...[
+                const SizedBox(height: 16),
+                Divider(color: pal.div),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(entry.ar, style: TextStyle(color: pal.sel, fontSize: 28, fontWeight: FontWeight.w800)),
+                  ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+                ]),
+              ],
             ]))
           else
             Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(48))), child: Column(children: [
@@ -1675,7 +1685,11 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
               const SizedBox(height: 12),
               Text(meaningRecall == true ? 'این تعریف به کدام واژه مربوط است؟' : reverse == true ? 'معادل عربی این واژه کدام است؟' : 'معادل فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
               const SizedBox(height: 8),
-              Text(meaningRecall == true ? (entry.concept.isNotEmpty ? entry.concept : entry.fa.join('، ')) : reverse == true ? entry.fa.join('، ') : entry.ar, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: meaningRecall == true ? 17 : 30, height: 1.8, fontWeight: FontWeight.w800)),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: Text(meaningRecall == true ? (entry.concept.isNotEmpty ? entry.concept : entry.fa.join('، ')) : reverse == true ? entry.fa.join('، ') : entry.ar, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: meaningRecall == true ? 17 : 30, height: 1.8, fontWeight: FontWeight.w800))),
+                if (meaningRecall != true && reverse != true)
+                  ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+              ]),
               const SizedBox(height: 16),
               if (reverse) ...[
                 TextField(
@@ -2026,7 +2040,10 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                         Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(50))), child: Column(children: [
                           Text(isGhostBattle ? 'این واژه را درست معنی کن و از رکورد قبلی خودت جلو بزن.' : 'معنی درست این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 13)),
                           const SizedBox(height: 18),
-                          Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900)),
+                          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Flexible(child: Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w900))),
+                            ArioWordAudioButton(wordId: current.ar, enabled: settings.soundEnabled, color: pal.sel),
+                          ]),
                         ])),
                         const SizedBox(height: 14),
                         for (final option in _options)
@@ -4080,6 +4097,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               ]
             : [
                 Text(e.ar, style: wordStyle),
+                ArioWordAudioButton(wordId: e.ar, enabled: settings.soundEnabled, color: pal.sel, size: 18),
                 const SizedBox(width: 12),
                 Expanded(child: Text(meaningText(e), style: meaningStyle)),
                 actions,
@@ -6999,8 +7017,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                       Text('واژهٔ امروز', textAlign: TextAlign.center,
                         style: TextStyle(color: pal.muted, fontSize: 12, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 10),
-                      Text(entry.ar, textAlign: TextAlign.center,
-                        style: TextStyle(color: pal.ink, fontSize: 32, fontWeight: FontWeight.w900)),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Flexible(child: Text(entry.ar, textAlign: TextAlign.center,
+                          style: TextStyle(color: pal.ink, fontSize: 32, fontWeight: FontWeight.w900))),
+                        ArioWordAudioButton(wordId: entry.ar, enabled: settings.soundEnabled, color: pal.sel),
+                      ]),
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.all(16),
@@ -7090,6 +7111,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                   Row(textDirection: TextDirection.rtl, children: [
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
+                      ArioWordAudioButton(wordId: daily.ar, enabled: settings.soundEnabled, color: pal.sel),
                     ])),
                     Icon(LucideIcons.arrowLeft, color: pal.muted, size: 19),
                   ]),
