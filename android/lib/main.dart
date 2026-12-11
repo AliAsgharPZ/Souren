@@ -15,6 +15,7 @@ import 'lucide.dart';
 import 'share.dart';
 import 'scroll_header.dart';
 import 'liquid_glass.dart';
+import 'popup_sheet.dart';
 
 import 'data/store.dart';
 import 'data/ario_curriculum.dart';
@@ -136,7 +137,7 @@ Future<T?> showSpringBottomSheet<T>({
       duration: Motion.slow,
       reverseDuration: Motion.base,
     ),
-    builder: (sheetContext) => LiquidGlass(
+    builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
       radius: capR(56),
       refraction: 2.6,
       child: ConstrainedBox(
@@ -146,7 +147,7 @@ Future<T?> showSpringBottomSheet<T>({
         ),
         child: builder(sheetContext),
       ),
-    ),
+    ))),
   );
 }
 
@@ -986,7 +987,7 @@ class _DetailSheetState extends State<DetailSheet> {
                           top: Radius.circular(26),
                         ),
                       ),
-                      builder: (_) => LiquidGlass(radius: capR(52), child: _ShareSheet(card: widget.card)),
+                      builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: widget.card)))),
                     );
                   },
                   child: Container(
@@ -3307,7 +3308,7 @@ class _ShellState extends State<Shell> {
           duration: Motion.slow,
           reverseDuration: Motion.base,
         ),
-        builder: (sheetContext) => LiquidGlass(
+        builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
           radius: capR(56),
           child: SafeArea(
             top: false,
@@ -3366,7 +3367,7 @@ class _ShellState extends State<Shell> {
               ),
             ),
           ),
-        ),
+        ))),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -3994,7 +3995,7 @@ class _ShellState extends State<Shell> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -4011,7 +4012,7 @@ class _ShellState extends State<Shell> {
           ),
         ),
       )
-      ),
+      ))),
     );
   }
 
@@ -4042,7 +4043,7 @@ class _ShellState extends State<Shell> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -4063,7 +4064,7 @@ class _ShellState extends State<Shell> {
           ),
         ),
       )
-      ),
+      ))),
     );
   }
 
@@ -4093,7 +4094,7 @@ class _ShellState extends State<Shell> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -4126,7 +4127,7 @@ class _ShellState extends State<Shell> {
           ),
         ),
       )
-      ),
+      ))),
     );
   }
 
@@ -5181,7 +5182,7 @@ class _ShellState extends State<Shell> {
       ),
       isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (_) => LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)),
+                  builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)))),
                 ),
               ),
             ),
@@ -6553,7 +6554,7 @@ class _ShellState extends State<Shell> {
       barrierColor: Colors.black.withValues(alpha: .28),
       builder: (sheetContext) {
         final bottomInset = MediaQuery.viewPaddingOf(sheetContext).bottom;
-        return LiquidGlass(
+        return PopupSheetFrame(child: LiquidGlass(
           radius: capR(120),
           tint: pal.cardC.withValues(alpha: 0.12),
           child: SafeArea(
@@ -6641,7 +6642,7 @@ class _ShellState extends State<Shell> {
             ),
           ),
           ),
-        );
+        ));
       },
     );
   }
@@ -8308,7 +8309,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -8332,7 +8333,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
           ),
         ),
       )
-      ),
+      ))),
     );
   }
 
@@ -8700,7 +8701,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -8727,7 +8728,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
           ),
         ),
       )
-      ),
+      ))),
     );
   }
 
@@ -10055,7 +10056,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -10096,7 +10097,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
           ),
         ),
       )
-      ),
+      ))),
     );
   }
 
