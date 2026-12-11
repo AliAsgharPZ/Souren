@@ -6230,7 +6230,7 @@
    "level": 1,
    "frequencyRankEstimate": 25,
    "difficultyScore": 20,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6243,7 +6243,7 @@
    "level": 1,
    "frequencyRankEstimate": 53,
    "difficultyScore": 23,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6256,7 +6256,7 @@
    "level": 2,
    "frequencyRankEstimate": 88,
    "difficultyScore": 25,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6269,7 +6269,7 @@
    "level": 2,
    "frequencyRankEstimate": 91,
    "difficultyScore": 23,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6282,7 +6282,7 @@
    "level": 2,
    "frequencyRankEstimate": 83,
    "difficultyScore": 27,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6295,7 +6295,7 @@
    "level": 2,
    "frequencyRankEstimate": 92,
    "difficultyScore": 23,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6307,7 +6307,7 @@
    "level": 1,
    "frequencyRankEstimate": 93,
    "difficultyScore": 20,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6319,7 +6319,7 @@
    "level": 3,
    "frequencyRankEstimate": 97,
    "difficultyScore": 26,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "بسیار رایج"
   },
   {
@@ -6331,7 +6331,7 @@
    "level": 4,
    "frequencyRankEstimate": 101,
    "difficultyScore": 28,
-   "frequencyMethod": "opensubtitles_top100",
+   "frequencyMethod": "opensubtitles_frequency",
    "frequencyBand": "رایج"
   },
   {
