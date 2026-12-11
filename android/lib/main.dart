@@ -2695,12 +2695,29 @@ class _ShellState extends State<Shell> {
                   obscureText: obscure,
                   keyboardType: keyboard,
                   autocorrect: false,
-                  decoration: InputDecoration(labelText: label),
+                  decoration: InputDecoration(
+                    labelText: label,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      borderSide: BorderSide(color: pal.div),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      borderSide: BorderSide(color: pal.div),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(capR(48)),
+                      borderSide: BorderSide(color: pal.sel, width: 1.5),
+                    ),
+                  ),
                 ),
               );
 
           return AlertDialog(
             backgroundColor: pal.cardC,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(capR(56)),
+            ),
             title: Text(
               mode == 'register' ? 'ساخت حساب سورن' : mode == 'link' ? 'اتصال ایمیل به حساب' : mode == 'reset' ? 'بازیابی گذرواژه' : mode == 'changePassword' ? 'تغییر گذرواژه' : mode == 'loginOtp' ? 'ورود با کد یک‌بارمصرف' : 'ورود به حساب سورن',
               style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800),
@@ -2726,9 +2743,30 @@ class _ShellState extends State<Shell> {
                   const SizedBox(height: 12),
                   if (accountUser == null && (mode == 'login' || mode == 'loginOtp' || mode == 'register'))
                     Wrap(spacing: 8, children: [
-                      ChoiceChip(label: const Text('ورود با گذرواژه'), selected: mode == 'login', onSelected: busy ? null : (_) => setDialogState(() { mode = 'login'; sent = false; message = ''; code.clear(); })),
-                      ChoiceChip(label: const Text('ورود با کد'), selected: mode == 'loginOtp', onSelected: busy ? null : (_) => setDialogState(() { mode = 'loginOtp'; sent = false; message = ''; code.clear(); })),
-                      ChoiceChip(label: const Text('ثبت‌نام'), selected: mode == 'register', onSelected: busy ? null : (_) => setDialogState(() { mode = 'register'; sent = false; message = ''; code.clear(); })),
+                      ChoiceChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(capR(40)),
+                        ),
+                        label: const Text('ورود با گذرواژه'),
+                        selected: mode == 'login',
+                        onSelected: busy ? null : (_) => setDialogState(() { mode = 'login'; sent = false; message = ''; code.clear(); }),
+                      ),
+                      ChoiceChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(capR(40)),
+                        ),
+                        label: const Text('ورود با کد'),
+                        selected: mode == 'loginOtp',
+                        onSelected: busy ? null : (_) => setDialogState(() { mode = 'loginOtp'; sent = false; message = ''; code.clear(); }),
+                      ),
+                      ChoiceChip(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(capR(40)),
+                        ),
+                        label: const Text('ثبت‌نام'),
+                        selected: mode == 'register',
+                        onSelected: busy ? null : (_) => setDialogState(() { mode = 'register'; sent = false; message = ''; code.clear(); }),
+                      ),
                     ]),
                   if (mode == 'login') ...[
                     field(identifier, 'نام کاربری یا ایمیل'),
@@ -2763,13 +2801,53 @@ class _ShellState extends State<Shell> {
               ),
             ),
             actions: [
-              TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text('بستن')),
+              Pressable(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(capR(40)),
+                    ),
+                  ),
+                  onPressed: busy ? null : () => Navigator.pop(dialogContext),
+                  child: const Text('بستن'),
+                ),
+              ),
               if (mode == 'login' || mode == 'changePassword')
-                FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'در حال بررسی…' : mode == 'changePassword' ? 'تغییر گذرواژه' : 'ورود'))
+                Pressable(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(capR(40)),
+                      ),
+                    ),
+                    onPressed: busy ? null : submit,
+                    child: Text(busy ? 'در حال بررسی…' : mode == 'changePassword' ? 'تغییر گذرواژه' : 'ورود'),
+                  ),
+                )
               else if (!sent)
-                FilledButton(onPressed: busy ? null : requestCode, child: Text(busy ? 'در حال ارسال…' : 'ارسال کد'))
+                Pressable(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(capR(40)),
+                      ),
+                    ),
+                    onPressed: busy ? null : requestCode,
+                    child: Text(busy ? 'در حال ارسال…' : 'ارسال کد'),
+                  ),
+                )
               else
-                FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'در حال بررسی…' : mode == 'register' ? 'تأیید و ساخت حساب' : mode == 'link' ? 'تأیید و اتصال' : mode == 'loginOtp' ? 'تأیید و ورود' : 'تأیید و تغییر گذرواژه')),
+                Pressable(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(capR(40)),
+                      ),
+                    ),
+                    onPressed: busy ? null : submit,
+                    child: Text(busy ? 'در حال بررسی…' : mode == 'register' ? 'تأیید و ساخت حساب' : mode == 'link' ? 'تأیید و اتصال' : mode == 'loginOtp' ? 'تأیید و ورود' : 'تأیید و تغییر گذرواژه'),
+                  ),
+                ),
             ],
           );
         },
