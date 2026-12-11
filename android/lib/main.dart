@@ -1544,6 +1544,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   bool? exerciseCorrect;
   final TextEditingController typedAnswer = TextEditingController();
   final Set<String> reviewedWords = {}, missedWords = {};
+  final Map<String, List<String>> _optionOrders = {};
 
   List<ArioExercisePlan> get activeExercises => widget.exercises.isNotEmpty
       ? widget.exercises
@@ -1577,17 +1578,21 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   }
 
   List<String> _optionsFor(ArioExercisePlan exercise, Entry target) {
-    final reverse = exercise.type == 'persian_to_arabic_recall';
-    final meaningRecall = exercise.type == 'meaning_recall';
-    final answer = reverse || meaningRecall ? target.ar : target.fa.first;
-    final options = <String>{answer};
-    for (final candidate in widget.exercisePool) {
-      if (candidate.ar == target.ar || !candidate.hasFa) continue;
-      options.add(reverse || meaningRecall ? candidate.ar : candidate.fa.first);
-      if (options.length >= 4) break;
-    }
-    final shuffled = options.toList()..shuffle();
-    return shuffled;
+    return _optionOrders.putIfAbsent(exercise.id, () {
+      final reverse = exercise.type == 'persian_to_arabic_recall';
+      final meaningRecall = exercise.type == 'meaning_recall';
+      final answer = reverse || meaningRecall ? target.ar : target.fa.first;
+      final options = <String>{answer};
+      final distractors = widget.exercisePool
+          .where((candidate) => candidate.ar != target.ar && candidate.hasFa)
+          .toList()
+        ..shuffle();
+      for (final candidate in distractors) {
+        options.add(reverse || meaningRecall ? candidate.ar : candidate.fa.first);
+        if (options.length >= 4) break;
+      }
+      return options.toList()..shuffle();
+    });
   }
 
   void _rateRecall(bool remembered) {
@@ -1768,6 +1773,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   int _question = 0;
   String? _selected;
   bool? _correct;
+  final Map<int, List<String>> _questionOptions = {};
   bool _running = false;
   bool _finished = false;
   final List<int> _runTrack = [];
@@ -1787,14 +1793,20 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
   Entry? get _current => widget.entries.isEmpty ? null : widget.entries[_question % widget.entries.length];
 
   List<String> get _options {
-    final current = _current;
-    if (current == null) return const [];
-    final choices = <String>{current.fa.first};
-    for (var offset = 1; choices.length < 4 && offset < widget.entries.length; offset++) {
-      final candidate = widget.entries[(_question * 11 + offset * 7) % widget.entries.length];
-      if (candidate.fa.isNotEmpty) choices.add(candidate.fa.first);
-    }
-    return choices.toList(growable: false);
+    return _questionOptions.putIfAbsent(_question, () {
+      final current = _current;
+      if (current == null) return const <String>[];
+      final choices = <String>{current.fa.first};
+      final distractors = widget.entries
+          .where((entry) => entry.ar != current.ar && entry.fa.isNotEmpty)
+          .toList()
+        ..shuffle();
+      for (final candidate in distractors) {
+        choices.add(candidate.fa.first);
+        if (choices.length >= 4) break;
+      }
+      return choices.toList()..shuffle();
+    });
   }
 
   void _finishRun() {
@@ -1818,6 +1830,7 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
       _score = 0;
       _streak = 0;
       _question = 0;
+      _questionOptions.clear();
       _runTrack.clear();
       _selected = null;
       _correct = null;
@@ -7017,9 +7030,15 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final index = initialEntry == null ? arioQuizIndex % words.length : 0;
     final current = words[index];
     final options = <String>{current.fa.first};
-    for (var step = 1; options.length < 4 && step < words.length; step++) {
-      options.add(words[(index * 7 + step * 17) % words.length].fa.first);
+    final distractors = words
+        .where((entry) => entry.ar != current.ar && entry.fa.isNotEmpty)
+        .toList()
+      ..shuffle();
+    for (final candidate in distractors) {
+      options.add(candidate.fa.first);
+      if (options.length >= 4) break;
     }
+    final shuffledOptions = options.toList()..shuffle();
     return _arioPageShell(title, edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 30 + kNavClearance),
       children: [
@@ -7031,7 +7050,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800)),
         ])),
         const SizedBox(height: 16),
-        for (final choice in options)
+        for (final choice in shuffledOptions)
           Padding(padding: const EdgeInsets.only(bottom: 9), child: Pressable(onTap: arioSelectedAnswer == null ? () {
             final correct = current.fa.contains(choice);
             setState(() {
