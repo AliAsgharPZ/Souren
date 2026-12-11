@@ -479,7 +479,7 @@ class AccountApi {
         }
       }
     }
-    _loaded = true;
+    _loaded = secureStorageAvailable;
   }
 
   static Future<Map<String, dynamic>> _request(
