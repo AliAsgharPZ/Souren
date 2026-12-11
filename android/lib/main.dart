@@ -5739,13 +5739,8 @@ class _ShellState extends State<Shell> {
   Widget _arioHome(Dictionary d) {
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
     final lessonCount = stages.length;
-    final completed = arioCompletedLessons.length;
     final currentLesson = _nextArioLesson(lessonCount);
-    final words = d.entries.where((entry) => entry.hasFa).toList(growable: false);
-    final today = DateTime.now();
-    final daily = words.isEmpty
-        ? null
-        : words[(today.year * 372 + today.month * 31 + today.day) % words.length];
+    final completed = arioCompletedLessons.length;
     final visibleCount = (lessonCount - currentLesson).clamp(0, 7).toInt();
     final pathFractions = <double>[.78, .50, .22, .50, .78, .50, .22];
     final pathY = List<double>.generate(visibleCount, (i) => 42 + i * 112.0);
@@ -5753,21 +5748,17 @@ class _ShellState extends State<Shell> {
       'آریو',
       edgeFade(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 12, 22, 28 + kNavClearance),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
           children: [
-            Text('سلام، آماده‌ای ادامه بدهی؟', style: TextStyle(color: pal.muted, fontSize: 13)),
-            const SizedBox(height: 4),
-            Text('هر روز یک قدم جلوتر', style: TextStyle(color: pal.ink, fontSize: 23, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(child: Text('مسیر یادگیری', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800))),
+                Expanded(child: Text('مسیر یادگیری', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800))),
                 Text('${faNum(completed)} از ${faNum(lessonCount)} درس', style: TextStyle(color: pal.muted, fontSize: 11.5)),
               ],
             ),
             const SizedBox(height: 5),
-            Text('قدم‌به‌قدم پیش برو؛ هر نشان یک مرحله از یادگیری توست.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
-            const SizedBox(height: 10),
+            Text('هر نشان، یک قدم در مسیر یادگیری توست.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
+            const SizedBox(height: 16),
             if (visibleCount > 0)
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -5834,6 +5825,7 @@ class _ShellState extends State<Shell> {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text('هنوز مرحله‌ای برای نمایش آماده نیست.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted)),
               ),
+            const SizedBox(height: 8),
             Align(
               alignment: Alignment.center,
               child: TextButton.icon(
@@ -5842,92 +5834,10 @@ class _ShellState extends State<Shell> {
                 label: Text('نمایش همهٔ مرحله‌ها', style: TextStyle(color: pal.muted, fontWeight: FontWeight.w700)),
               ),
             ),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: pal.cardC,
-                borderRadius: BorderRadius.circular(capR(44)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(LucideIcons.calendar, color: pal.ink, size: 19),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text('واژهٔ امروز', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15))),
-                      Text('روزانه', style: TextStyle(color: pal.muted, fontSize: 11)),
-                    ],
-                  ),
-                  if (daily != null) ...[
-                    const SizedBox(height: 8),
-                    Pressable(
-                      onTap: () => _open(_arioPractice(d)),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 2),
-                                Text('معنی: ${daily.fa.first} · برای تمرین لمس کن', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-                              ],
-                            ),
-                          ),
-                          Icon(LucideIcons.chevronLeft, color: pal.muted, size: 19),
-                        ],
-                      ),
-                    ),
-                  ] else
-                    Text('واژه‌ای برای تمرین پیدا نشد.', style: TextStyle(color: pal.muted, fontSize: 12)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(17),
-              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(44))),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Icon(LucideIcons.target, color: pal.accent, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text('مأموریت روزانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800))),
-                    Text('امروز', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-                  ]),
-                  const SizedBox(height: 6),
-                  Text('سه هدف کوچک برای امروز؛ پیشرفت آن‌ها فقط روی همین دستگاه ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
-                  const SizedBox(height: 10),
-                  for (final mission in arioGame.dailyMissions(today)) _arioMissionItem(mission),
-                  const SizedBox(height: 6),
-                  Row(children: [
-                    Expanded(child: Text('روزهای پیاپی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
-                    Text('${faNum(arioGame.streakOn(today))} روز · ${faNum(arioGame.completedDailyMissionsFor(today))} از ۳ مأموریت', style: TextStyle(color: pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
-                  ]),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(child: _arioMiniStat(LucideIcons.check, faNum(completed), 'درس')),
-                const SizedBox(width: 8),
-                Expanded(child: _arioMiniStat(LucideIcons.notebookPen, faNum(arioKnownWords.length), 'واژه')),
-                const SizedBox(width: 8),
-                Expanded(child: _arioMiniStat(LucideIcons.zap, faNum(arioBestStreak), 'بیشترین پیاپی')),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _arioAction('مرور آموخته‌ها', '${faNum(arioKnownWords.length)} واژه برای مرور', LucideIcons.repeat, () => _open(_arioReview(d))),
-            _arioAction('کتابخانهٔ گنجور', 'شعر و متن ادبی برای خواندن و یادگیری', LucideIcons.notebookPen, () => _open(_ganjoorPage(d))),
           ],
         ),
       ),
       hideHeaderOnScroll: false,
-      headerAction: () => _openArioDailyBoss(words),
     );
   }
 
@@ -6372,23 +6282,46 @@ class _ShellState extends State<Shell> {
     ],
   )));
 
-  Widget _arioActivities(Dictionary d) => _arioPageShell('فعالیت‌ها', edgeFade(child: ListView(
-    padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
-    children: [
-      Text('فعال بمان؛ پیشرفت با تمرین ساخته می‌شود.', style: TextStyle(color: pal.muted, fontSize: 13)),
-      const SizedBox(height: 14),
-      _statCard('درس‌های تکمیل‌شده', arioCompletedLessons.length),
-      _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
-      _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
-      const SizedBox(height: 8),
-      _arioAction('Daily Boss · غول روزانه', 'چالش ۳۰ ثانیه‌ای با ثبت بهترین امتیاز روز و رکورد کلی', LucideIcons.award, () => _openArioDailyBoss(d.entries.where((entry) => entry.hasFa).toList(growable: false))),
-      _arioAction('چالش شبح', 'فقط با رکورد قبلی خودت؛ انفرادی و کاملاً آفلاین', LucideIcons.target, () => _openArioGhostChallenge(d.entries.where((entry) => entry.hasFa).toList(growable: false))),
-      _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-      _arioAction('مرور آموخته‌ها', '${faNum(arioKnownWords.length)} واژه در فهرست مرور', LucideIcons.repeat, () => _open(_arioReview(d))),
-      _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
-      _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
-    ],
-  )));
+  Widget _arioActivities(Dictionary d) {
+    final today = DateTime.now();
+    final entries = d.entries.where((entry) => entry.hasFa).toList(growable: false);
+    return _arioPageShell('فعالیت‌ها', edgeFade(child: ListView(
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
+      children: [
+        Text('تمرین‌ها، چالش‌ها و پیگیری پیشرفت روزانه.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(44))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text('مأموریت روزانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800))),
+              Text('امروز', style: TextStyle(color: pal.muted, fontSize: 11.5)),
+            ]),
+            const SizedBox(height: 6),
+            Text('سه هدف کوچک برای امروز؛ پیشرفت آن‌ها فقط روی همین دستگاه ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
+            const SizedBox(height: 10),
+            for (final mission in arioGame.dailyMissions(today)) _arioMissionItem(mission),
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(child: Text('روزهای پیاپی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
+              Text('${faNum(arioGame.streakOn(today))} روز · ${faNum(arioGame.completedDailyMissionsFor(today))} از ۳ مأموریت', style: TextStyle(color: pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        _statCard('درس‌های تکمیل‌شده', arioCompletedLessons.length),
+        _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
+        _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
+        const SizedBox(height: 8),
+        _arioAction('چالش روزانه', 'چالش ۳۰ ثانیه‌ای با ثبت بهترین امتیاز روز و رکورد کلی', LucideIcons.award, () => _openArioDailyBoss(entries)),
+        _arioAction('چالش شبح', 'فقط با رکورد قبلی خودت؛ انفرادی و کاملاً آفلاین', LucideIcons.target, () => _openArioGhostChallenge(entries)),
+        _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
+        _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
+        _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
+      ],
+    )));
+  }
 
   Widget _arioWorkshop(Dictionary d) {
     final reviewIds = {...arioKnownWords, ...arioReviewWords};
@@ -6398,6 +6331,37 @@ class _ShellState extends State<Shell> {
       children: [
         Text('آزمایشگاه واژگان؛ مستقل از ترتیب درس‌ها و قابل استفاده به‌صورت آفلاین.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
         const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(44))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(LucideIcons.calendar, color: pal.ink, size: 19),
+              const SizedBox(width: 8),
+              Expanded(child: Text('واژهٔ امروز', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15))),
+              Text('روزانه', style: TextStyle(color: pal.muted, fontSize: 11)),
+            ]),
+            const SizedBox(height: 8),
+            Builder(builder: (context) {
+              final daily = dailyWordFor(d.entries, DateTime.now());
+              if (daily == null) return Text('واژه‌ای برای تمرین پیدا نشد.', style: TextStyle(color: pal.muted, fontSize: 12));
+              return Pressable(
+                onTap: () => _open(_arioPractice(d)),
+                child: Row(children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text('معنی: ${daily.fa.first} · برای تمرین لمس کن', style: TextStyle(color: pal.muted, fontSize: 11.5)),
+                  ])),
+                  Icon(LucideIcons.chevronLeft, color: pal.muted, size: 19),
+                ]),
+              );
+            }),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        _arioAction('کتابخانهٔ گنجور', 'شعر و متن ادبی برای خواندن و یادگیری', LucideIcons.notebookPen, () => _open(_ganjoorPage(d))),
+        const SizedBox(height: 10),
         _arioAction('تمرین آزاد واژگان', 'تمرین ده‌پرسشی در جهت دلخواه یا حالت دوطرفه', LucideIcons.repeat, () => _openArioLabQuiz(d)),
         _arioAction('مرور هوشمند', '${faNum(dueReviewCount)} واژه سررسیدشده · زمان‌بندی فاصله‌دار', LucideIcons.clock, () => _openArioLabReview(d)),
         _arioAction('چالش ترکیبی', '۱۲ پرسش ترکیبی از ترجمه، یادآوری معکوس و تعریف واژه', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
