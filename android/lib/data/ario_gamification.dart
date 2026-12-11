@@ -200,9 +200,7 @@ class ArioGamificationState {
       _readInt(json['bestDailyBossScore']),
       _readInt(json['bestGhostScore']),
     ].reduce((a, b) => a > b ? a : b);
-    final battleTrack = track.isEmpty || track.last < legacyBest
-        ? (legacyBest > 0 ? <int>[legacyBest] : <int>[])
-        : track;
+    final battleTrack = track;
     final rawUnlocked = json['unlockedAchievements'];
     final unlocked = rawUnlocked is List
         ? rawUnlocked.map((item) => item.toString()).toSet()
@@ -295,8 +293,9 @@ class ArioGamificationState {
     day.battleAttempts++;
     final score = scoreTrack.isEmpty ? 0 : scoreTrack.last;
     if (score > day.battleBest) day.battleBest = score;
-    if (score > bestBattleScore) {
-      bestBattleScore = score;
+    if (score > bestBattleScore) bestBattleScore = score;
+    final previousTrackBest = battleBestTrack.isEmpty ? 0 : battleBestTrack.last;
+    if (score > previousTrackBest) {
       battleBestTrack = List<int>.unmodifiable(scoreTrack);
     }
     points += 20;
