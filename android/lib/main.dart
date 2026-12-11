@@ -4178,7 +4178,17 @@ class _ShellState extends State<Shell> {
   }
 
   void _open(Widget page) {
-    Navigator.of(context).push(_softRoute(page));
+    // Shell-built pages (_pageShell / _arioPageShell) are intentionally
+    // content-only widgets. A pushed route needs its own Material/Scaffold
+    // surface so it inherits the app font, text defaults and warm background.
+    // Pages that already own a Scaffold (for example Ganjoor pages) stay intact.
+    final routePage = page is Directionality
+        ? Scaffold(
+            backgroundColor: pal.bg,
+            body: SafeArea(child: page),
+          )
+        : page;
+    Navigator.of(context).push(_softRoute(routePage));
   }
 
   /// Proverb page wired to the shell's like/favorite storage.
