@@ -597,17 +597,13 @@ class LikeBookmarkButtons extends StatelessWidget {
     }) {
       action();
       if (!wasActive) return;
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 10),
-          content: Text(message),
-          action: SnackBarAction(
-            label: 'واگردانی',
-            onPressed: action,
-          ),
-        ),
+      showTopBanner(
+        context,
+        title: 'تغییر پسند',
+        message: message,
+        duration: const Duration(seconds: 10),
+        actionLabel: 'واگردانی',
+        onAction: action,
       );
     }
 
@@ -645,6 +641,9 @@ void showTopBanner(
   BuildContext context, {
   required String title,
   required String message,
+  Duration duration = const Duration(seconds: 3),
+  String? actionLabel,
+  VoidCallback? onAction,
 }) {
   final overlay = Overlay.of(context);
   var gone = false;
@@ -653,6 +652,9 @@ void showTopBanner(
     builder: (ctx) => _TopBanner(
       title: title,
       message: message,
+      duration: duration,
+      actionLabel: actionLabel,
+      onAction: onAction,
       onDone: () {
         if (!gone) {
           gone = true;
@@ -667,10 +669,16 @@ void showTopBanner(
 class _TopBanner extends StatefulWidget {
   final String title;
   final String message;
+  final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDone;
   const _TopBanner({
     required this.title,
     required this.message,
+    required this.duration,
+    required this.actionLabel,
+    required this.onAction,
     required this.onDone,
   });
   @override
@@ -679,6 +687,14 @@ class _TopBanner extends StatefulWidget {
 
 class _TopBannerState extends State<_TopBanner> {
   bool _visible = false;
+  bool _dismissScheduled = false;
+
+  void _dismiss() {
+    if (_dismissScheduled) return;
+    _dismissScheduled = true;
+    if (mounted) setState(() => _visible = false);
+    Future.delayed(Motion.base, widget.onDone);
+  }
 
   @override
   void initState() {
@@ -686,36 +702,32 @@ class _TopBannerState extends State<_TopBanner> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _visible = true);
     });
-    Future.delayed(const Duration(milliseconds: 2600), () {
-      if (mounted) setState(() => _visible = false);
-    });
-    Future.delayed(const Duration(milliseconds: 3000), () {
-      if (mounted) widget.onDone();
-    });
+    Future.delayed(widget.duration, _dismiss);
   }
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      top: MediaQuery.of(context).padding.top + 8,
+      top: 0,
       left: 16,
       right: 16,
-      child: AnimatedSlide(
-        offset: _visible ? Offset.zero : const Offset(0, -1.2),
-        duration: Motion.base,
-        curve: Motion.curve,
-        child: GestureDetector(
-            onTap: () {
-              setState(() => _visible = false);
-              Future.delayed(Motion.base, widget.onDone);
+      child: SafeArea(
+        bottom: false,
+        minimum: const EdgeInsets.only(top: 8),
+        child: AnimatedSlide(
+          offset: _visible ? Offset.zero : const Offset(0, -1.2),
+          duration: Motion.base,
+          curve: Motion.spring,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _dismiss,
+            onVerticalDragEnd: (details) {
+              if ((details.primaryVelocity ?? 0) < -120) _dismiss();
             },
             child: Material(
               color: Colors.transparent,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
                   color: pal.cardC,
                   borderRadius: BorderRadius.circular(capR(52)),
@@ -736,32 +748,29 @@ class _TopBannerState extends State<_TopBanner> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            widget.title,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: pal.ink,
-                            ),
-                          ),
+                          Text(widget.title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: pal.ink)),
                           const SizedBox(height: 2),
-                          Text(
-                            widget.message,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: pal.muted,
-                              height: 1.5,
-                            ),
-                          ),
+                          Text(widget.message, style: TextStyle(fontSize: 12.5, color: pal.muted, height: 1.5)),
                         ],
                       ),
                     ),
+                    if (widget.actionLabel != null && widget.onAction != null) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () {
+                          widget.onAction!();
+                          _dismiss();
+                        },
+                        child: Text(widget.actionLabel!),
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
         ),
+      ),
     );
   }
 }
@@ -818,9 +827,7 @@ class _DetailSheetState extends State<DetailSheet> {
   Future<void> _copyText(String value, String message) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    showTopBanner(context, title: 'انجام شد', message: message);
   }
 
   @override
@@ -1040,12 +1047,10 @@ class _DetailSheetState extends State<DetailSheet> {
                       : widget.copyableLines.join('\n');
                   await Clipboard.setData(ClipboardData(text: copyText));
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          widget.copyableLines.isEmpty ? 'کپی شد' : 'بیت کپی شد',
-                        ),
-                      ),
+                    showTopBanner(
+                      context,
+                      title: 'کپی شد',
+                      message: widget.copyableLines.isEmpty ? 'متن کپی شد' : 'بیت کپی شد',
                     );
                   }
                 },
@@ -1292,12 +1297,10 @@ class _ShareSheetState extends State<_ShareSheet> {
           ok = true;
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ok ? _doneMessage(action) : 'انجام نشد؛ دوباره تلاش کنید',
-          ),
-        ),
+      showTopBanner(
+        context,
+        title: ok ? 'انجام شد' : 'ناموفق',
+        message: ok ? _doneMessage(action) : 'انجام نشد؛ دوباره تلاش کنید',
       );
       if (ok) Navigator.pop(context);
     } finally {
@@ -2416,9 +2419,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       if (mounted) setState(() => arioEnabled = enabled);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تغییر وضعیت آریو انجام نشد')),
-      );
+      showTopBanner(context, title: 'ناموفق', message: 'تغییر وضعیت آریو انجام نشد');
     }
   }
 
@@ -2616,8 +2617,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
 
     void showSessionPersistenceNotice(Map<String, dynamic> result) {
       if (result['sessionPersistenceFailed'] == true && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ورود انجام شد، اما ذخیرهٔ امن نشست روی این دستگاه ناموفق بود؛ ممکن است پس از بستن برنامه دوباره به ورود نیاز داشته باشید.')),
+        showTopBanner(
+          context,
+          title: 'ورود انجام شد',
+          message: 'ذخیرهٔ امن نشست روی این دستگاه ناموفق بود؛ ممکن است پس از بستن برنامه دوباره به ورود نیاز داشته باشید.',
         );
       }
     }
@@ -2700,7 +2703,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                   _applyAccountUser(Map<String, dynamic>.from(user));
                   showSessionPersistenceNotice(result);
                   if (result['passwordSetupRequired'] == true && mounted) {
-                    ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('حساب ساخته شد؛ برای ورودهای بعدی از بازیابی گذرواژه، گذرواژه تعیین کنید.')));
+                    showTopBanner(this.context, title: 'حساب ساخته شد', message: 'برای ورودهای بعدی از بازیابی گذرواژه، گذرواژه تعیین کنید.');
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 } else if (dialogContext.mounted) {
@@ -2995,8 +2998,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     // valid until its own expiry if the logout request could not reach the Worker.
     setState(() { accountUser = null; accountBusy = false; });
     if (serverLogoutFailed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('از این دستگاه خارج شدید؛ ارتباط با سرور برقرار نشد و نشست سمت سرور ممکن است تا پایان اعتبارش فعال بماند.')),
+      showTopBanner(
+        context,
+        title: 'خروج انجام شد',
+        message: 'ارتباط با سرور برقرار نشد و نشست سمت سرور ممکن است تا پایان اعتبارش فعال بماند.',
       );
     }
   }
@@ -5627,12 +5632,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                   setState(() => settings.kbHeight = v);
                   await _persistSettings();
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'ارتفاع صفحه‌کلید با بازشدن دوبارهٔ صفحه‌کلید اعمال می‌شود',
-                        ),
-                      ),
+                    showTopBanner(
+                      context,
+                      title: 'تنظیم ذخیره شد',
+                      message: 'ارتفاع صفحه‌کلید با بازشدن دوبارهٔ صفحه‌کلید اعمال می‌شود',
                     );
                   }
                 },
@@ -5799,8 +5802,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     }
     if (mounted) {
       setState(() => dbSyncing = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(updated ? 'پایگاه واژه‌ها به‌روز شد' : 'پایگاه به‌روز است یا دریافت آن ممکن نشد')),
+      showTopBanner(
+        context,
+        title: updated ? 'به‌روزرسانی شد' : 'وضعیت پایگاه',
+        message: updated ? 'پایگاه واژه‌ها به‌روز شد' : 'پایگاه به‌روز است یا دریافت آن ممکن نشد',
       );
     }
   }
@@ -5848,17 +5853,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         'words': freshArs,
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('پایگاه واژه‌ها به‌روز شد')),
-        );
+        showTopBanner(context, title: 'به‌روزرسانی شد', message: 'پایگاه واژه‌ها به‌روز شد');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('این فایل خوانا نیست؛ JSON یا CSV درست برگزینید'),
-          ),
-        );
+        showTopBanner(context, title: 'فایل نامعتبر', message: 'این فایل خوانا نیست؛ JSON یا CSV درست برگزینید');
       }
     }
   }
@@ -5874,8 +5873,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       }),
     );
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('ذخیره شد: ${f.path}')));
+      showTopBanner(context, title: 'ذخیره شد', message: f.path);
     }
   }
 
@@ -6047,12 +6045,16 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       final installed = await GanjoorPack.isInstalled();
       if (mounted) {
         setState(() { ganjoorPackInstalled = installed; ganjoorPackBusy = false; });
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(installed ? 'پایگاه بدون کلید ورودنت گنجور نصب شد' : 'نصب پایگاه گنجور تأیید نشد')));
+        showTopBanner(
+          context,
+          title: installed ? 'نصب شد' : 'نصب تأیید نشد',
+          message: installed ? 'پایگاه بدون کلید ورودنت گنجور نصب شد' : 'نصب پایگاه گنجور تأیید نشد',
+        );
       }
     } catch (error) {
       if (mounted) {
         setState(() => ganjoorPackBusy = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('دریافت پایگاه گنجور ناموفق بود: $error')));
+        showTopBanner(context, title: 'دریافت ناموفق', message: 'دریافت پایگاه گنجور ناموفق بود: $error');
       }
     }
   }
@@ -6063,7 +6065,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final installed = await GanjoorPack.isInstalled();
     if (mounted) {
       setState(() => ganjoorPackInstalled = installed);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('پایگاه بدون کلید ورودنت گنجور حذف شد')));
+      showTopBanner(context, title: 'حذف شد', message: 'پایگاه بدون کلید ورودنت گنجور حذف شد');
     }
   }
 
@@ -6385,7 +6387,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   void _buyArioItem(String id, int cost) {
-    if (arioGame.coins < cost) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سکهٔ کافی نداری.'))); return; }
+    if (arioGame.coins < cost) { showTopBanner(context, title: 'سکه کافی نیست', message: 'برای خرید این مورد سکهٔ کافی نداری.'); return; }
     final now = DateTime.now().millisecondsSinceEpoch;
     setState(() {
       arioGame.coins -= cost;
@@ -6405,9 +6407,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   void _buyResource({required bool life, required bool withCoins}) {
     final cost = withCoins ? 50 : 150;
     if (withCoins ? arioGame.coins < cost : arioGame.points < cost) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('موجودی کافی نیست.')),
-      );
+      showTopBanner(context, title: 'موجودی کافی نیست', message: 'برای این کار موجودی کافی نیست.');
       return;
     }
     setState(() {
@@ -6596,13 +6596,13 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   void _openArioLesson(Dictionary d, int lesson) {
     arioGame.refreshEnergy();
     if (arioGame.lives <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('جان کافی نداری؛ از فروشگاه جان بگیر.')));
+      showTopBanner(context, title: 'جان کافی نیست', message: 'از فروشگاه جان بگیر.');
       return;
     }
     if (arioGame.energy <= 0) {
       final remaining = DateTime.fromMillisecondsSinceEpoch(arioGame.energyUpdatedAt).add(ArioGamificationState.energyInterval).difference(DateTime.now());
       final minutes = remaining.inMinutes.clamp(1, 60);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('انرژی تمام شده؛ ${faNum(minutes)} دقیقهٔ دیگر یک واحد انرژی برمی‌گردد.')));
+      showTopBanner(context, title: 'انرژی تمام شده', message: '${faNum(minutes)} دقیقهٔ دیگر یک واحد انرژی برمی‌گردد.');
       _saveArioProgress();
       return;
     }
