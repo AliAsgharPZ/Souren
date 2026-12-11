@@ -35,7 +35,7 @@ class GanjoorPack {
       throw const FormatException('Ganjoor index decompression failed');
     }
     final index = jsonDecode(utf8.decode(decoded)) as Map<String, dynamic>;
-    if (index['format'] != 1) return null;
+    if (index['format'] != 2) return null;
     _index = index;
     return index;
   }
