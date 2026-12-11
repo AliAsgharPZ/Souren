@@ -32,7 +32,7 @@ class _PopupSheetFrameState extends State<PopupSheetFrame> {
   Animation<double>? _routeAnimation;
   bool _settleHapticSent = false;
 
-  void _routeAnimationStatusChanged(AnimationStatus status) => _onRouteAnimation();
+  void _routeAnimationStatusChanged(AnimationStatus _) => _onRouteAnimation();
 
   void _onRouteAnimation() {
     if (_settleHapticSent || _routeAnimation?.status != AnimationStatus.completed) return;
