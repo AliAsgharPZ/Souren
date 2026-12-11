@@ -5270,6 +5270,7 @@ class _ShellState extends State<Shell> {
               'رکوردها و سابقهٔ آموزشی ذخیره‌شده روی دستگاه',
               LucideIcons.award,
               () => _open(_arioReport()),
+              radiusHeight: 74,
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -6164,11 +6165,11 @@ class _ShellState extends State<Shell> {
     ]);
   }
 
-  Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap) => Padding(
+  Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap, {double radiusHeight = 46}) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(46))),
+      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(radiusHeight))),
       child: Row(children: [
         Container(width: 42, height: 42, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(icon, color: pal.ink, size: 20)),
         const SizedBox(width: 13),
