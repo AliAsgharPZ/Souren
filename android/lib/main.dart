@@ -4831,12 +4831,39 @@ class _ShellState extends State<Shell> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 22),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: pal.div),
+              Pressable(
+                onTap: () => _showEntry(e),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: pal.pillC,
+                    borderRadius: BorderRadius.circular(capR(52)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'دیدن واژه',
+                        style: TextStyle(
+                          color: pal.ink,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Icon(
+                        LucideIcons.arrowLeft,
+                        size: 17,
+                        color: pal.accent,
+                      ),
+                    ],
+                  ),
                 ),
-                onPressed: () => _showEntry(e),
-                child: const Text('دیدن واژه'),
               ),
             ],
           ),
