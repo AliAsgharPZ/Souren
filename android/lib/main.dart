@@ -1604,10 +1604,10 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
       backgroundColor: pal.bg,
       body: SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(22, 12, 22, 24), child: Column(children: [
         Row(children: [
-          Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 24)),
-          const SizedBox(width: 12),
           Expanded(child: Text('${widget.stageTitle} · ${widget.unitTitle} · درس ${faNum(widget.lesson)}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 16))),
           Text(phase == 0 ? 'آموزش' : phase == 1 ? 'یادآوری' : 'تمرین', style: TextStyle(color: pal.muted, fontSize: 12)),
+          const SizedBox(width: 12),
+          Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 24)),
         ]),
         const SizedBox(height: 14),
         ClipRRect(borderRadius: BorderRadius.circular(capR(18)), child: LinearProgressIndicator(value: progress.clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
