@@ -6,6 +6,26 @@ import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
 
+class _ArioSheetSpringCurve extends Curve {
+  final SpringDescription spring;
+  final double durationSeconds;
+  const _ArioSheetSpringCurve(this.spring, this.durationSeconds);
+
+  @override
+  double transformInternal(double t) =>
+      SpringSimulation(spring, 0, 1, 0).x(t * durationSeconds);
+}
+
+const _arioSheetEnterCurve = _ArioSheetSpringCurve(
+  SpringDescription(mass: 1, stiffness: 157.9, damping: 17.6),
+  0.62,
+);
+const _arioSheetExitCurve = _ArioSheetSpringCurve(
+  SpringDescription(mass: 1, stiffness: 157.9, damping: 21.4),
+  0.52,
+);
+
+
 
 Widget _arioLabHeader(String title, Color color) => SizedBox(
   height: 56,
@@ -533,6 +553,12 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
   void _showEntry(Entry entry) {
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: _arioSheetEnterCurve,
+        reverseCurve: _arioSheetExitCurve,
+        duration: Duration(milliseconds: 560),
+        reverseDuration: Duration(milliseconds: 420),
+      ),
       isScrollControlled: true,
       backgroundColor: widget.backgroundColor,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
