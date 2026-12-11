@@ -139,7 +139,7 @@ class SharedFiles {
     if (!SettingsStore.current.soundEnabled ||
         id.isEmpty ||
         id.contains('/') ||
-        id.contains(r'\\')) {
+        id.codeUnits.contains(92)) {
       return false;
     }
     final assetPath = wordAudioAssetPath(id);
