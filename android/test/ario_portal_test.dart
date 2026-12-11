@@ -57,7 +57,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 30));
 
-    expect(find.text('پایان چالش'), findsOneWidget);
+    expect(find.text('پایان نبرد شبح'), findsOneWidget);
     expect(find.text('امتیاز: ۱'), findsOneWidget);
     expect(recordedScore, 1);
   });
@@ -94,7 +94,7 @@ void main() {
     expect(find.text('رکورد قبلی در این پرسش: ۲'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('پایان چالش'), findsOneWidget);
+    expect(find.text('پایان نبرد شبح'), findsOneWidget);
     expect(savedTrack, [1]);
     expect(find.text('این اجرا با رکورد قبلی خودت مقایسه شد.'), findsOneWidget);
     expect(find.text('پاداش این نبرد: ۲۰ امتیاز و ۱۰ سکه'), findsOneWidget);
