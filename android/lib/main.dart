@@ -3915,11 +3915,15 @@ class _ShellState extends State<Shell> {
       onToggleBookmark: () => _toggleFav(e.ar),
     );
     if (singleLine) {
-      return InkWell(
-        onTap: () => _showEntry(e),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
+      return Hero(
+        tag: 'entry:${e.ar}',
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: () => _showEntry(e),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
             children: [
               Expanded(
                 flex: 5,
@@ -3942,13 +3946,19 @@ class _ShellState extends State<Shell> {
                   style: meaningStyle,
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
-      );
+      ),
+    );
     }
-    return InkWell(
-      onTap: () => _showEntry(e),
+    return Hero(
+      tag: 'entry:${e.ar}',
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => _showEntry(e),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
@@ -3956,10 +3966,12 @@ class _ShellState extends State<Shell> {
             Text(e.ar, style: wordStyle),
             const SizedBox(width: 12),
             Expanded(child: Text(meaningText(e), style: meaningStyle)),
-            actions,
-          ],
+              actions,
+            ],
+          ),
         ),
       ),
+    );
     );
   }
 
@@ -4092,8 +4104,12 @@ class _ShellState extends State<Shell> {
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
         child: SingleChildScrollView(
-          child: DetailSheet(
-            card: card,
+          child: Hero(
+            tag: 'entry:${e.ar}',
+            child: Material(
+              type: MaterialType.transparency,
+              child: DetailSheet(
+                card: card,
         initialLiked: liked.contains(e.ar),
         initialBookmarked: favorites.contains(e.ar),
         onToggleLike: () => _toggleLike(e.ar),
@@ -4108,6 +4124,8 @@ class _ShellState extends State<Shell> {
             }
           });
         },
+              ),
+            ),
           ),
         ),
       ),
