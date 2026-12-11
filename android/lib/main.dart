@@ -5254,7 +5254,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              accountUser == null ? LucideIcons.userRound : LucideIcons.badgeCheck,
+                              accountUser == null ? LucideIcons.user : LucideIcons.badgeCheck,
                               size: 15,
                               color: accountUser == null ? pal.muted : pal.sel,
                             ),
