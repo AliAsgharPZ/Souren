@@ -40,8 +40,6 @@ Widget _arioLabHeader(String title, Color color) => SizedBox(
   ),
 );
 
-double _radius90(double maximumRadius) => maximumRadius * 0.9;
-
 typedef ArioLabRatedCallback = Future<void> Function(String wordId, ArioReviewRating rating);
 
 class ArioLabBackAction extends StatefulWidget {
@@ -319,7 +317,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                   Text('درست: $_correct', style: TextStyle(color: widget.selectedColor, fontWeight: FontWeight.w800)),
                 ]),
                 const SizedBox(height: 9),
-                ClipRRect(borderRadius: BorderRadius.circular(_radius90(3.5)), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / _questions.length, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
+                ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / _questions.length, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
                 const SizedBox(height: 16),
                 AnswerCelebration(
                   trigger: _selected == _questions[_index].answer ? _index + 1 : 0,
@@ -426,7 +424,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
               if (entry == null) ...[
-                Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(24.5))), child: Column(children: [
+                Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)), child: Column(children: [
                   Icon(Icons.event_available_outlined, color: widget.selectedColor, size: 30),
                   const SizedBox(height: 9),
                   Text('برنامهٔ مرور', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
@@ -439,12 +437,12 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
                   Text('مرور فاصله‌دار', style: TextStyle(color: widget.selectedColor, fontSize: 12, fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 9),
-                ClipRRect(borderRadius: BorderRadius.circular(_radius90(3.5)), child: LinearProgressIndicator(value: (_index + 1) / _queue.length, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
+                ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + 1) / _queue.length, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
                 const SizedBox(height: 16),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(27.8))),
+                  decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(25)),
                   child: Column(children: [
                     Text('معنی این واژه را به خاطر بیاور', style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                     const SizedBox(height: 18),
@@ -538,12 +536,12 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
                 const SizedBox(height: 10),
                 InkWell(
                   onTap: () => setState(() => _revealed = !_revealed),
-                  borderRadius: BorderRadius.circular(_radius90(27.8)),
+                  borderRadius: BorderRadius.circular(25),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 250),
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(27.8))),
+                    decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(25)),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(_revealed ? 'معنی واژه' : 'واژه را به خاطر بیاور', style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                       const SizedBox(height: 19),
@@ -630,7 +628,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
                   fillColor: widget.cardColor,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(_radius90(28)), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
                 ),
               ),
             ),
@@ -672,7 +670,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       ),
       isScrollControlled: true,
       backgroundColor: widget.backgroundColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(_radius90(26.7)))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) => PopupSheetFrame(child: (SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
