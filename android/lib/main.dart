@@ -2307,6 +2307,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   final ValueNotifier<int> _savedFilterDirection = ValueNotifier<int>(1);
   late final AnimationController _savedFilterDrag = AnimationController.unbounded(vsync: this)
     ..addListener(() { if (mounted) setState(() {}); });
+  late final AnimationController _metricDrag = AnimationController.unbounded(vsync: this)
+    ..addListener(() { if (mounted) setState(() {}); });
 
   // Search focus state (home): the word column expands and the back control appears.
   final _searchCtl = TextEditingController();
@@ -2374,6 +2376,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     _searchFocus.dispose();
     _savedFilterDirection.dispose();
     _savedFilterDrag.dispose();
+    _metricDrag.dispose();
     super.dispose();
   }
 
@@ -3731,12 +3734,29 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           return Pressable(
             onTap: () => step(1),
             child: GestureDetector(
+              onHorizontalDragStart: (_) => _metricDrag.stop(),
+              onHorizontalDragUpdate: (details) {
+                _metricDrag.value = (_metricDrag.value + details.delta.dx)
+                    .clamp(-120.0, 120.0).toDouble();
+              },
               onHorizontalDragEnd: (details) {
                 final velocity = details.primaryVelocity ?? 0;
-                if (velocity.abs() < 80) return;
-                step(velocity < 0 ? -1 : 1);
+                final drag = _metricDrag.value;
+                if (velocity.abs() >= 80 || drag.abs() >= 36) {
+                  step((velocity.abs() >= 80 ? velocity : drag) < 0 ? -1 : 1);
+                }
+                _metricDrag.animateWith(SpringSimulation(
+                  const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+                  _metricDrag.value, 0, velocity,
+                ));
               },
-              child: Container(
+              onHorizontalDragCancel: () => _metricDrag.animateWith(SpringSimulation(
+                const SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1),
+                _metricDrag.value, 0, 0,
+              )),
+              child: Transform.translate(
+                offset: Offset(_metricDrag.value, 0),
+                child: Container(
                 width: double.infinity,
                 height: double.infinity,
                 padding: const EdgeInsets.symmetric(
@@ -3831,7 +3851,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     ),
                   ],
                 ),
-              ),
+              )),
             ),
           );
         },
