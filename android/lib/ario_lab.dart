@@ -322,7 +322,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: widget.backgroundColor,
+        backgroundColor: Colors.transparent,
         body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('مرور هوشمند', widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
