@@ -778,7 +778,6 @@ class _TopBannerState extends State<_TopBanner> {
             ),
           ),
         ),
-      ),
     );
   }
 }
