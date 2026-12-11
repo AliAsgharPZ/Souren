@@ -128,15 +128,32 @@ Future<T?> showSpringDialog<T>({
     barrierLabel: 'بستن پنجره',
     barrierColor: Colors.black.withValues(alpha: 0.34),
     transitionDuration: Motion.slow,
-    pageBuilder: (context, animation, secondaryAnimation) => SafeArea(
-      child: LiquidGlass(radius: capR(56), refraction: 2.6, child: builder(context)),
+    pageBuilder: (dialogContext, animation, secondaryAnimation) => SafeArea(
+      top: false,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(dialogContext).bottom),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.92,
+            ),
+            child: LiquidGlass(
+              radius: capR(56),
+              refraction: 2.6,
+              child: builder(dialogContext),
+            ),
+          ),
+        ),
+      ),
     ),
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final spring = CurvedAnimation(parent: animation, curve: Motion.bouncy);
       return SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero).animate(spring),
+        position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(spring),
         child: ScaleTransition(
-          scale: Tween<double>(begin: 0.92, end: 1).animate(spring),
+          scale: Tween<double>(begin: 0.975, end: 1).animate(spring),
           child: child,
         ),
       );
@@ -966,7 +983,13 @@ class _DetailSheetState extends State<DetailSheet> {
                   onTap: () {
                     showModalBottomSheet<void>(
                       context: context,
-                      isScrollControlled: true,
+                      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
+      isScrollControlled: true,
                       useSafeArea: true,
                       backgroundColor: Colors.transparent,
                       shape: const RoundedRectangleBorder(
@@ -3283,115 +3306,97 @@ class _ShellState extends State<Shell> {
       Symbols.person_rounded,
       Symbols.menu_book_rounded,
     ];
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 8),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(pal.cardC),
-        elevation: const WidgetStatePropertyAll(12),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(capR(54)),
-            side: BorderSide(color: pal.div),
-          ),
+    return Pressable(
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        sheetAnimationStyle: AnimationStyle(
+          curve: Motion.bouncy,
+          reverseCurve: Motion.snappy,
+          duration: Motion.slow,
+          reverseDuration: Motion.base,
         ),
-      ),
-      menuChildren: [
-        for (var i = 0; i < labels.length; i++)
-          MenuItemButton(
-            onPressed: () {
-              setState(() {
-                _homeCollection = i;
-                if (i == 2) {
-                  _homePoets = _loadHomePoets();
-                } else if (i == 3) {
-                  _homeBooks = GanjoorData.bookCatalog();
-                }
-              });
-            },
-            style: ButtonStyle(
-              minimumSize: const WidgetStatePropertyAll(Size(190, 48)),
-              padding: const WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: 12),
-              ),
-              backgroundColor: WidgetStatePropertyAll(
-                i == _homeCollection ? pal.pillC : Colors.transparent,
-              ),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(capR(46)),
-                ),
-              ),
-            ),
-            child: SizedBox(
-              width: 190,
-              height: 48,
-              child: Row(
-                textDirection: TextDirection.rtl,
+        builder: (sheetContext) => LiquidGlass(
+          radius: capR(56),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    icons[i],
-                    size: 19,
-                    color: i == _homeCollection ? pal.sel : pal.muted,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      labels[i],
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: i == _homeCollection ? pal.ink : pal.muted,
-                        fontSize: 13.5,
-                        fontWeight: i == _homeCollection
-                            ? FontWeight.w800
-                            : FontWeight.w500,
+                  for (var i = 0; i < labels.length; i++)
+                    Pressable(
+                      onTap: () {
+                        setState(() {
+                          _homeCollection = i;
+                          if (i == 2) {
+                            _homePoets = _loadHomePoets();
+                          } else if (i == 3) {
+                            _homeBooks = GanjoorData.bookCatalog();
+                          }
+                        });
+                        Navigator.of(sheetContext).pop();
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 52),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: i == _homeCollection ? pal.pillC : Colors.transparent,
+                          borderRadius: BorderRadius.circular(capR(52)),
+                        ),
+                        child: Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            Icon(icons[i], size: 20, color: i == _homeCollection ? pal.sel : pal.muted),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                labels[i],
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  color: i == _homeCollection ? pal.ink : pal.muted,
+                                  fontSize: 14,
+                                  fontWeight: i == _homeCollection ? FontWeight.w800 : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            if (i == _homeCollection) ...[
+                              const SizedBox(width: 8),
+                              Icon(Symbols.check_rounded, size: 18, color: pal.sel),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (i == _homeCollection) ...[
-                    const SizedBox(width: 8),
-                    Icon(Symbols.check_rounded, size: 18, color: pal.sel),
-                  ],
                 ],
               ),
             ),
           ),
-      ],
-      builder: (context, controller, child) => Pressable(
-        onTap: () => controller.isOpen ? controller.close() : controller.open(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(
-            textDirection: TextDirection.rtl,
-            children: [
-              Expanded(
-                child: Text(
-                  labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    color: pal.ink,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Expanded(
+              child: Text(
+                labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: TextStyle(color: pal.ink, fontSize: 14.5, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(width: 10),
-              AnimatedRotation(
-                turns: controller.isOpen ? 0.5 : 0,
-                duration: Motion.fast,
-                curve: Motion.curve,
-                child: Icon(
-                  Symbols.expand_more_rounded,
-                  size: 20,
-                  color: pal.muted,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 10),
+            Icon(Symbols.expand_more_rounded, size: 20, color: pal.muted),
+          ],
         ),
       ),
     );
@@ -3988,6 +3993,12 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,
@@ -4030,6 +4041,12 @@ class _ShellState extends State<Shell> {
     ];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -4075,6 +4092,12 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -5161,7 +5184,13 @@ class _ShellState extends State<Shell> {
                 label: const Text('ساخت کارت نمایه'),
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
-                  isScrollControlled: true,
+                  sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
+      isScrollControlled: true,
                   backgroundColor: Colors.transparent,
                   builder: (_) => LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)),
                 ),
@@ -6523,6 +6552,12 @@ class _ShellState extends State<Shell> {
   void _showDailyWordSheet(Dictionary d, Entry entry) {
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -8272,6 +8307,12 @@ class _PandvazhePageState extends State<PandvazhePage> {
         .toList();
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -8658,6 +8699,12 @@ class _EtymologyPageState extends State<EtymologyPage> {
     ];
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -10007,6 +10054,12 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
     );
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: AnimationStyle(
+        curve: Motion.bouncy,
+        reverseCurve: Motion.snappy,
+        duration: Motion.slow,
+        reverseDuration: Motion.base,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
