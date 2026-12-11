@@ -10,7 +10,7 @@
 </head>
 <body>
 
-    <!-- ناوبری کپسولی بالا — به سبک نوار کپسولی برنامه -->
+    <!-- Top capsule navigation, matching the app's capsule bar -->
     <nav class="capsule-nav" aria-label="ناوبری اصلی">
         <a class="brand" href="#home">سورن</a>
         <div class="nav-links">
@@ -36,7 +36,7 @@
         </div>
     </nav>
 
-    <!-- پیشگاه -->
+    <!-- Home hub -->
     <header class="hero" id="home">
         <h1 class="hero-wordmark reveal">سورن</h1>
         <p class="hero-tagline reveal">کیبورد فارسی و ابزارهای زبان در یک‌جا؛<br>درست بنویسید، برابر فارسی واژه‌ها را پیدا کنید و در گنجور شعر بخوانید.</p>
@@ -59,7 +59,7 @@
     </header>
 
     <main>
-        <!-- دیکشنری -->
+        <!-- Dictionary -->
         <section class="section" id="dictionary">
             <div class="section-head reveal">
                 <h2 class="section-title">دیکشنری</h2>
@@ -84,7 +84,7 @@
             <p class="dict-hint">روی هر واژه بزنید تا مفهومش را ببینید. جستجو در واژهٔ عربی، برابر فارسی و مفهوم انجام می‌شود.</p>
         </section>
 
-        <!-- قابلیت‌ها -->
+        <!-- Features -->
         <section class="section" id="features">
             <div class="section-head reveal">
                 <h2 class="section-title">قابلیت‌ها</h2>
@@ -163,7 +163,7 @@
             </div>
         </section>
 
-        <!-- دانلود -->
+        <!-- Download -->
         <section class="section download-section" id="download">
             <div class="download-card reveal">
                 <h2 class="section-title">دانلود سورن</h2>
@@ -178,7 +178,7 @@
         </section>
     </main>
 
-    <!-- فوتر -->
+    <!-- Footer -->
     <footer>
         <span>سورن — دیکشنری عربی به فارسی و کیبورد فارسی</span>
         <span class="footer-sep"></span>
@@ -191,7 +191,7 @@
         <span id="footerVersion">نسخهٔ اندروید در صفحهٔ انتشارها</span>
     </footer>
 
-    <!-- جزئیات واژه -->
+    <!-- Word details -->
     <div id="wordModal" class="modal" aria-hidden="true">
         <div class="modal-content">
             <button class="close-modal" type="button" aria-label="بستن">&times;</button>
@@ -199,7 +199,7 @@
         </div>
     </div>
 
-    <!-- ورود / ثبت‌نام -->
+    <!-- Sign in / sign up -->
     <div id="authModal" class="modal" aria-hidden="true">
         <div class="modal-content auth-content">
             <button class="close-modal" type="button" data-close-auth aria-label="بستن">&times;</button>
@@ -281,7 +281,7 @@
         </div>
     </div>
 
-    <!-- پروفایل -->
+    <!-- Profile -->
     <div id="profileModal" class="modal" aria-hidden="true">
         <div class="modal-content auth-content">
             <button class="close-modal" type="button" data-close-profile aria-label="بستن">&times;</button>
@@ -329,8 +329,8 @@
 
     <script src="script.js"></script>
     <script>
-    // اگر script.js به هر دلیل لود یا اجرا نشد، بخش‌های .reveal برای
-    // همیشه پنهان نمانند و صفحه خالی دیده نشود.
+    // If script.js fails to load or execute, ensure .reveal sections do not
+    // remain hidden and leave the page appearing blank.
     setTimeout(function () {
         if (!window.__sourenBooted) {
             document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });

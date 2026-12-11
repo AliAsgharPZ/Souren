@@ -1,7 +1,87 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/physics.dart';
+import 'lucide.dart';
+import 'scroll_header.dart';
 import 'data/ario_curriculum.dart';
+
+double _radius90(double maximumRadius) => maximumRadius * 0.9;
+class ArioBackAction extends StatefulWidget {
+  final Color color;
+  const ArioBackAction({super.key, required this.color});
+
+  @override
+  State<ArioBackAction> createState() => _ArioBackActionState();
+}
+
+class _ArioBackActionState extends State<ArioBackAction>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scale = AnimationController(
+    vsync: this,
+    lowerBound: .92,
+    upperBound: 1.02,
+    value: 1,
+  );
+
+  void _springTo(double target) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _scale.value = 1;
+      return;
+    }
+    _scale.animateWith(SpringSimulation(
+      const SpringDescription(mass: 1, stiffness: 1755, damping: 72),
+      _scale.value,
+      target,
+      _scale.velocity,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => _springTo(.975),
+    onTapUp: (_) => _springTo(1),
+    onTapCancel: () => _springTo(1),
+    onTap: () => Navigator.of(context).maybePop(),
+    child: Semantics(
+      button: true,
+      label: 'بازگشت',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: AnimatedBuilder(
+          animation: _scale,
+          builder: (context, child) => Transform.scale(
+            scale: MediaQuery.maybeOf(context)?.disableAnimations ?? false
+                ? 1
+                : _scale.value,
+            child: child,
+          ),
+          child: Icon(LucideIcons.arrowLeft, color: widget.color, size: 24),
+        ),
+      ),
+    ),
+  );
+}
+
+
+Widget _arioWritingHeader(String title, Color color) => SizedBox(
+  height: 56,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    child: Row(children: [
+      Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w700))),
+      ArioBackAction(color: color),
+    ]),
+  ),
+);
 
 class ArioWritingLessonResult {
   final Set<String> reviewedExerciseIds, missedExerciseIds;
@@ -93,11 +173,8 @@ class _ArioWritingPageState extends State<ArioWritingPage> {
     final queued = _queued.length;
     return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
       backgroundColor: widget.backgroundColor,
-      appBar: AppBar(backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, title: const Text('فارسی‌نویسی و ادبیات')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
+      body: ScrollCollapsingHeader(safeArea: true, header: _arioWritingHeader('فارسی‌نویسی و ادبیات', widget.textColor), body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
         Text('مهارت‌های نوشتن و شناخت آرایه‌ها', style: TextStyle(color: widget.textColor, fontSize: 20, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Text('هر درس با آموزش آغاز می‌شود، با یادآوری ادامه پیدا می‌کند و با تمرین به پایان می‌رسد.', style: TextStyle(color: widget.mutedColor, height: 1.8)),
         const SizedBox(height: 14),
         Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)), child: Column(children: [
           Row(children: [Expanded(child: Text('پیشرفت این مسیر', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700))), Text('${_completed.length} از $total درس', style: TextStyle(color: widget.mutedColor, fontSize: 12))]),
@@ -108,29 +185,28 @@ class _ArioWritingPageState extends State<ArioWritingPage> {
         Card(color: widget.cardColor, elevation: 0, child: ListTile(
           leading: Icon(Icons.history_rounded, color: widget.selectedColor),
           title: Text('مرور پاسخ‌های دشوار', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
-          subtitle: Text(queued == 0 ? 'پاسخ نادرستی در صف مرور نیست.' : '$queued تمرین برای مرور ذخیره شده است.', style: TextStyle(color: widget.mutedColor)),
           trailing: Icon(Icons.chevron_left, color: widget.mutedColor), onTap: queued == 0 ? null : _openReview,
         )),
         const SizedBox(height: 14),
         for (final course in widget.courses)
           Card(color: widget.cardColor, elevation: 0, margin: const EdgeInsets.only(bottom: 10), child: ExpansionTile(
             iconColor: widget.selectedColor, collapsedIconColor: widget.mutedColor,
+            trailing: Icon(LucideIcons.chevronLeft, color: widget.mutedColor),
             title: Text(course.title, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-            subtitle: Text(course.description, style: TextStyle(color: widget.mutedColor, height: 1.6)),
             childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
             children: [for (final unit in course.units) ExpansionTile(
               iconColor: widget.selectedColor, collapsedIconColor: widget.mutedColor,
+              trailing: Icon(LucideIcons.chevronLeft, color: widget.mutedColor),
               title: Text(unit.title, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
               children: [for (final lesson in unit.lessons) ListTile(
                 title: Text(lesson.title, style: TextStyle(color: widget.textColor)),
-                subtitle: Text(lesson.summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: widget.mutedColor)),
                 leading: Icon(_completed.contains(lesson.id) ? Icons.check_circle_rounded : Icons.menu_book_rounded, color: _completed.contains(lesson.id) ? widget.selectedColor : widget.mutedColor),
                 trailing: Icon(Icons.chevron_left, color: widget.mutedColor),
                 onTap: () => _openLesson(course, unit, lesson),
               )],
             )],
           )),
-      ]),
+      ])),
     ));
   }
 }
@@ -150,8 +226,15 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
   bool? _correct;
   final Set<String> _reviewed = {};
   final Set<String> _missed = {};
+  final Map<String, List<String>> _optionOrders = {};
   ArioWritingSectionPlan get _section => widget.lesson.sections[_sectionIndex];
   bool get _learning => _section.type == 'learn';
+
+  List<String> _optionsFor(ArioWritingExercisePlan exercise) {
+    return _optionOrders.putIfAbsent(exercise.id, () {
+      return List<String>.from(exercise.options)..shuffle(math.Random());
+    });
+  }
 
   void _answer(ArioWritingExercisePlan exercise, String choice) {
     if (_selected != null) return;
@@ -188,8 +271,7 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
     final progress = ((_sectionIndex + partProgress) / widget.lesson.sections.length).clamp(0.0, 1.0).toDouble();
     return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
       backgroundColor: widget.backgroundColor,
-      appBar: AppBar(backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, title: Text(widget.lesson.title)),
-      body: SafeArea(child: Column(children: [
+      body: ScrollCollapsingHeader(safeArea: true, header: _arioWritingHeader(widget.lesson.title, widget.textColor), body: SafeArea(child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${widget.courseTitle} · ${widget.unitTitle}', style: TextStyle(color: widget.mutedColor, fontSize: 12)),
           const SizedBox(height: 7),
@@ -202,18 +284,18 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
           onPressed: _learning || _selected != null ? _advance : null,
           child: Text(_learning ? 'رفتن به یادآوری' : _questionIndex + 1 < questions.length ? 'سؤال بعدی' : _sectionIndex + 1 < widget.lesson.sections.length ? 'رفتن به تمرین' : 'پایان درس'),
         ))),
-      ])),
+      ]))),
     ));
   }
 
   Widget _learningContent() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)),
+    Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(24.5))),
       child: Text(_section.content, style: TextStyle(color: widget.textColor, fontSize: 15, height: 2))),
     const SizedBox(height: 14),
     Text('نمونه‌ها', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800, fontSize: 16)),
     const SizedBox(height: 8),
     for (final example in _section.examples) Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: widget.dividerColor)),
+      decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(_radius90(18)), border: Border.all(color: widget.dividerColor)),
       child: Text(example, style: TextStyle(color: widget.selectedColor, fontWeight: FontWeight.w700, height: 1.6))),
   ]);
 
@@ -224,7 +306,7 @@ class _ArioWritingLessonPageState extends State<ArioWritingLessonPage> {
       Text(exercise.prompt, style: TextStyle(color: widget.textColor, fontSize: 17, fontWeight: FontWeight.w800, height: 1.8)),
     ])),
     const SizedBox(height: 14),
-    for (final option in (List<String>.from(exercise.options)..shuffle(math.Random(exercise.id.hashCode)))) Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(color: Colors.transparent, child: InkWell(
+    for (final option in _optionsFor(exercise)) Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(color: Colors.transparent, child: InkWell(
       borderRadius: BorderRadius.circular(16), onTap: _selected == null ? () => _answer(exercise, option) : null,
       child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(color: _selected != option ? widget.pillColor : (_correct == true ? widget.selectedColor : widget.accentColor),
@@ -252,6 +334,14 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
   String? _selected;
   bool? _correct;
   final Set<String> _missed = {}, _reviewed = {};
+  final Map<String, List<String>> _optionOrders = {};
+
+  List<String> _optionsFor(ArioWritingExercisePlan exercise) {
+    return _optionOrders.putIfAbsent(exercise.id, () {
+      return List<String>.from(exercise.options)..shuffle(math.Random());
+    });
+  }
+
   void _choose(String option) {
     if (_selected != null) return;
     final exercise = widget.exercises[_index];
@@ -271,8 +361,7 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
     final exercise = widget.exercises[_index];
     return Directionality(textDirection: TextDirection.rtl, child: Scaffold(
       backgroundColor: widget.backgroundColor,
-      appBar: AppBar(backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, title: const Text('مرور پاسخ‌های دشوار')),
-      body: SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
+      body: ScrollCollapsingHeader(safeArea: true, header: _arioWritingHeader('مرور پاسخ‌های دشوار', widget.textColor), body: SafeArea(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
         Row(children: [Expanded(child: Text('تمرین ${_index + 1} از ${widget.exercises.length}', style: TextStyle(color: widget.mutedColor)))]),
         const SizedBox(height: 8),
         ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / widget.exercises.length, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
@@ -281,7 +370,7 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
           Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)),
             child: Text(exercise.prompt, style: TextStyle(color: widget.textColor, fontSize: 17, fontWeight: FontWeight.w800, height: 1.8))),
           const SizedBox(height: 14),
-          for (final option in (List<String>.from(exercise.options)..shuffle(math.Random(exercise.id.hashCode)))) Padding(padding: const EdgeInsets.only(bottom: 9), child: InkWell(
+          for (final option in _optionsFor(exercise)) Padding(padding: const EdgeInsets.only(bottom: 9), child: InkWell(
             borderRadius: BorderRadius.circular(16), onTap: _selected == null ? () => _choose(option) : null,
             child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
               color: _selected != option ? widget.pillColor : (_correct == true ? widget.selectedColor : widget.accentColor),
@@ -296,7 +385,7 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
         ]))),
         const SizedBox(height: 10),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _selected == null ? null : _next, child: Text(_index + 1 == widget.exercises.length ? 'پایان مرور' : 'تمرین بعدی'))),
-      ]))),
+      ])))),
     ));
   }
 }

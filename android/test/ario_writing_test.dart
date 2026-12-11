@@ -9,60 +9,60 @@ void main() {
     ArioWritingLessonResult? result;
     const lesson = ArioWritingLessonPlan(
       id: 'spelling-demo',
-      title: 'املای درست',
-      summary: 'آموزش نمونه برای آزمون جریان درس',
+      title: '\u0627\u0645\u0644\u0627\u06cc \u062f\u0631\u0633\u062a',
+      summary: '\u0622\u0645\u0648\u0632\u0634 \u0646\u0645\u0648\u0646\u0647 \u0628\u0631\u0627\u06cc \u0622\u0632\u0645\u0648\u0646 \u062c\u0631\u06cc\u0627\u0646 \u062f\u0631\u0633',
       sections: [
         ArioWritingSectionPlan(
           id: 'learn',
-          title: 'آموزش',
+          title: '\u0622\u0645\u0648\u0632\u0634',
           type: 'learn',
-          content: 'قاعدهٔ املایی را با دقت بخوان.',
-          examples: ['صدا', 'صبر'],
+          content: '\u0642\u0627\u0639\u062f\u0647\u0654 \u0627\u0645\u0644\u0627\u06cc\u06cc \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646.',
+          examples: ['\u0635\u062f\u0627', '\u0635\u0628\u0631'],
           exercises: [],
         ),
         ArioWritingSectionPlan(
           id: 'recall',
-          title: 'یادآوری',
+          title: '\u06cc\u0627\u062f\u0622\u0648\u0631\u06cc',
           type: 'recall',
-          content: 'قاعده را از حافظه بازیابی کن.',
+          content: '\u0642\u0627\u0639\u062f\u0647 \u0631\u0627 \u0627\u0632 \u062d\u0627\u0641\u0638\u0647 \u0628\u0627\u0632\u06cc\u0627\u0628\u06cc \u06a9\u0646.',
           examples: [],
           exercises: [
             ArioWritingExercisePlan(
               id: 'recall-1',
-              prompt: 'املای درست کدام است؟',
-              options: ['صدا', 'سدا', 'ثدا'],
-              answer: 'صدا',
-              explanation: 'این واژه با ص نوشته می‌شود.',
+              prompt: '\u0627\u0645\u0644\u0627\u06cc \u062f\u0631\u0633\u062a \u06a9\u062f\u0627\u0645 \u0627\u0633\u062a\u061f',
+              options: ['\u0635\u062f\u0627', '\u0633\u062f\u0627', '\u062b\u062f\u0627'],
+              answer: '\u0635\u062f\u0627',
+              explanation: '\u0627\u06cc\u0646 \u0648\u0627\u0698\u0647 \u0628\u0627 \u0635 \u0646\u0648\u0634\u062a\u0647 \u0645\u06cc‌\u0634\u0648\u062f.',
             ),
             ArioWritingExercisePlan(
               id: 'recall-2',
-              prompt: 'کدام صورت معیار است؟',
-              options: ['صبر', 'سبر', 'ثبر'],
-              answer: 'صبر',
-              explanation: 'این واژه با ص نوشته می‌شود.',
+              prompt: '\u06a9\u062f\u0627\u0645 \u0635\u0648\u0631\u062a \u0645\u0639\u06cc\u0627\u0631 \u0627\u0633\u062a\u061f',
+              options: ['\u0635\u0628\u0631', '\u0633\u0628\u0631', '\u062b\u0628\u0631'],
+              answer: '\u0635\u0628\u0631',
+              explanation: '\u0627\u06cc\u0646 \u0648\u0627\u0698\u0647 \u0628\u0627 \u0635 \u0646\u0648\u0634\u062a\u0647 \u0645\u06cc‌\u0634\u0648\u062f.',
             ),
           ],
         ),
         ArioWritingSectionPlan(
           id: 'practice',
-          title: 'تمرین',
+          title: '\u062a\u0645\u0631\u06cc\u0646',
           type: 'practice',
-          content: 'قاعده را در جمله به کار ببر.',
+          content: '\u0642\u0627\u0639\u062f\u0647 \u0631\u0627 \u062f\u0631 \u062c\u0645\u0644\u0647 \u0628\u0647 \u06a9\u0627\u0631 \u0628\u0628\u0631.',
           examples: [],
           exercises: [
             ArioWritingExercisePlan(
               id: 'practice-1',
-              prompt: 'واژهٔ درست را انتخاب کن.',
-              options: ['ضروری', 'زروری', 'ذروری'],
-              answer: 'ضروری',
-              explanation: 'این واژه با ض نوشته می‌شود.',
+              prompt: '\u0648\u0627\u0698\u0647\u0654 \u062f\u0631\u0633\u062a \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646.',
+              options: ['\u0636\u0631\u0648\u0631\u06cc', '\u0632\u0631\u0648\u0631\u06cc', '\u0630\u0631\u0648\u0631\u06cc'],
+              answer: '\u0636\u0631\u0648\u0631\u06cc',
+              explanation: '\u0627\u06cc\u0646 \u0648\u0627\u0698\u0647 \u0628\u0627 \u0636 \u0646\u0648\u0634\u062a\u0647 \u0645\u06cc‌\u0634\u0648\u062f.',
             ),
             ArioWritingExercisePlan(
               id: 'practice-2',
-              prompt: 'صورت درست را مشخص کن.',
-              options: ['ظاهر', 'ضاهر', 'زاهر'],
-              answer: 'ظاهر',
-              explanation: 'این واژه با ظ نوشته می‌شود.',
+              prompt: '\u0635\u0648\u0631\u062a \u062f\u0631\u0633\u062a \u0631\u0627 \u0645\u0634\u062e\u0635 \u06a9\u0646.',
+              options: ['\u0638\u0627\u0647\u0631', '\u0636\u0627\u0647\u0631', '\u0632\u0627\u0647\u0631'],
+              answer: '\u0638\u0627\u0647\u0631',
+              explanation: '\u0627\u06cc\u0646 \u0648\u0627\u0698\u0647 \u0628\u0627 \u0638 \u0646\u0648\u0634\u062a\u0647 \u0645\u06cc‌\u0634\u0648\u062f.',
             ),
           ],
         ),
@@ -77,8 +77,8 @@ void main() {
               result = await Navigator.of(context).push<ArioWritingLessonResult>(
                 MaterialPageRoute(
                   builder: (_) => const ArioWritingLessonPage(
-                    courseTitle: 'املای درست',
-                    unitTitle: 'نویسه‌های هم‌آوا',
+                    courseTitle: '\u0627\u0645\u0644\u0627\u06cc \u062f\u0631\u0633\u062a',
+                    unitTitle: '\u0646\u0648\u06cc\u0633\u0647‌\u0647\u0627\u06cc \u0647\u0645‌\u0622\u0648\u0627',
                     lesson: lesson,
                     backgroundColor: Colors.white,
                     cardColor: Color(0xffeeeeee),
@@ -92,39 +92,39 @@ void main() {
                 ),
               );
             },
-            child: const Text('شروع'),
+            child: const Text('\u0634\u0631\u0648\u0639'),
           ),
         ),
       ),
     ));
 
-    await tester.tap(find.text('شروع'));
+    await tester.tap(find.text('\u0634\u0631\u0648\u0639'));
     await tester.pumpAndSettle();
-    expect(find.text('قاعدهٔ املایی را با دقت بخوان.'), findsOneWidget);
-    expect(find.text('صدا'), findsOneWidget);
+    expect(find.text('\u0642\u0627\u0639\u062f\u0647\u0654 \u0627\u0645\u0644\u0627\u06cc\u06cc \u0631\u0627 \u0628\u0627 \u062f\u0642\u062a \u0628\u062e\u0648\u0627\u0646.'), findsOneWidget);
+    expect(find.text('\u0635\u062f\u0627'), findsOneWidget);
 
-    await tester.tap(find.text('رفتن به یادآوری'));
+    await tester.tap(find.text('\u0631\u0641\u062a\u0646 \u0628\u0647 \u06cc\u0627\u062f\u0622\u0648\u0631\u06cc'));
     await tester.pumpAndSettle();
-    expect(find.text('یادآوری از حافظه'), findsOneWidget);
+    expect(find.text('\u06cc\u0627\u062f\u0622\u0648\u0631\u06cc \u0627\u0632 \u062d\u0627\u0641\u0638\u0647'), findsOneWidget);
 
-    await tester.tap(find.text('صدا').last);
+    await tester.tap(find.text('\u0635\u062f\u0627').last);
     await tester.pump();
-    await tester.tap(find.text('سؤال بعدی'));
+    await tester.tap(find.text('\u0633\u0624\u0627\u0644 \u0628\u0639\u062f\u06cc'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('سبر'));
+    await tester.tap(find.text('\u0633\u0628\u0631'));
     await tester.pump();
-    await tester.tap(find.text('رفتن به تمرین'));
+    await tester.tap(find.text('\u0631\u0641\u062a\u0646 \u0628\u0647 \u062a\u0645\u0631\u06cc\u0646'));
     await tester.pumpAndSettle();
-    expect(find.text('به‌کارگیری آموخته'), findsOneWidget);
+    expect(find.text('\u0628\u0647‌\u06a9\u0627\u0631\u06af\u06cc\u0631\u06cc \u0622\u0645\u0648\u062e\u062a\u0647'), findsOneWidget);
 
-    await tester.tap(find.text('ضروری'));
+    await tester.tap(find.text('\u0636\u0631\u0648\u0631\u06cc'));
     await tester.pump();
-    await tester.tap(find.text('سؤال بعدی'));
+    await tester.tap(find.text('\u0633\u0624\u0627\u0644 \u0628\u0639\u062f\u06cc'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ضاهر'));
+    await tester.tap(find.text('\u0636\u0627\u0647\u0631'));
     await tester.pump();
-    await tester.tap(find.text('پایان درس'));
+    await tester.tap(find.text('\u067e\u0627\u06cc\u0627\u0646 \u062f\u0631\u0633'));
     await tester.pumpAndSettle();
 
     expect(result, isNotNull);

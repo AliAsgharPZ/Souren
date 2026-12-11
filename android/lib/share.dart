@@ -16,7 +16,7 @@ class ShareCardData {
   /// Meaning of a couplet, rendered below its breadcrumb.
   final String? meaning;
 
-  /// Extra context, e.g. the category or «ضرب‌المثل فارسی».
+  /// Extra context, such as a category or a Persian proverb.
   final String? caption;
   final bool isProfile;
   final int? profileScore;

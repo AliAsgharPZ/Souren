@@ -3,20 +3,16 @@ class ArioDayRecord {
   int answers;
   int correctAnswers;
   int topicAnswers;
-  int bossAttempts;
-  int dailyBossBest;
-  int ghostAttempts;
-  int ghostBest;
+  int battleAttempts;
+  int battleBest;
 
   ArioDayRecord({
     this.lessons = 0,
     this.answers = 0,
     this.correctAnswers = 0,
     this.topicAnswers = 0,
-    this.bossAttempts = 0,
-    this.dailyBossBest = 0,
-    this.ghostAttempts = 0,
-    this.ghostBest = 0,
+    this.battleAttempts = 0,
+    this.battleBest = 0,
   });
 
   factory ArioDayRecord.fromJson(Map<String, dynamic> json) => ArioDayRecord(
@@ -24,10 +20,13 @@ class ArioDayRecord {
         answers: _readInt(json['answers']),
         correctAnswers: _readInt(json['correctAnswers']),
         topicAnswers: _readInt(json['topicAnswers']),
-        bossAttempts: _readInt(json['bossAttempts']),
-        dailyBossBest: _readInt(json['dailyBossBest']),
-        ghostAttempts: _readInt(json['ghostAttempts']),
-        ghostBest: _readInt(json['ghostBest']),
+        battleAttempts: _readInt(json['battleAttempts']) +
+            _readInt(json['bossAttempts']) + _readInt(json['ghostAttempts']),
+        battleBest: [
+          _readInt(json['battleBest']),
+          _readInt(json['dailyBossBest']),
+          _readInt(json['ghostBest']),
+        ].reduce((a, b) => a > b ? a : b),
       );
 
   Map<String, dynamic> toJson() => {
@@ -35,10 +34,8 @@ class ArioDayRecord {
         'answers': answers,
         'correctAnswers': correctAnswers,
         'topicAnswers': topicAnswers,
-        'bossAttempts': bossAttempts,
-        'dailyBossBest': dailyBossBest,
-        'ghostAttempts': ghostAttempts,
-        'ghostBest': ghostBest,
+        'battleAttempts': battleAttempts,
+        'battleBest': battleBest,
       };
 }
 
@@ -76,10 +73,8 @@ class ArioPeriodSummary {
   final int answers;
   final int correctAnswers;
   final int topicAnswers;
-  final int bossAttempts;
-  final int bestBossScore;
-  final int ghostAttempts;
-  final int bestGhostScore;
+  final int battleAttempts;
+  final int bestBattleScore;
 
   const ArioPeriodSummary({
     required this.activeDays,
@@ -87,10 +82,8 @@ class ArioPeriodSummary {
     required this.answers,
     required this.correctAnswers,
     required this.topicAnswers,
-    required this.bossAttempts,
-    required this.bestBossScore,
-    required this.ghostAttempts,
-    required this.bestGhostScore,
+    required this.battleAttempts,
+    required this.bestBattleScore,
   });
 
   double get accuracy => answers == 0 ? 0 : correctAnswers / answers;
@@ -137,12 +130,14 @@ class ArioGamificationState {
     ArioAchievement(id: 'fifty-answers', title: 'دست‌گرم', description: 'به ۵۰ تمرین پاسخ بده.'),
     ArioAchievement(id: 'three-day-streak', title: 'سه روز پیوسته', description: 'سه روز پیاپی فعالیت آموزشی داشته باش.'),
     ArioAchievement(id: 'seven-day-streak', title: 'هفتهٔ منظم', description: 'هفت روز پیاپی فعالیت آموزشی داشته باش.'),
-    ArioAchievement(id: 'daily-boss-ten', title: 'غول‌کش', description: 'در Daily Boss به امتیاز ۱۰ برس.'),
-    ArioAchievement(id: 'ghost-ten', title: 'پیشی از خود', description: 'در چالش شبح به رکورد ۱۰ برس.'),
+    ArioAchievement(id: 'ghost-battle-ten', title: 'قهرمان نبرد شبح', description: 'در نبرد شبح به رکورد ۱۰ برس.'),
     ArioAchievement(id: 'topic-fifteen', title: 'کاوشگر موضوعی', description: '۱۵ تمرین از گروه‌های موضوعی انجام بده.'),
   ];
 
-  static const avatarIds = <String>['reader', 'explorer', 'scholar', 'writer', 'thinker'];
+  static const avatarIds = <String>['reader', 'explorer', 'scholar', 'writer', 'thinker', 'special'];
+  static const maxLives = 5;
+  static const maxEnergy = 5;
+  static const energyInterval = Duration(hours: 1);
 
   static const _eventDefinitions = <({
     String id,
@@ -160,9 +155,20 @@ class ArioGamificationState {
   String? lastActiveDay;
   int currentStreak;
   int bestStreak;
-  int bestDailyBossScore;
-  int bestGhostScore;
-  List<int> ghostBestTrack;
+  int points;
+  int coins;
+  int lives;
+  int energy;
+  int correctStreak;
+  int streakKeepers;
+  int energyUpdatedAt;
+  int doublePointsUntil;
+  String profileFrame;
+  String profileBackground;
+  String colorTheme;
+  final Set<String> ownedShopItems;
+  int bestBattleScore;
+  List<int> battleBestTrack;
   String avatarId;
   int avatarTone;
   final Map<String, ArioDayRecord> history;
@@ -172,14 +178,27 @@ class ArioGamificationState {
     this.lastActiveDay,
     this.currentStreak = 0,
     this.bestStreak = 0,
-    this.bestDailyBossScore = 0,
-    this.bestGhostScore = 0,
-    List<int>? ghostBestTrack,
+    this.points = 0,
+    this.coins = 0,
+    this.lives = maxLives,
+    this.energy = maxEnergy,
+    this.correctStreak = 0,
+    this.streakKeepers = 0,
+    int? energyUpdatedAt,
+    this.doublePointsUntil = 0,
+    this.profileFrame = 'none',
+    this.profileBackground = 'none',
+    this.colorTheme = 'default',
+    Set<String>? ownedShopItems,
+    this.bestBattleScore = 0,
+    List<int>? battleBestTrack,
     this.avatarId = 'reader',
     this.avatarTone = 0,
     Map<String, ArioDayRecord>? history,
     Set<String>? unlockedAchievements,
-  })  : ghostBestTrack = ghostBestTrack ?? <int>[],
+  })  : energyUpdatedAt = energyUpdatedAt ?? DateTime.now().millisecondsSinceEpoch,
+        ownedShopItems = ownedShopItems ?? <String>{},
+        battleBestTrack = battleBestTrack ?? <int>[],
         history = history ?? <String, ArioDayRecord>{},
         unlockedAchievements = unlockedAchievements ?? <String>{};
 
@@ -197,22 +216,44 @@ class ArioGamificationState {
         }
       }
     }
-    final rawTrack = json['ghostBestTrack'];
+    final rawTrack = json['battleBestTrack'] ?? json['ghostBestTrack'];
     final track = rawTrack is List
         ? rawTrack.whereType<num>().map((item) => item.toInt()).toList()
         : <int>[];
+    final legacyBest = [
+      _readInt(json['bestBattleScore']),
+      _readInt(json['bestDailyBossScore']),
+      _readInt(json['bestGhostScore']),
+    ].reduce((a, b) => a > b ? a : b);
+    final battleTrack = track;
     final rawUnlocked = json['unlockedAchievements'];
     final unlocked = rawUnlocked is List
         ? rawUnlocked.map((item) => item.toString()).toSet()
         : <String>{};
+    final hadLegacyBossAchievement = unlocked.remove('daily-boss-ten');
+    final hadLegacyGhostAchievement = unlocked.remove('ghost-ten');
+    if (hadLegacyBossAchievement || hadLegacyGhostAchievement) {
+      unlocked.add('ghost-battle-ten');
+    }
     final avatar = json['avatarId']?.toString() ?? 'reader';
     return ArioGamificationState(
       lastActiveDay: json['lastActiveDay']?.toString(),
       currentStreak: _readInt(json['currentStreak']),
       bestStreak: _readInt(json['bestStreak']),
-      bestDailyBossScore: _readInt(json['bestDailyBossScore']),
-      bestGhostScore: _readInt(json['bestGhostScore']),
-      ghostBestTrack: track,
+      points: _readInt(json['points']),
+      coins: _readInt(json['coins']),
+      lives: (json.containsKey('lives') ? _readInt(json['lives']) : maxLives).clamp(0, maxLives).toInt(),
+      energy: (json.containsKey('energy') ? _readInt(json['energy']) : maxEnergy).clamp(0, maxEnergy).toInt(),
+      correctStreak: _readInt(json['correctStreak']),
+      streakKeepers: _readInt(json['streakKeepers']),
+      energyUpdatedAt: _readInt(json['energyUpdatedAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _readInt(json['energyUpdatedAt']),
+      doublePointsUntil: _readInt(json['doublePointsUntil']),
+      profileFrame: json['profileFrame']?.toString() ?? 'none',
+      profileBackground: json['profileBackground']?.toString() ?? 'none',
+      colorTheme: json['colorTheme']?.toString() ?? 'default',
+      ownedShopItems: (json['ownedShopItems'] as List?)?.map((e) => e.toString()).toSet() ?? <String>{},
+      bestBattleScore: legacyBest,
+      battleBestTrack: battleTrack,
       avatarId: avatarIds.contains(avatar) ? avatar : 'reader',
       avatarTone: _readInt(json['avatarTone']).clamp(0, 3).toInt(),
       history: history,
@@ -224,9 +265,20 @@ class ArioGamificationState {
         'lastActiveDay': lastActiveDay,
         'currentStreak': currentStreak,
         'bestStreak': bestStreak,
-        'bestDailyBossScore': bestDailyBossScore,
-        'bestGhostScore': bestGhostScore,
-        'ghostBestTrack': ghostBestTrack,
+        'points': points,
+        'coins': coins,
+        'lives': lives,
+        'energy': energy,
+        'correctStreak': correctStreak,
+        'streakKeepers': streakKeepers,
+        'energyUpdatedAt': energyUpdatedAt,
+        'doublePointsUntil': doublePointsUntil,
+        'profileFrame': profileFrame,
+        'profileBackground': profileBackground,
+        'colorTheme': colorTheme,
+        'ownedShopItems': ownedShopItems.toList()..sort(),
+        'bestBattleScore': bestBattleScore,
+        'battleBestTrack': battleBestTrack,
         'avatarId': avatarId,
         'avatarTone': avatarTone,
         'history': {
@@ -257,8 +309,16 @@ class ArioGamificationState {
       currentStreak = 1;
     } else {
       final gap = _dayAsUtc(key).difference(_dayAsUtc(previous)).inDays;
-      currentStreak = gap == 1 ? currentStreak + 1 : 1;
+      if (gap == 1) {
+        currentStreak++;
+      } else if (gap == 2 && streakKeepers > 0) {
+        streakKeepers--;
+        currentStreak++;
+      } else {
+        currentStreak = 1;
+      }
     }
+    coins += 2;
     lastActiveDay = key;
     if (currentStreak > bestStreak) bestStreak = currentStreak;
   }
@@ -280,28 +340,94 @@ class ArioGamificationState {
     _trimHistory(date);
   }
 
-  void recordDailyBoss(DateTime date, int score) {
+  void recordGhostBattle(DateTime date, List<int> scoreTrack) {
     _markActive(date);
     final day = _mutableRecord(date);
-    day.bossAttempts++;
-    if (score > day.dailyBossBest) day.dailyBossBest = score;
-    if (score > bestDailyBossScore) bestDailyBossScore = score;
+    day.battleAttempts++;
+    final score = scoreTrack.isEmpty ? 0 : scoreTrack.last;
+    if (score > day.battleBest) day.battleBest = score;
+    if (score > bestBattleScore) bestBattleScore = score;
+    final previousTrackBest = battleBestTrack.isEmpty ? 0 : battleBestTrack.last;
+    if (score > previousTrackBest) {
+      battleBestTrack = List<int>.unmodifiable(scoreTrack);
+    }
+    awardPoints(20);
+    coins += 10;
     _trimHistory(date);
     refreshAchievements(knownWords: 0);
   }
 
-  void recordGhostRun(DateTime date, List<int> scoreTrack) {
-    _markActive(date);
-    final day = _mutableRecord(date);
-    day.ghostAttempts++;
-    final score = scoreTrack.isEmpty ? 0 : scoreTrack.last;
-    if (score > day.ghostBest) day.ghostBest = score;
-    if (score > bestGhostScore) {
-      bestGhostScore = score;
-      ghostBestTrack = List<int>.unmodifiable(scoreTrack);
+  bool get doublePointsActive => doublePointsUntil > DateTime.now().millisecondsSinceEpoch;
+
+  void awardPoints(int amount) {
+    if (amount <= 0) return;
+    points += doublePointsActive ? amount * 2 : amount;
+  }
+
+  void awardLesson({required bool noMistakes}) {
+    awardPoints(10);
+    coins += 5;
+    if (noMistakes) coins += 5;
+  }
+
+  void awardReview() {
+    awardPoints(5);
+    coins += 2;
+  }
+
+  void refreshEnergy([DateTime? at]) {
+    final now = at ?? DateTime.now();
+    if (energy >= maxEnergy) {
+      energy = maxEnergy;
+      energyUpdatedAt = now.millisecondsSinceEpoch;
+      return;
     }
-    _trimHistory(date);
-    refreshAchievements(knownWords: 0);
+    final previous = DateTime.fromMillisecondsSinceEpoch(energyUpdatedAt);
+    final elapsed = now.difference(previous).inSeconds;
+    if (elapsed < energyInterval.inSeconds) return;
+    final restored = (elapsed ~/ energyInterval.inSeconds).clamp(0, maxEnergy - energy).toInt();
+    if (restored <= 0) return;
+    energy += restored;
+    energyUpdatedAt = energy >= maxEnergy
+        ? now.millisecondsSinceEpoch
+        : previous.add(Duration(seconds: restored * energyInterval.inSeconds)).millisecondsSinceEpoch;
+  }
+
+  bool spendEnergy([DateTime? at]) {
+    refreshEnergy(at);
+    if (energy <= 0) return false;
+    energy--;
+    if (energy == maxEnergy - 1) energyUpdatedAt = (at ?? DateTime.now()).millisecondsSinceEpoch;
+    return true;
+  }
+
+  bool spendLife() {
+    if (lives <= 0) return false;
+    lives--;
+    return true;
+  }
+
+  ({bool life, bool energy}) recordAnswer(bool correct, [DateTime? at]) {
+    if (!correct) {
+      correctStreak = 0;
+      spendLife();
+      return (life: false, energy: false);
+    }
+    correctStreak++;
+    var gainedLife = false;
+    var gainedEnergy = false;
+    if (correctStreak % 5 == 0 && lives < maxLives) {
+      lives++;
+      gainedLife = true;
+    }
+    if (correctStreak % 10 == 0) {
+      refreshEnergy(at);
+      if (energy < maxEnergy) {
+        energy++;
+        gainedEnergy = true;
+      }
+    }
+    return (life: gainedLife, energy: gainedEnergy);
   }
 
   void _trimHistory(DateTime date) {
@@ -336,10 +462,10 @@ class ArioGamificationState {
         target: 5,
       ),
       ArioDailyMission(
-        id: 'boss',
-        title: 'با Daily Boss روبه‌رو شو',
-        description: 'یک دور چالش روزانه را کامل کن.',
-        progress: day.bossAttempts.clamp(0, 1).toInt(),
+        id: 'ghost-battle',
+        title: 'یک نبرد شبح را کامل کن',
+        description: 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن.',
+        progress: day.battleAttempts.clamp(0, 1).toInt(),
         target: 1,
       ),
     ];
@@ -355,10 +481,8 @@ class ArioGamificationState {
     var answers = 0;
     var correct = 0;
     var topicAnswers = 0;
-    var bossAttempts = 0;
-    var bestBoss = 0;
-    var ghostAttempts = 0;
-    var bestGhost = 0;
+    var battleAttempts = 0;
+    var bestBattle = 0;
     final first = DateTime.utc(start.year, start.month, start.day);
     final last = DateTime.utc(end.year, end.month, end.day);
     for (final entry in history.entries) {
@@ -370,15 +494,13 @@ class ArioGamificationState {
       }
       if (day.isBefore(first) || day.isAfter(last)) continue;
       final value = entry.value;
-      if (value.lessons + value.answers + value.bossAttempts + value.ghostAttempts > 0) activeDays++;
+      if (value.lessons + value.answers + value.battleAttempts > 0) activeDays++;
       lessons += value.lessons;
       answers += value.answers;
       correct += value.correctAnswers;
       topicAnswers += value.topicAnswers;
-      bossAttempts += value.bossAttempts;
-      if (value.dailyBossBest > bestBoss) bestBoss = value.dailyBossBest;
-      ghostAttempts += value.ghostAttempts;
-      if (value.ghostBest > bestGhost) bestGhost = value.ghostBest;
+      battleAttempts += value.battleAttempts;
+      if (value.battleBest > bestBattle) bestBattle = value.battleBest;
     }
     return ArioPeriodSummary(
       activeDays: activeDays,
@@ -386,10 +508,8 @@ class ArioGamificationState {
       answers: answers,
       correctAnswers: correct,
       topicAnswers: topicAnswers,
-      bossAttempts: bossAttempts,
-      bestBossScore: bestBoss,
-      ghostAttempts: ghostAttempts,
-      bestGhostScore: bestGhost,
+      battleAttempts: battleAttempts,
+      bestBattleScore: bestBattle,
     );
   }
 
@@ -451,8 +571,7 @@ class ArioGamificationState {
       if (answers >= 50) 'fifty-answers',
       if (bestStreak >= 3) 'three-day-streak',
       if (bestStreak >= 7) 'seven-day-streak',
-      if (bestDailyBossScore >= 10) 'daily-boss-ten',
-      if (bestGhostScore >= 10) 'ghost-ten',
+      if (bestBattleScore >= 10) 'ghost-battle-ten',
       if (topicAnswers >= 15) 'topic-fifteen',
     };
     unlockedAchievements.addAll(unlocked);

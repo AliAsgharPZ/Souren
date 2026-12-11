@@ -1,18 +1,148 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/physics.dart';
+import 'lucide.dart';
+import 'scroll_header.dart';
+import 'popup_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
+import 'answer_celebration.dart';
+
+class _ArioSheetSpringCurve extends Curve {
+  final SpringDescription spring;
+  final double durationSeconds;
+  const _ArioSheetSpringCurve(this.spring, this.durationSeconds);
+
+  @override
+  double transformInternal(double t) =>
+      SpringSimulation(spring, 0, 1, 0).x(t * durationSeconds);
+}
+
+const _arioSheetEnterCurve = _ArioSheetSpringCurve(
+  SpringDescription(mass: 1, stiffness: 157.9, damping: 17.6),
+  0.62,
+);
+const _arioSheetExitCurve = _ArioSheetSpringCurve(
+  SpringDescription(mass: 1, stiffness: 157.9, damping: 21.4),
+  0.52,
+);
+
+Widget _arioLabHeader(String title, Color color) => SizedBox(
+  height: 56,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    child: Row(children: [
+      Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w700))),
+      ArioLabBackAction(color: color),
+    ]),
+  ),
+);
 
 typedef ArioLabRatedCallback = Future<void> Function(String wordId, ArioReviewRating rating);
+
+class ArioLabBackAction extends StatefulWidget {
+  final Color color;
+  const ArioLabBackAction({super.key, required this.color});
+
+  @override
+  State<ArioLabBackAction> createState() => _ArioLabBackActionState();
+}
+
+class _ArioLabBackActionState extends State<ArioLabBackAction>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scale = AnimationController(
+    vsync: this,
+    lowerBound: .92,
+    upperBound: 1.02,
+    value: 1,
+  );
+
+  void _springTo(double target) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _scale.value = 1;
+      return;
+    }
+    _scale.animateWith(SpringSimulation(
+      const SpringDescription(mass: 1, stiffness: 1755, damping: 72),
+      _scale.value,
+      target,
+      _scale.velocity,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => _springTo(.975),
+    onTapUp: (_) => _springTo(1),
+    onTapCancel: () => _springTo(1),
+    onTap: () => Navigator.of(context).maybePop(),
+    child: Semantics(
+      button: true,
+      label: 'بازگشت',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: AnimatedBuilder(
+          animation: _scale,
+          builder: (context, child) => Transform.scale(
+            scale: MediaQuery.maybeOf(context)?.disableAnimations ?? false
+                ? 1
+                : _scale.value,
+            child: child,
+          ),
+          child: Icon(LucideIcons.arrowLeft, color: widget.color, size: 24),
+        ),
+      ),
+    ),
+  );
+}
+
+class ArioWordAudioButton extends StatelessWidget {
+  final String wordId;
+  final bool enabled;
+  final Color color;
+  final double size;
+
+  const ArioWordAudioButton({
+    super.key,
+    required this.wordId,
+    required this.enabled,
+    required this.color,
+    this.size = 21,
+  });
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'پخش تلفظ واژه',
+    onPressed: enabled && SettingsStore.current.soundEnabled
+        ? () async {
+            await SharedFiles.playWordAudio(wordId);
+          }
+        : null,
+    icon: Icon(LucideIcons.volume2, color: enabled && SettingsStore.current.soundEnabled ? color : color.withValues(alpha: .35), size: size),
+    visualDensity: VisualDensity.compact,
+    padding: const EdgeInsets.all(6),
+    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+  );
+}
 
 class ArioLabQuizPage extends StatefulWidget {
   final List<Entry> entries;
   final String title;
   final bool mixedChallenge;
+  final bool soundEnabled;
   final void Function(Entry entry, bool correct) onAnswered;
   final Future<void> Function(int answers, int correct, bool mixed) onFinished;
   final Color backgroundColor, cardColor, pillColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabQuizPage({super.key, required this.entries, required this.title, this.mixedChallenge = false, required this.onAnswered, required this.onFinished, required this.backgroundColor, required this.cardColor, required this.pillColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabQuizPage({super.key, required this.entries, required this.title, this.mixedChallenge = false, this.soundEnabled = true, required this.onAnswered, required this.onFinished, required this.backgroundColor, required this.cardColor, required this.pillColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabQuizPage> createState() => _ArioLabQuizPageState();
 }
@@ -21,24 +151,56 @@ class _ArioLabQuestion {
   final Entry entry;
   final String instruction, prompt, answer;
   final List<String> options;
-  const _ArioLabQuestion(this.entry, this.instruction, this.prompt, this.answer, this.options);
+  final bool listening;
+  const _ArioLabQuestion(this.entry, this.instruction, this.prompt, this.answer, this.options, {this.listening = false});
 }
 
 class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
-  int _mode = 0, _index = 0, _correct = 0;
+  int _mode = 0, _index = 0, _correct = 0, _streak = 0;
   bool _started = false, _finished = false, _reported = false;
   String? _selected;
   List<_ArioLabQuestion> _questions = [];
 
+  List<String>? _listeningChoices(String word) {
+    final value = word.trim();
+    if (value.isEmpty || !'\u0633\u062b\u0635'.contains(value[0])) return null;
+    return ['س', 'ث', 'ص']
+        .map((letter) => '$letter${value.substring(1)}')
+        .toList(growable: false);
+  }
+
+  Future<void> _playQuestionAudio() async {
+    if (!widget.soundEnabled || _questions.isEmpty) return;
+    final question = _questions[_index];
+    if (question.listening) await SharedFiles.playWordAudio(question.entry.ar);
+  }
+
   void _start() {
-    final pool = widget.entries.where((e) => e.hasFa).toList()..shuffle(math.Random());
-    if (pool.length < 2) return;
+    final pool = widget.entries
+        .where((entry) =>
+            entry.hasFa && (_mode != 3 || _listeningChoices(entry.ar) != null))
+        .toList()
+      ..shuffle(math.Random());
+    if (!SettingsStore.current.soundEnabled && _mode == 3) return;
+    if (pool.isEmpty || (_mode != 3 && pool.length < 2)) return;
     final random = math.Random();
     final count = math.min(widget.mixedChallenge ? 12 : 10, pool.length);
     final questions = <_ArioLabQuestion>[];
     for (var i = 0; i < count; i++) {
       var kind = widget.mixedChallenge ? i % 3 : (_mode == 2 ? i % 2 : _mode);
       final entry = pool[i];
+      if (kind == 3) {
+        final options = _listeningChoices(entry.ar)!..shuffle(random);
+        questions.add(_ArioLabQuestion(
+          entry,
+          'واژه را گوش کن و املای درست را انتخاب کن',
+          '',
+          entry.ar,
+          options,
+          listening: true,
+        ));
+        continue;
+      }
       if (kind == 2 && entry.concept.trim().isEmpty) kind = 1;
       final arabicAnswers = kind != 0;
       final instruction = kind == 0
@@ -64,8 +226,10 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
       _reported = false;
       _index = 0;
       _correct = 0;
+      _streak = 0;
       _selected = null;
     });
+    if (_mode == 3) unawaited(_playQuestionAudio());
   }
 
   void _answer(String choice) {
@@ -74,7 +238,12 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
     final correct = choice == question.answer;
     setState(() {
       _selected = choice;
-      if (correct) _correct++;
+      if (correct) {
+        _correct++;
+        _streak++;
+      } else {
+        _streak = 0;
+      }
     });
     widget.onAnswered(question.entry, correct);
   }
@@ -83,6 +252,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
     if (_selected == null) return;
     if (_index + 1 < _questions.length) {
       setState(() { _index++; _selected = null; });
+      if (_questions[_index].listening) unawaited(_playQuestionAudio());
       return;
     }
     setState(() => _finished = true);
@@ -95,32 +265,26 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   Widget _panel(Widget child) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(19),
-    decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(24)),
+    decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(25.2)),
     child: child,
   );
 
   @override
   Widget build(BuildContext context) {
-    final poolCount = widget.entries.where((e) => e.hasFa).length;
+    final poolCount = widget.entries
+        .where((entry) => entry.hasFa && (_mode != 3 || _listeningChoices(entry.ar) != null))
+        .length;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: Text(widget.title), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
-        body: SafeArea(
+        backgroundColor: Colors.transparent,
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader(widget.title, widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
               if (!_started)
                 _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(widget.mixedChallenge ? 'چالش چندمهارته' : 'تمرین مستقل واژگان', style: TextStyle(color: widget.textColor, fontSize: 19, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.mixedChallenge
-                        ? '۱۲ پرسش با جابه‌جایی میان ترجمه، یادآوری معکوس و تشخیص واژه از روی تعریف. نتیجه فقط روی همین دستگاه ثبت می‌شود.'
-                        : 'یک دور ۱۰ پرسشی از واژه‌های پایگاه آفلاین. جهت پرسش را خودت انتخاب کن.',
-                    style: TextStyle(color: widget.mutedColor, height: 1.8, fontSize: 13),
-                  ),
+                  Text(widget.mixedChallenge ? 'آزمون چندمهارته' : 'تمرین مستقل واژگان', style: TextStyle(color: widget.textColor, fontSize: 19, fontWeight: FontWeight.w800)),
                   if (!widget.mixedChallenge) ...[
                     const SizedBox(height: 18),
                     Text('شیوهٔ تمرین', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
@@ -129,6 +293,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                       _modeChip(0, 'عربی به فارسی'),
                       _modeChip(1, 'فارسی به عربی'),
                       _modeChip(2, 'دوطرفه'),
+                      _modeChip(3, 'شنیداری'),
                     ]),
                   ],
                   const SizedBox(height: 16),
@@ -144,7 +309,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                   const SizedBox(height: 5),
                   Text('دقت ${(_correct * 100 / _questions.length).round()}٪', style: TextStyle(color: widget.mutedColor)),
                   const SizedBox(height: 12),
-                  Text(widget.mixedChallenge ? 'بهترین درصد چالش ترکیبی در گزارش آزمایشگاه ذخیره می‌شود.' : 'واژه‌هایی که اشتباه پاسخ دادی به صف مرور هوشمند اضافه شدند.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
+                  Text(widget.mixedChallenge ? 'بهترین درصد آزمون ترکیبی در گزارش آزمایشگاه ذخیره می‌شود.' : 'واژه‌هایی که اشتباه پاسخ دادی به صف مرور هوشمند اضافه شدند.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
                 ]))
               else ...[
                 Row(children: [
@@ -154,11 +319,21 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                 const SizedBox(height: 9),
                 ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: (_index + (_selected == null ? 0 : 1)) / _questions.length, minHeight: 7, backgroundColor: widget.dividerColor, color: widget.selectedColor)),
                 const SizedBox(height: 16),
-                _panel(Column(children: [
+                AnswerCelebration(
+                  trigger: _selected == _questions[_index].answer ? _index + 1 : 0,
+                  streak: _streak,
+                  accent: widget.accentColor, secondary: widget.selectedColor,
+                  foreground: widget.textColor, surface: widget.backgroundColor,
+                  child: _panel(Column(children: [
                   Text(_questions[_index].instruction, textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                   const SizedBox(height: 16),
-                  Text(_questions[_index].prompt, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: _questions[_index].prompt.length > 55 ? 20 : 28, fontWeight: FontWeight.w800, height: 1.8)),
-                ])),
+                  if (_questions[_index].listening) ...[
+                    Text('برای شنیدن دوباره، دکمهٔ بلندگو را لمس کن', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, fontSize: 12)),
+                    const SizedBox(height: 8),
+                    ArioWordAudioButton(wordId: _questions[_index].entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor, size: 30),
+                  ] else
+                    Text(_questions[_index].prompt, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: _questions[_index].prompt.length > 55 ? 20 : 28, fontWeight: FontWeight.w800, height: 1.8)),
+                ]))),
                 const SizedBox(height: 13),
                 for (final option in _questions[_index].options)
                   Padding(
@@ -189,11 +364,11 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
               ],
               if (!_started || _finished) ...[
                 const SizedBox(height: 14),
-                SizedBox(width: double.infinity, child: FilledButton(onPressed: poolCount < 2 ? null : _start, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(_finished ? 'یک دور دیگر' : (widget.mixedChallenge ? 'شروع چالش' : 'شروع تمرین')))),
+                SizedBox(width: double.infinity, child: FilledButton(onPressed: poolCount < (_mode == 3 ? 1 : 2) ? null : _start, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(_finished ? 'یک دور دیگر' : (widget.mixedChallenge ? 'شروع آزمون' : 'شروع تمرین')))),
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -201,10 +376,19 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   Widget _modeChip(int value, String label) => ChoiceChip(
     label: Text(label),
     selected: _mode == value,
-    onSelected: (_) => setState(() => _mode = value),
+    onSelected: value == 3 && (!widget.soundEnabled || !SettingsStore.current.soundEnabled)
+        ? null
+        : (_) => setState(() => _mode = value),
     selectedColor: widget.selectedColor.withValues(alpha: .18),
     backgroundColor: widget.pillColor,
-    labelStyle: TextStyle(color: _mode == value ? widget.selectedColor : widget.textColor, fontWeight: FontWeight.w700),
+    labelStyle: TextStyle(
+      color: value == 3 && (!widget.soundEnabled || !SettingsStore.current.soundEnabled)
+          ? widget.mutedColor
+          : _mode == value
+              ? widget.selectedColor
+              : widget.textColor,
+      fontWeight: FontWeight.w700,
+    ),
     side: BorderSide(color: _mode == value ? widget.selectedColor : widget.dividerColor),
   );
 }
@@ -213,8 +397,10 @@ class ArioLabReviewPage extends StatefulWidget {
   final List<Entry> entries;
   final ArioLabState reviewState;
   final ArioLabRatedCallback onRated;
+  final VoidCallback? onFinished;
+  final bool soundEnabled;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabReviewPage({super.key, required this.entries, required this.reviewState, required this.onRated, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabReviewPage({super.key, required this.entries, required this.reviewState, required this.onRated, this.onFinished, this.soundEnabled = true, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabReviewPage> createState() => _ArioLabReviewPageState();
 }
@@ -229,13 +415,11 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
   @override
   Widget build(BuildContext context) {
     final entry = _current;
-    final nextDue = widget.reviewState.nextDueAt(_byId.keys);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('مرور هوشمند'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
-        body: SafeArea(
+        backgroundColor: Colors.transparent,
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('مرور هوشمند', widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
@@ -244,13 +428,9 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
                   Icon(Icons.event_available_outlined, color: widget.selectedColor, size: 30),
                   const SizedBox(height: 9),
                   Text('برنامهٔ مرور', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 5),
-                  Text(nextDue == null ? 'با یادگیری واژه‌ها، کارت‌های مرور در این بخش ساخته می‌شوند.' : 'نوبت بعدی: ${_formatDue(nextDue)}', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
                 ])),
                 const SizedBox(height: 12),
                 Text(_queue.isEmpty ? 'فعلاً واژهٔ سررسیدشده‌ای نداری.' : 'مرور این نوبت تمام شد.', textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Text('زمان‌بندی مرور به پاسخ‌های قبلی وابسته است و روی همین دستگاه نگهداری می‌شود.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.8)),
               ] else ...[
                 Row(children: [
                   Expanded(child: Text('کارت ${_index + 1} از ${_queue.length}', style: TextStyle(color: widget.mutedColor, fontWeight: FontWeight.w700))),
@@ -266,7 +446,10 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
                   child: Column(children: [
                     Text('معنی این واژه را به خاطر بیاور', style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                     const SizedBox(height: 18),
-                    Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 33, fontWeight: FontWeight.w800)),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Flexible(child: Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 33, fontWeight: FontWeight.w800))),
+                      ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+                    ]),
                     if (_revealed) ...[
                       const SizedBox(height: 18),
                       Divider(color: widget.dividerColor),
@@ -294,17 +477,9 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
-  }
-
-  String _formatDue(DateTime date) {
-    final now = DateTime.now();
-    if (date.isBefore(now.add(const Duration(days: 1)))) {
-      return 'امروز، ساعت ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-    }
-    return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
   }
 
   Widget _ratingButton(String label, ArioReviewRating rating, Color color) => OutlinedButton(
@@ -315,6 +490,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
       await widget.onRated(entry.ar, rating);
       if (!mounted) return;
       setState(() { _index++; _revealed = false; _busy = false; });
+      if (_index >= _queue.length) widget.onFinished?.call();
     },
     style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color.withValues(alpha: .65)), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11)),
     child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -324,14 +500,17 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
 class ArioLabFlashcardsPage extends StatefulWidget {
   final List<Entry> entries;
   final ArioLabRatedCallback onRated;
+  final VoidCallback? onFinished;
+  final bool soundEnabled;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabFlashcardsPage({super.key, required this.entries, required this.onRated, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabFlashcardsPage({super.key, required this.entries, required this.onRated, this.onFinished, this.soundEnabled = true, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabFlashcardsPage> createState() => _ArioLabFlashcardsPageState();
 }
 
 class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
   late final List<Entry> _order = [...widget.entries]..shuffle(math.Random());
+  final Set<String> _ratedThisRound = <String>{};
   int _index = 0;
   bool _revealed = false;
   Entry? get _current => _order.isEmpty ? null : _order[_index % _order.length];
@@ -343,8 +522,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('فلش‌کارت واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
-        body: SafeArea(
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('فلش‌کارت واژگان', widget.textColor), body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
@@ -353,7 +531,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
               else ...[
                 Row(children: [
                   Expanded(child: Text('کارت ${_index % _order.length + 1} از ${_order.length}', style: TextStyle(color: widget.mutedColor, fontWeight: FontWeight.w700))),
-                  TextButton.icon(onPressed: () => setState(() { _order.shuffle(math.Random()); _index = 0; _revealed = false; }), icon: Icon(Icons.shuffle, color: widget.selectedColor, size: 18), label: Text('درهم‌ریزی', style: TextStyle(color: widget.selectedColor))),
+                  TextButton.icon(onPressed: () => setState(() { _order.shuffle(math.Random()); _index = 0; _revealed = false; _ratedThisRound.clear(); }), icon: Icon(Icons.shuffle, color: widget.selectedColor, size: 18), label: Text('درهم‌ریزی', style: TextStyle(color: widget.selectedColor))),
                 ]),
                 const SizedBox(height: 10),
                 InkWell(
@@ -367,7 +545,10 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(_revealed ? 'معنی واژه' : 'واژه را به خاطر بیاور', style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                       const SizedBox(height: 19),
-                      Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 34, fontWeight: FontWeight.w800)),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Flexible(child: Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 34, fontWeight: FontWeight.w800))),
+                        ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+                      ]),
                       if (_revealed) ...[
                         const SizedBox(height: 15),
                         Divider(color: widget.dividerColor),
@@ -385,9 +566,9 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
                 const SizedBox(height: 14),
                 if (_revealed)
                   Row(children: [
-                    Expanded(child: OutlinedButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.again); if (mounted) setState(() { _index++; _revealed = false; }); }, style: OutlinedButton.styleFrom(foregroundColor: widget.accentColor, side: BorderSide(color: widget.accentColor)), child: const Text('نیاز به تمرین'))),
+                    Expanded(child: OutlinedButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.again); if (!mounted) return; setState(() { _ratedThisRound.add(entry.ar); _index++; _revealed = false; }); if (_ratedThisRound.length == _order.length) { _ratedThisRound.clear(); widget.onFinished?.call(); } }, style: OutlinedButton.styleFrom(foregroundColor: widget.accentColor, side: BorderSide(color: widget.accentColor)), child: const Text('نیاز به تمرین'))),
                     const SizedBox(width: 9),
-                    Expanded(child: FilledButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.easy); if (mounted) setState(() { _index++; _revealed = false; }); }, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor), child: const Text('بلدم'))),
+                    Expanded(child: FilledButton(onPressed: () async { await widget.onRated(entry.ar, ArioReviewRating.easy); if (!mounted) return; setState(() { _ratedThisRound.add(entry.ar); _index++; _revealed = false; }); if (_ratedThisRound.length == _order.length) { _ratedThisRound.clear(); widget.onFinished?.call(); } }, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor), child: const Text('بلدم'))),
                   ])
                 else
                   OutlinedButton(onPressed: () => setState(() => _revealed = true), style: OutlinedButton.styleFrom(foregroundColor: widget.textColor, side: BorderSide(color: widget.dividerColor), padding: const EdgeInsets.symmetric(vertical: 13)), child: const Text('نمایش پاسخ')),
@@ -400,7 +581,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
               ],
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -409,8 +590,9 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
 class ArioLabExplorerPage extends StatefulWidget {
   final List<Entry> entries;
   final VoidCallback onSearch;
+  final bool soundEnabled;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, dividerColor;
-  const ArioLabExplorerPage({super.key, required this.entries, required this.onSearch, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.dividerColor});
+  const ArioLabExplorerPage({super.key, required this.entries, required this.onSearch, this.soundEnabled = true, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.dividerColor});
   @override
   State<ArioLabExplorerPage> createState() => _ArioLabExplorerPageState();
 }
@@ -432,8 +614,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('کاوشگر واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
-        body: SafeArea(
+        body: ScrollCollapsingHeader(safeArea: true, header: _arioLabHeader('کاوشگر واژگان', widget.textColor), body: SafeArea(
           child: Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
@@ -463,15 +644,17 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     title: Text(entry.ar, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                    subtitle: Text(entry.fa.join('، '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: widget.mutedColor)),
-                    trailing: Icon(Icons.chevron_left, color: widget.mutedColor),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+                      Icon(Icons.chevron_left, color: widget.mutedColor),
+                    ]),
                     onTap: () => _showEntry(entry),
                   );
                 },
               ),
             ),
           ]),
-        ),
+        )),
       ),
     );
   }
@@ -479,14 +662,23 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
   void _showEntry(Entry entry) {
     showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: const AnimationStyle(
+        curve: _arioSheetEnterCurve,
+        reverseCurve: _arioSheetExitCurve,
+        duration: Duration(milliseconds: 560),
+        reverseDuration: Duration(milliseconds: 420),
+      ),
       isScrollControlled: true,
       backgroundColor: widget.backgroundColor,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (context) => SafeArea(
+      builder: (context) => PopupSheetFrame(child: (SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 30, fontWeight: FontWeight.w800)),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(child: Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 30, fontWeight: FontWeight.w800))),
+              ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+            ]),
             const SizedBox(height: 10),
             Text(entry.fa.join('، '), textAlign: TextAlign.center, style: TextStyle(color: widget.selectedColor, fontSize: 17, fontWeight: FontWeight.w700, height: 1.8)),
             if (entry.concept.trim().isNotEmpty) ...[
@@ -502,7 +694,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
             Text('رتبهٔ بسامد تخمینی: ${entry.frequencyRankEstimate}', style: TextStyle(color: widget.mutedColor)),
           ]),
         ),
-      ),
+      ))),
     );
   }
 }

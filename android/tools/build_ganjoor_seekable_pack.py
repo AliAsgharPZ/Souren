@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a seekable, independently-compressed Ganjoor content pack for Souren.
+"""Build a seekable, independently-compressed Ganjoor content pack for Souren. Uses 8 MiB Zstandard frames to bound on-device decode memory and random-read latency.
 
 The pack is a concatenation of independent Zstandard frames. The sidecar index
 maps every source JSON file to its frame and byte range. The app downloads the
@@ -144,8 +144,8 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
             raw_stream.flush()
             raw_stream.close()
             compressed_offset = pack_path.stat().st_size if pack_path.exists() else 0
-            # Level 19 keeps the pack highly compressed without the extreme build cost of --ultra.
-            command = [zstd, "-q", "-19", f"--long={long_bits}",
+            # Maximum compression is performed on CI; Zstandard decode cost stays low on-device.
+            command = [zstd, "-q", "-22", "--ultra", f"--long={long_bits}",
                        "-T0", "-c", str(raw_path)]
             with pack_path.open("ab") as destination:
                 subprocess.run(command, check=True, stdout=destination)
@@ -194,7 +194,7 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
 
     pack_bytes = pack_path.stat().st_size
     index = {
-        "format": 1,
+        "format": 2,
         "source": "https://github.com/ganjoor/ganjoor-data",
         "source_revision": os.environ.get("GANJOOR_SOURCE_SHA", "main"),
         "schema_version": schema_version,
@@ -207,6 +207,9 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
             ) if manifest.get(key) is not None
         },
         "chunk_mib": chunk_mib,
+        "compression": "zstandard",
+        "compression_level": 22,
+        "max_frame_raw_bytes": max_chunk_bytes,
         "pack_bytes": pack_bytes,
         "source_files": len(files),
         "source_bytes": source_bytes,
@@ -256,6 +259,9 @@ def build(source: Path, output: Path, chunk_mib: int, max_total_mib: int) -> dic
         "schema_version": schema_version,
         "generated_at_utc": manifest.get("GeneratedAtUtc"),
         "chunk_mib": chunk_mib,
+        "compression": "zstandard",
+        "compression_level": 22,
+        "max_frame_raw_bytes": max_chunk_bytes,
         "source_files": len(files),
         "source_bytes": source_bytes,
         "chunks": len(chunks),
@@ -277,7 +283,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("dist/ganjoor-pack"))
-    parser.add_argument("--chunk-mib", type=int, default=64)
+    parser.add_argument("--chunk-mib", type=int, default=8)
     parser.add_argument("--max-total-mib", type=int, default=200)
     args = parser.parse_args()
     build(args.source.resolve(), args.out.resolve(), args.chunk_mib,

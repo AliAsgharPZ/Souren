@@ -11,11 +11,11 @@ void main() {
       final game = ArioGamificationState();
       final snapshot = SourenWidgetSnapshot.build(
         words: const [
-          (arabic: 'كتاب', meaning: 'کتاب'),
-          (arabic: 'قلم', meaning: 'قلم'),
+          (arabic: '\u0643\u062a\u0627\u0628', meaning: '\u06a9\u062a\u0627\u0628'),
+          (arabic: '\u0642\u0644\u0645', meaning: '\u0642\u0644\u0645'),
         ],
         nextLesson: 2,
-        nextLessonTitle: 'ضمیرها',
+        nextLessonTitle: '\u0636\u0645\u06cc\u0631\u0647\u0627',
         completedLessons: 2,
         lessonCount: 10,
         bestAnswerStreak: 0,
@@ -28,29 +28,29 @@ void main() {
       ).toJson();
 
       final index = (date.year * 372 + date.month * 31 + date.day) % 2;
-      expect(snapshot['wordDayArabic'], index == 0 ? 'كتاب' : 'قلم');
+      expect(snapshot['wordDayArabic'], index == 0 ? '\u0643\u062a\u0627\u0628' : '\u0642\u0644\u0645');
       expect(snapshot['continueLessonNumber'], 3);
-      expect(snapshot['continueLessonTitle'], 'ضمیرها');
+      expect(snapshot['continueLessonTitle'], '\u0636\u0645\u06cc\u0631\u0647\u0627');
       expect(snapshot['lessonProgress'], 20);
       expect(snapshot['theme'], 'light');
     });
 
     test('uses the due smart-review card as the flashcard widget content', () {
       final lab = ArioLabState();
-      lab.ensureWords(['قلم', 'كتاب'], now: date.subtract(const Duration(days: 1)));
-      lab.rateWord('قلم', ArioReviewRating.good, now: date);
+      lab.ensureWords(['\u0642\u0644\u0645', '\u0643\u062a\u0627\u0628'], now: date.subtract(const Duration(days: 1)));
+      lab.rateWord('\u0642\u0644\u0645', ArioReviewRating.good, now: date);
       final snapshot = SourenWidgetSnapshot.build(
         words: const [
-          (arabic: 'قلم', meaning: 'نوشت‌افزار'),
-          (arabic: 'كتاب', meaning: 'کتاب'),
+          (arabic: '\u0642\u0644\u0645', meaning: '\u0646\u0648\u0634\u062a‌\u0627\u0641\u0632\u0627\u0631'),
+          (arabic: '\u0643\u062a\u0627\u0628', meaning: '\u06a9\u062a\u0627\u0628'),
         ],
         nextLesson: 0,
-        nextLessonTitle: 'آغاز',
+        nextLessonTitle: '\u0622\u063a\u0627\u0632',
         completedLessons: 0,
         lessonCount: 10,
         bestAnswerStreak: 0,
-        knownWords: {'قلم'},
-        reviewWords: {'قلم', 'كتاب'},
+        knownWords: {'\u0642\u0644\u0645'},
+        reviewWords: {'\u0642\u0644\u0645', '\u0643\u062a\u0627\u0628'},
         game: ArioGamificationState(),
         lab: lab,
         theme: 'dark',
@@ -58,8 +58,8 @@ void main() {
       ).toJson();
 
       expect(snapshot['reviewDueCount'], 1);
-      expect(snapshot['flashcardArabic'], 'كتاب');
-      expect(snapshot['flashcardMeaning'], 'کتاب');
+      expect(snapshot['flashcardArabic'], '\u0643\u062a\u0627\u0628');
+      expect(snapshot['flashcardMeaning'], '\u06a9\u062a\u0627\u0628');
       expect(snapshot['theme'], 'dark');
     });
 
@@ -70,9 +70,9 @@ void main() {
       game.recordActivity(streakDate, lessons: 1, answers: 5, correctAnswers: 4);
       game.refreshAchievements(knownWords: 50, completedLessons: 1);
       final snapshot = SourenWidgetSnapshot.build(
-        words: const [(arabic: 'نور', meaning: 'روشنایی')],
+        words: const [(arabic: '\u0646\u0648\u0631', meaning: '\u0631\u0648\u0634\u0646\u0627\u06cc\u06cc')],
         nextLesson: 0,
-        nextLessonTitle: 'آغاز',
+        nextLessonTitle: '\u0622\u063a\u0627\u0632',
         completedLessons: 1,
         lessonCount: 4,
         bestAnswerStreak: 9,
@@ -103,7 +103,7 @@ void main() {
       final snapshot = SourenWidgetSnapshot.build(
         words: const [],
         nextLesson: 0,
-        nextLessonTitle: 'هنوز درسی موجود نیست',
+        nextLessonTitle: '\u0647\u0646\u0648\u0632 \u062f\u0631\u0633\u06cc \u0645\u0648\u062c\u0648\u062f \u0646\u06cc\u0633\u062a',
         completedLessons: 0,
         lessonCount: 0,
         bestAnswerStreak: 0,

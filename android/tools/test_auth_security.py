@@ -30,7 +30,7 @@ class AccountSecurityTests(unittest.TestCase):
     def test_otp_login_is_wired_to_the_app(self):
         self.assertIn("purpose: 'login'", MAIN)
         self.assertIn("mode == 'loginOtp'", MAIN)
-        self.assertIn("ورود با کد", MAIN)
+        self.assertIn("\u0648\u0631\u0648\u062f \u0628\u0627 \u06a9\u062f", MAIN)
 
     def test_website_has_otp_login_and_authenticated_password_change(self):
         self.assertIn("async function doLoginOtp", WEB)
@@ -85,7 +85,7 @@ class AccountSecurityTests(unittest.TestCase):
         self.assertIn("reader.read()", WORKER)
     def test_internal_auth_errors_do_not_expose_exception_details(self):
         self.assertNotIn("detail: String((e && e.message)", WORKER)
-        self.assertIn("خطای داخلی سرویس حساب", WORKER)
+        self.assertIn("\u062e\u0637\u0627\u06cc \u062f\u0627\u062e\u0644\u06cc \u0633\u0631\u0648\u06cc\u0633 \u062d\u0633\u0627\u0628", WORKER)
 
 if __name__ == "__main__":
     unittest.main()

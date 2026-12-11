@@ -1,22 +1,22 @@
-// ===== سورن — اسکریپت سایت (وانیلا، بدون وابستگی) =====
-// قرارداد دادهٔ دیکشنری: { "dictionary": [ { "arabic": "...", "meanings": ["..."], "concept": "..." } ] }
-// ترتیب خواندن: نخست API ورکر، و اگر نشد فایل محلی dictionary.json
-// (همان فایلی که پنل مدیریت روی سرور به‌روز می‌کند).
+// ===== Souren website script (vanilla JavaScript, no dependencies) =====
+// Dictionary data contract: { "dictionary": [ { "arabic": "...", "meanings": ["..."], "concept": "..." } ] }
+// Load order: try the Worker API first, then the local dictionary.json file
+// (the same file updated by the server-side admin panel).
 
 const API_BASE = 'https://souren.aliasgharpanahizare.workers.dev';
 
 let dictionary = [];
 let currentWords = [];
 let currentTitle = '';
-let currentUser = null; // { username, displayName } وقتی وارد شده
+let currentUser = null; // { username, displayName } when signed in
 
-// ===== ارقام فارسی =====
+// ===== Persian digit formatting =====
 function faNum(n) {
     const d = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     return String(n).replace(/[0-9]/g, (c) => d[+c]).replace(/,/g, '٬');
 }
 
-// ===== گریز از HTML برای داده‌های دیکشنری =====
+// ===== Escape dictionary data for HTML =====
 function esc(s) {
     return String(s == null ? '' : s)
         .replace(/&/g, '&amp;')
@@ -26,7 +26,7 @@ function esc(s) {
         .replace(/'/g, '&#39;');
 }
 
-// ===== واکشی با سقف زمانی تا هنگِ شبکه آغاز صفحه را قفل نکند =====
+// ===== Use a fetch timeout so a stalled network cannot block initial rendering =====
 async function fetchWithTimeout(url, options, timeoutMs) {
     const ms = typeof timeoutMs === 'number' ? timeoutMs : 12000;
     if (!('AbortController' in window)) return fetch(url, options);
@@ -39,7 +39,7 @@ async function fetchWithTimeout(url, options, timeoutMs) {
     }
 }
 
-// ===== فراخوانی API ورکر =====
+// ===== Call the Worker API =====
 async function api(path, options) {
     const res = await fetchWithTimeout(API_BASE + path, {
         credentials: 'include',
@@ -47,31 +47,31 @@ async function api(path, options) {
         ...(options || {})
     });
     let data = null;
-    try { data = await res.json(); } catch (e) { /* بدنهٔ خالی */ }
+    try { data = await res.json(); } catch (e) { /* Empty response body. */ }
     return { res, data };
 }
 
-// ===== بارگذاری دیکشنری: API ورکر ← فایل محلی =====
+// ===== Load the dictionary: Worker API, then local file =====
 async function loadDictionary() {
-    // ۱) API ورکر
+    // 1) Worker API
     try {
         const r = await api('/api/dictionary');
         if (r.res.ok && r.data && Array.isArray(r.data.dictionary)) {
             dictionary = r.data.dictionary;
         }
-    } catch (e) { /* به جایگزین محلی می‌رویم */ }
+    } catch (e) { /* Try the local fallback. */ }
 
-    // ۲) فایل محلی dictionary.json
+    // 2) Local dictionary.json file
     if (!dictionary.length) {
         try {
             const res = await fetchWithTimeout('dictionary.json?' + Date.now());
             if (!res.ok) throw new Error('dictionary.json: ' + res.status);
             const data = await res.json();
             dictionary = data.dictionary || [];
-        } catch (e) { /* به نمونهٔ توکار می‌رویم */ }
+        } catch (e) { /* Try the bundled sample data. */ }
     }
 
-    // ۳) چند واژهٔ نمونه تا صفحه خالی نماند
+    // 3) A few sample entries to keep the page from appearing empty
     if (!dictionary.length) {
         dictionary = [
             { arabic: "كتاب", meanings: ["کتاب", "دفتر"], concept: "مجموعه‌ای از برگه‌ها" },
@@ -87,17 +87,17 @@ async function loadDictionary() {
     renderCurrent();
 }
 
-// ===== نرمال‌سازی عربی (همان رفتار نسخهٔ پیشین) =====
+// ===== Arabic normalization (preserve the previous behavior) =====
 function normalizeArabic(text) {
     const map = {
-        'ك': 'ک', 'ي': 'ی', 'ة': 'ه', 'ۀ': 'هٔ', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا',
-        'ٱ': 'ا', 'ؤ': 'و', 'ـ': '',
-        'َ': '', 'ُ': '', 'ِ': '', 'ّ': '', 'ْ': '', 'ً': '', 'ٍ': '', 'ٌ': ''
+        '\u0643': '\u06a9', '\u064a': '\u06cc', '\u0629': '\u0647', '\u06c0': '\u0647\u0654', '\u0623': '\u0627', '\u0625': '\u0627', '\u0622': '\u0627',
+        '\u0671': '\u0627', '\u0624': '\u0648', '\u0640': '',
+        '\u064e': '', '\u064f': '', '\u0650': '', '\u0651': '', '\u0652': '', '\u064b': '', '\u064d': '', '\u064c': ''
     };
     return String(text || '').split('').map((ch) => map[ch] || ch).join('');
 }
 
-// ===== جستجوی هوشمند (همان امتیازدهی نسخهٔ پیشین) =====
+// ===== Smart search (preserve the previous scoring behavior) =====
 function searchDictionary(query) {
     if (!query.trim()) return [];
     const q = query.trim();
@@ -116,7 +116,7 @@ function searchDictionary(query) {
 
         if (score < 70) {
             for (let m of (entry.meanings || [])) {
-                // نرمال‌سازی یکدست: «كتاب» با ک عربی هم برابر فارسی را پیدا کند
+                // Normalize consistently so "كتاب" also finds its Persian equivalent.
                 const mNorm = normalizeArabic(m);
                 if (qNorm && (mNorm.includes(qNorm) || qNorm.includes(mNorm))) {
                     score = 60;
@@ -140,9 +140,9 @@ function searchDictionary(query) {
     return results;
 }
 
-// ===== نشان‌شده‌ها (علاقه‌مندی‌ها) =====
-// وقتی وارد نشده‌اید در localStorage می‌ماند؛ با ورود، از حساب خوانده و
-// با PUT /api/auth/profile همگام می‌شود. هر عضو، واژهٔ عربیِ مدخل است.
+// ===== Bookmarks =====
+// When signed out, bookmarks stay in localStorage. After sign-in, they are read from the account
+// and synchronized through PUT /api/auth/profile. Each item is the entry's Arabic headword.
 let favorites = loadLocalFavorites();
 
 function loadLocalFavorites() {
@@ -167,7 +167,7 @@ async function syncFavorites() {
             method: 'PUT',
             body: JSON.stringify({ displayName: currentUser.displayName, favorites, likes })
         });
-    } catch (e) { /* نسخهٔ محلی نگه داشته شد؛ همگام‌سازی بعدی دوباره تلاش می‌شود */ }
+    } catch (e) { /* Keep the local copy and retry synchronization later. */ }
 }
 
 function isFavorite(word) {
@@ -192,8 +192,8 @@ function refreshFavoriteUi(word) {
     updateRowUi(word);
 }
 
-// به‌روزرسانی موضعیِ ردیف یک واژه در فهرست (بدون بازسازی کل فهرست ۵۵۲ ردیفی):
-// نشانِ «نشان‌شده» و دکمهٔ پسندِ همان ردیف.
+// Update one word row in place without rebuilding the entire 552-row list:
+// update that row's bookmark marker and like button.
 function paintRowLikeBtn(btn, word) {
     btn.classList.toggle('active', isLiked(word));
     btn.innerHTML = HEART_SVG + (likeCount(word) ? '<span class="like-count">' + faNum(likeCount(word)) + '</span>' : '');
@@ -218,8 +218,8 @@ function updateRowUi(word) {
     if (likeBtn) paintRowLikeBtn(likeBtn, word);
 }
 
-// رنگ‌کردن موضعیِ دکمه‌های پسندِ همهٔ ردیف‌های نمایان (مثلاً وقتی شمارهای
-// همگانی دیرتر از رندر فهرست می‌رسند) — بدون بازسازی ردیف‌ها.
+// Update like-button states in all visible rows (for example, when shared counts
+// arrive after the list has rendered), without rebuilding the rows.
 function updateAllRowLikeUis() {
     document.querySelectorAll('.dict-row').forEach((row) => {
         const word = currentWords && currentWords[parseInt(row.dataset.index, 10)];
@@ -238,11 +238,11 @@ function paintFavBtn(btn, word) {
 }
 
 
-// ===== پسندها (لایک‌ها) =====
-// مانند نشان‌شده‌ها: برای مهمان در localStorage می‌ماند و با ورود یکی می‌شود.
-// شمار همگانی از GET /api/likes خوانده می‌شود؛ پسند کاربر واردشده با
-// POST /api/likes ثبت می‌شود (همان‌جا شمار همگانی و فهرست کاربر به‌روز می‌شود)
-// و با PUT /api/auth/profile (فیلد likes) نیز همگام می‌شود.
+// ===== Likes =====
+// Like bookmarks, guest likes stay in localStorage and are merged after sign-in.
+// Shared counts are read from GET /api/likes; a signed-in user's like is recorded
+// with POST /api/likes (which also updates the shared count and the user's list)
+// and is also synchronized through the likes field in PUT /api/auth/profile.
 let likes = loadLocalLikes();
 let likeCounts = {};
 
@@ -276,7 +276,7 @@ async function loadLikeCounts() {
             likeCounts = data.counts;
             updateAllRowLikeUis();
         }
-    } catch (e) { /* بدون شمار همگانی ادامه می‌دهیم؛ شمارها صفر می‌مانند */ }
+    } catch (e) { /* Continue without shared counts; counts remain zero. */ }
 }
 
 async function syncLikes() {
@@ -287,12 +287,12 @@ async function syncLikes() {
             method: 'PUT',
             body: JSON.stringify({ displayName: currentUser.displayName, favorites, likes })
         });
-    } catch (e) { /* نسخهٔ محلی نگه داشته شد */ }
+    } catch (e) { /* Keep the local copy. */ }
 }
 
 const HEART_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>';
 
-// پیام «نشست تمام شده» برای پسند فقط یک بار نشان داده می‌شود
+// Show the "session expired" message for likes only once.
 let sessionExpiredNotified = false;
 
 function askToLoginForLike() {
@@ -319,8 +319,8 @@ async function toggleLike(word) {
             body: JSON.stringify({ ar: word.arabic, liked: likedNow })
         });
         if (res.status === 401) {
-            // نشست منقضی شده است: خروج نرم تا کاربر «واردشده» نماند و
-            // مودال ورود با هر کلیک روی قلب از نو باز نشود؛ پیام فقط یک بار.
+            // The session expired: sign out gracefully so the user is not left appearing signed in,
+            // and do not reopen the login modal on every heart tap; show the message only once.
             currentUser = null;
             updateAccountUi();
             if (!sessionExpiredNotified) {
@@ -337,7 +337,7 @@ async function toggleLike(word) {
             }
             refreshLikeUi(word);
         }
-    } catch (e) { /* پسند محلی نگه داشته شد و با ورود بعدی همگام می‌شود */ }
+    } catch (e) { /* Keep the local like and synchronize it after the next sign-in. */ }
 }
 
 function refreshLikeUi(word) {
@@ -356,9 +356,9 @@ function paintLikeBtn(btn, word) {
         (count ? '<span class="like-count">' + faNum(count) + '</span>' : '');
 }
 
-// ===== دسته‌بندی‌ها =====
-// داده از categories.json در ریشه (کپیِ android/assets/db/categories.json):
-// { "cats": { "health": ["واژهٔ عربی", ...], ... } } — کلید، واژهٔ عربی است.
+// ===== Categories =====
+// Data comes from the root categories.json (a copy of android/assets/db/categories.json):
+// { "cats": { "health": ["Arabic headword", ...], ... } } — each key is an Arabic headword.
 const CATEGORY_TITLES = {
     health: 'پزشکی و تندرستی',
     work: 'پیشه و کار',
@@ -376,7 +376,7 @@ const CATEGORY_TITLES = {
 };
 const CATEGORY_ORDER = ['health', 'work', 'money', 'edu', 'lang', 'home', 'nature', 'faith', 'state', 'mind', 'time', 'travel'];
 
-let categoryMap = null; // Map: واژهٔ عربی (و شکل نرمال‌شده‌اش) ← Set از کلید دسته‌ها
+let categoryMap = null; // Map: Arabic headword (and its normalized form) to a Set of category keys
 let activeCategory = 'all';
 let currentQuery = '';
 
@@ -397,7 +397,7 @@ async function loadCategories() {
         });
         categoryMap = map;
     } catch (e) {
-        categoryMap = null; /* اگر نیامد، فقط چیپ «همه» می‌ماند */
+        categoryMap = null; /* If unavailable, only the "All" chip remains. */
     }
     renderCategoryChips();
     renderCurrent();
@@ -439,14 +439,14 @@ function renderCategoryChips() {
     });
 }
 
-// رندر فهرست جاری با حفظ وضعیت جستجو و فیلتر دسته‌بندی
+// Render the current list while preserving the search query and category filter.
 function renderCurrent() {
     const base = currentQuery.trim() ? searchDictionary(currentQuery) : dictionary;
     const title = currentQuery.trim() ? 'نتیجه‌های جستجو' : 'پرکاربردترین واژگان فارسی';
     renderList(filterByCategory(base), title);
 }
 
-// بازرندر فهرست فعلی (پس از تغییر نشان/پسند/نشست) با حفظ جای پیمایش
+// Re-render the current list after bookmark, like, or session changes while preserving scroll position.
 function refreshListUi() {
     const listEl = document.getElementById('dictList');
     if (!listEl || !currentWords) return;
@@ -458,8 +458,8 @@ function refreshListUi() {
 }
 
 
-// ===== رندر فهرست واژه‌ها =====
-// سلسله‌مراتب برنامه: برابر فارسی پررنگ و درشت، واژهٔ عربی کوچک و کم‌رنگ.
+// ===== Render dictionary entries =====
+// UI hierarchy: the Persian equivalent is larger and bolder; the Arabic headword is smaller and muted.
 function meaningsHtml(meanings, mainClass) {
     if (!meanings || meanings.length === 0) return '';
     const parts = meanings.map((m, i) =>
@@ -484,8 +484,8 @@ function renderList(words, title) {
         return;
     }
 
-    // انیمیشن ورود ردیف‌ها فقط برای نخستین رندر؛ رندرهای بعدی (جستجو،
-    // پالایه) نباید با هر کلید از نو چشمک بزنند.
+    // Animate row entry only on the initial render; subsequent renders (search,
+    // filtering) must not flash the rows on every keystroke.
     const intro = !renderList._introPlayed;
     renderList._introPlayed = true;
 
@@ -515,9 +515,9 @@ function renderList(words, title) {
     updateListMask();
 }
 
-// محو لبه‌های فهرست فقط وقتی معنا دارد: محوِ بالا پس از اسکرول و
-// محوِ پایین وقتی هنوز ادامه‌ای هست؛ در سکونِ بالای فهرست، ردیف اول
-// نباید نیمه‌محو دیده شود.
+// Edge fades are useful only when needed: fade the top edge after scrolling and
+// the bottom edge while more content remains. At the top of a stationary list, the first row
+// must remain fully visible.
 function updateListMask() {
     const wrap = document.querySelector('.dict-list-wrap');
     if (!wrap) return;
@@ -530,7 +530,7 @@ function initListMask() {
     if (wrap) wrap.addEventListener('scroll', updateListMask, { passive: true });
 }
 
-// ===== مودال‌ها =====
+// ===== Modals =====
 function showModal(id) {
     const m = document.getElementById(id);
     if (!m) return;
@@ -580,7 +580,7 @@ function closeModal() {
     hideModal('wordModal');
 }
 
-// ===== عملکرد جستجو =====
+// ===== Search behavior =====
 function performSearch() {
     const searchBox = document.getElementById('searchBox');
     currentQuery = searchBox ? searchBox.value : '';
@@ -589,7 +589,7 @@ function performSearch() {
     if (wrap) wrap.scrollTop = 0;
 }
 
-// ===== حساب کاربری =====
+// ===== User account =====
 function showMsg(id, text, ok) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -623,33 +623,33 @@ function updateAccountUi() {
     }
 }
 
-// بازیابی نشست هنگام بارگذاری (کوکی نشست با credentials خوانده می‌شود)
+// Restore the session on load (the session cookie is read with credentials).
 async function loadSession() {
     try {
         const { res, data } = await api('/api/auth/me');
         if (res.ok && data && data.user) {
             currentUser = { username: data.user.username, displayName: data.user.displayName, email: data.user.email || null, emailVerified: data.user.emailVerified === true, passwordSetupRequired: data.user.passwordSetupRequired === true };
             const serverFavs = Array.isArray(data.user.favorites) ? data.user.favorites : [];
-            // یکی‌کردن نشان‌شده‌های سرور با نسخهٔ محلی تا چیزی از دست نرود
+            // Merge server bookmarks with the local copy so no entries are lost.
             favorites = [...new Set([...serverFavs, ...favorites])];
             saveLocalFavorites();
             const serverLikes = Array.isArray(data.user.likes) ? data.user.likes : [];
             const guestLikes = likes.filter((w) => !serverLikes.includes(w));
             likes = [...new Set([...serverLikes, ...likes])];
             saveLocalLikes();
-            // پسندهای مهمان که سرور ندارد با POST ثبت می‌شوند تا شمار همگانی هم درست شود؛
-            // سپس فهرست نهایی با PUT همگام می‌شود.
+            // Register guest likes missing from the server with POST so shared counts remain accurate;
+            // then synchronize the final list with PUT.
             for (const ar of guestLikes) {
                 try {
                     await api('/api/likes', {
                         method: 'POST',
                         body: JSON.stringify({ ar, liked: true })
                     });
-                } catch (e) { /* همگام‌سازی بعدی دوباره تلاش می‌شود */ }
+                } catch (e) { /* Retry during the next synchronization. */ }
             }
-            // اگر مجموعهٔ یکی‌شده با سرور فرق دارد، پروفایل PUT شود؛
-            // پیش‌تر فقط وقتی مهمان پسند داشت این اتفاق می‌افتاد و
-            // نشان‌شده‌های تنها هرگز به سرور نمی‌رسیدند.
+            // If the merged set differs from the server, update the profile with PUT;
+            // previously this happened only when a guest had likes,
+            // so bookmark-only changes never reached the server.
             const mergedDiffers =
                 favorites.length !== serverFavs.length ||
                 favorites.some((w) => !serverFavs.includes(w)) ||
@@ -661,12 +661,12 @@ async function loadSession() {
             if (guestLikes.length) {
                 loadLikeCounts();
             }
-            // باگ ب: پس از یکی‌کردن نشست، فهرست جاری باید تازه رندر شود تا
-            // نشان‌ها و پسندها بدون رندر بعدی دیده شوند (با حفظ وضعیت جستجو).
+            // Bug B: after merging the session, re-render the current list so
+            // bookmarks and likes appear immediately, while preserving the search state.
             if (dictionary.length) renderCurrent();
             else refreshListUi();
         }
-    } catch (e) { /* بدون نشست ادامه می‌دهیم */ }
+    } catch (e) { /* Continue without a session. */ }
     updateAccountUi();
 }
 
@@ -674,7 +674,7 @@ function afterAuth(user) {
     currentUser = { username: user.username, displayName: user.displayName, email: user.email || null, emailVerified: user.emailVerified === true, passwordSetupRequired: user.passwordSetupRequired === true };
     sessionExpiredNotified = false;
     updateAccountUi();
-    // نشان‌شده‌های حساب را تازه می‌خوانیم و با محلی یکی می‌کنیم
+    // Reload the account bookmarks and merge them with the local copy.
     loadSession();
 }
 
@@ -881,11 +881,11 @@ async function doRegister(e) {
 async function doLogout() {
     try {
         await api('/api/auth/logout', { method: 'POST' });
-    } catch (e) { /* حتی با خطای شبکه، از دید کاربر خارج می‌شویم */ }
+    } catch (e) { /* Sign the user out even if a network error occurs. */ }
     currentUser = null;
-    // دادهٔ حساب روی این دستگاه نباید بماند: نه در حافظه و نه در
-    // localStorage؛ وگرنه قلب‌ها و نشان‌های حساب دیده می‌شوند و با
-    // ورود حساب بعدی به آن حساب یکی می‌شوند.
+    // Account data must not remain on this device, either in memory or in
+    // localStorage; otherwise, the account's likes and bookmarks could remain visible and
+    // be merged into the next account that signs in.
     favorites = [];
     likes = [];
     try {
@@ -1054,7 +1054,7 @@ function initAuth() {
     });
 }
 
-// ===== پیدا شدن نرم بخش‌ها هنگام پیمایش =====
+// ===== Reveal sections smoothly while scrolling =====
 function initReveal() {
     const items = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -1072,7 +1072,7 @@ function initReveal() {
     items.forEach((el) => io.observe(el));
 }
 
-// ===== برجسته‌کردن پیوند بخش جاری در ناوبری =====
+// ===== Highlight the current section link in the navigation =====
 function initNavSpy() {
     const links = document.querySelectorAll('.nav-link');
     if (!links.length || !('IntersectionObserver' in window)) return;
@@ -1093,8 +1093,8 @@ function initNavSpy() {
     });
 }
 
-// ===== یافتن تازه‌ترین APK از انتشارهای گیت‌هاب =====
-// در صورت خطا، دکمه‌ها همان پیوند صفحهٔ انتشارها را نگه می‌دارند.
+// ===== Find the latest APK from GitHub releases =====
+// If this fails, the buttons retain their links to the releases page.
 async function resolveLatestApk() {
     try {
         const res = await fetchWithTimeout('https://api.github.com/repos/AliAsgharPZ/Souren/releases/latest', null, 10000);
@@ -1114,11 +1114,11 @@ async function resolveLatestApk() {
             if (footerVersion) footerVersion.textContent = 'نسخهٔ کنونی اندروید: ' + ver;
         }
     } catch (e) {
-        /* پیوند جایگزین (صفحهٔ انتشارها) سر جایش می‌ماند */
+        /* Keep the fallback link to the releases page in place. */
     }
 }
 
-// ===== رویدادها =====
+// ===== Event handlers =====
 document.addEventListener('DOMContentLoaded', function () {
     window.__sourenBooted = true;
     initReveal();
@@ -1126,8 +1126,8 @@ document.addEventListener('DOMContentLoaded', function () {
     initAuth();
     initListMask();
 
-    // شنونده‌ها مستقل از بارگذاری داده وصل می‌شوند تا تایپ در باکس
-    // جستجو از همان لحظهٔ نخست کار کند، نه پس از آمدن دیکشنری.
+    // Attach listeners independently of data loading so typing in the
+    // search box works immediately rather than waiting for the dictionary.
     const searchBox = document.getElementById('searchBox');
     const searchBtn = document.getElementById('searchBtn');
 
@@ -1160,7 +1160,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // بارگذاری داده‌ها؛ هرکدام هر وقت رسیدند، نمای خود را تازه می‌کنند.
+    // Load data; each view refreshes as soon as its data becomes available.
     renderCategoryChips();
     resolveLatestApk();
     loadSession();
