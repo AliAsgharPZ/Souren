@@ -153,9 +153,10 @@ Future<T?> showSpringBottomSheet<T>({
 PageRoute<T> _softRoute<T>(Widget page) =>
     MaterialPageRoute<T>(builder: (_) => page);
 
-/// Radius at 90% of the maximum possible roundness for a supplied
-/// diameter (half the diameter is the maximum radius).
-double capR(double maximumDiameter) => maximumDiameter * 0.45;
+/// Capsule roundness (round 3): 90% of the maximum — the radius is
+/// 45% of the capsule's height, so a capsule is almost a pill but
+/// keeps a whisper of its corners.
+double capR(double height) => height * 0.45;
 
 /// Clips a card to exactly 90% of its maximum possible corner roundness.
 class _NinetyPercentRoundClipper extends CustomClipper<Path> {
@@ -551,6 +552,7 @@ class _LevelProgressionStripState extends State<_LevelProgressionStrip> {
     );
   }
 }
+
 
 /// Compatibility wrapper for the shared continuous collapsing header.
 class ScrollAwarePageShell extends StatelessWidget {
@@ -1165,9 +1167,9 @@ class _DetailSheetState extends State<DetailSheet> {
       isScrollControlled: true,
                       useSafeArea: true,
                       backgroundColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
+                      shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(capR(58)),
+                          top: Radius.circular(26),
                         ),
                       ),
                       builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: widget.card)))),
@@ -1292,74 +1294,22 @@ class ShareCardImage extends StatelessWidget {
           if (card.isProfile) ...[
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: pal.cardC,
-                borderRadius: BorderRadius.circular(capR(52)),
-                border: Border.all(color: pal.div),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: card.profileAvatarColor ?? pal.pillC,
-                          borderRadius: BorderRadius.circular(capR(46)),
-                        ),
-                        child: Icon(
-                          card.profileAvatarIcon ?? LucideIcons.user,
-                          color: pal.ink,
-                          size: 24,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(LucideIcons.sparkles, color: pal.accent, size: 19),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    card.title,
-                    style: TextStyle(
-                      color: pal.ink,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    card.profileLevel ?? 'سطح آغازین',
-                    style: TextStyle(color: pal.muted, fontSize: 12),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Icon(LucideIcons.award, color: pal.accent, size: 19),
-                      const SizedBox(width: 8),
-                      Text(
-                        faNum(card.profileScore ?? 0),
-                        style: TextStyle(
-                          color: pal.ink,
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(width: 7),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Text(
-                          'امتیاز',
-                          style: TextStyle(color: pal.muted, fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(52))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(width: 48, height: 48, decoration: BoxDecoration(color: card.profileAvatarColor ?? pal.bg.withValues(alpha: .16), borderRadius: BorderRadius.circular(capR(48)), border: Border.all(color: pal.bg.withValues(alpha: .35))), child: Icon(card.profileAvatarIcon ?? LucideIcons.user, color: pal.bg, size: 25)),
+                  const Spacer(),
+                  Icon(LucideIcons.sparkles, color: pal.bg.withValues(alpha: .8), size: 20),
+                ]),
+                const SizedBox(height: 18),
+                Text(card.title, style: TextStyle(color: pal.bg, fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(card.profileLevel ?? 'سطح آغازین', style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 13)),
+                const SizedBox(height: 16),
+                Text(faNum(card.profileScore ?? 0), style: TextStyle(color: pal.bg, fontSize: 38, fontWeight: FontWeight.w800)),
+                Text('امتیاز کل', style: TextStyle(color: pal.bg.withValues(alpha: .78), fontSize: 12)),
+              ]),
             ),
             const SizedBox(height: 16),
           ] else
@@ -1474,8 +1424,8 @@ class _ShareSheetState extends State<_ShareSheet> {
       final text = buildShareText(widget.card);
       Uint8List? png;
       if (_format != ShareFormat.text) {
-        // The scrollable preview is laid out before capture.
-        await WidgetsBinding.instance.endOfFrame;
+        // Let the preview paint once before capturing it.
+        await Future.delayed(const Duration(milliseconds: 60));
         png = await _capturePng();
       }
       final name = 'souren-${DateTime.now().millisecondsSinceEpoch}.png';
@@ -1496,7 +1446,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         case (ShareFormat.image, ShareAction.save):
           ok = png != null && await ShareService.saveImage(png, name);
         case (ShareFormat.image, ShareAction.copy):
-          // The platform clipboard does not accept image data; save the PNG.
+          // Images cannot go on the clipboard: save to the gallery.
           ok = png != null && await ShareService.saveImage(png, name);
         case (ShareFormat.textAndImage, ShareAction.share):
           ok =
@@ -1514,12 +1464,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         title: ok ? 'انجام شد' : 'ناموفق',
         message: ok ? _doneMessage(action) : 'انجام نشد؛ دوباره تلاش کنید',
       );
-      if (ok) Navigator.of(context).pop();
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('انجام نشد؛ دوباره تلاش کنید')),
-      );
+      if (ok) Navigator.pop(context);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1964,7 +1909,7 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
           Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 24)),
         ]),
         const SizedBox(height: 14),
-        ClipRRect(borderRadius: BorderRadius.circular(capR(7)), child: LinearProgressIndicator(value: progress.clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
+        ClipRRect(borderRadius: BorderRadius.circular(capR(18)), child: LinearProgressIndicator(value: progress.clamp(0.0, 1.0).toDouble(), minHeight: 7, backgroundColor: pal.div, color: pal.sel)),
         const SizedBox(height: 12),
         Expanded(child: SingleChildScrollView(child: Column(children: [
           if (phase == 0)
@@ -2674,11 +2619,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   double _indWidth = 0;
   String query = '';
   int _homeCollection = 0; // words, proverbs, poets, books
-  bool _homeCollectionMenuOpen = false;
   Future<List<Map<String, dynamic>>>? _homePoets;
   Future<List<Map<String, dynamic>>>? _homePoems;
   Future<List<Map<String, dynamic>>>? _homeBooks;
   Future<List<Map<String, dynamic>>>? _savedBookCatalog;
+  int _metricIndex = 0;
   int _likedFilter = 0; // words, proverbs, poems, books, roots
   int _favoritesFilter = 0; // words, proverbs, poems, books, roots
   final ValueNotifier<int> _savedFilterDirection = ValueNotifier<int>(1);
@@ -3679,31 +3624,13 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Expanded(
-                            child: Padding(
-                              // Keep the list just a little shorter than the action column;
-                              // in search mode let it use the full screen height.
-                              padding: EdgeInsets.only(bottom: _searchFocused ? 0 : 5),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _homeCollectionHeader(),
-                                  const SizedBox(height: 6),
-                                  Expanded(
-                                    child: AnimatedSwitcher(
-                                    duration: Motion.slow,
-                                    switchInCurve: Motion.curve,
-                                    switchOutCurve: Motion.snappy,
-                                    transitionBuilder: enterTransition,
-                                    child: KeyedSubtree(
-                                      key: ValueKey('home-$_homeCollection-$_searchFocused'),
-                                      child: _homeCollectionView(d, results),
-                                    ),
-                                  ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          Icon(section.$1, size: 25, color: index == 0 ? pal.accent : pal.ink),
+                          const SizedBox(height: 10),
+                          Text(
+                            section.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: pal.ink, fontSize: 14, fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -3712,129 +3639,13 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: pal.muted, fontSize: 10.5, height: 1.45),
                           ),
-                          AnimatedContainer(
-                            duration: Motion.slow,
-                            curve: Motion.spring,
-                            width: _searchFocused ? 0 : 124,
-                            child: ClipRect(
-                                child: AnimatedSlide(
-                                  offset: _searchFocused ? const Offset(-0.22, 0) : Offset.zero,
-                                  duration: Motion.slow,
-                                  curve: Motion.interactive,
-                                  child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.topCenter,
-                                  child: SizedBox(
-                                    width: 124,
-                                    child: Column(
-                                      children: [
-                                        _sidePill(
-                                          'گنجینهٔ واژه‌ها',
-                                          () => _open(
-                                            LexiconPage(
-                                              dict: d,
-                                              onTapEntry: _showEntry,
-                                            ),
-                                          ),
-                                        ),
-                                        _sidePill(
-                                          'درست‌نویسی',
-                                          () => _open(CorrectorPage(dict: d)),
-                                        ),
-                                        _sidePill(
-                                          'پندواژه',
-                                          () => _open(_pandvazhePage(d)),
-                                        ),
-                                        _sidePill(
-                                          'واژه‌های تازه',
-                                          () => _open(_freshPage(d)),
-                                        ),
-                                        _sidePill(
-                                          'واژهٔ روز',
-                                          () => _pushPage(_dailyPage(d)),
-                                        ),
-                                        _sidePill(
-                                          'کتابخانهٔ شعر',
-                                          () => _open(_ganjoorPage(d)),
-                                        ),
-                                        _sidePill(
-                                          'ریشه‌شناسی',
-                                          () => _open(EtymologyPage(
-                                            dict: d,
-                                            liked: liked,
-                                            favorites: favorites,
-                                            onToggleLike: _toggleLike,
-                                            onToggleBookmark: _toggleFav,
-                                          )),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        SizedBox(
-                                          height: 118,
-                                          child: _homeMetrics(d),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
                         ],
                       ),
                     ),
                   ),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: logoBottom,
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: SourenLogo(
-                      width: 112,
-                      animate: false,
-                      color: pal.sel,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: searchTop,
-                left: 0,
-                right: 0,
-                child: _searchCapsule(),
-              ),
-              Positioned(
-                top: 20,
-                right: 0,
-                child: AnimatedSwitcher(
-                  duration: Motion.fast,
-                  transitionBuilder: (child, anim) => SlideTransition(
-                    position: Tween<Offset>(begin: const Offset(0.24, 0), end: Offset.zero)
-                        .animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
-                    child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.86, end: 1).animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
-                      child: child,
-                    ),
-                  ),
-                  child: _searchFocused
-                      ? IconButton(
-                          key: const ValueKey('back'),
-                          icon: Icon(
-                            LucideIcons.arrowLeft,
-                            color: pal.ink,
-                            size: 24,
-                          ),
-                          onPressed: () => _searchFocus.unfocus(),
-                        )
-                      : const SizedBox.shrink(key: ValueKey('none')),
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -3881,100 +3692,141 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       Symbols.menu_book_rounded,
       Symbols.format_quote_rounded,
     ];
-    return Pressable(
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        backgroundColor: Colors.transparent,
-        sheetAnimationStyle: const AnimationStyle(
-          curve: Motion.bouncy,
-          reverseCurve: Motion.snappy,
-          duration: Motion.slow,
-          reverseDuration: Motion.base,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Pressable(
+          onTap: () => setState(
+            () => _homeCollectionMenuOpen = !_homeCollectionMenuOpen,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Expanded(
+                  child: Text(
+                    labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: pal.ink,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                AnimatedRotation(
+                  turns: _homeCollectionMenuOpen ? 0.5 : 0,
+                  duration: Motion.base,
+                  curve: Motion.spring,
+                  child: Icon(
+                    Symbols.expand_more_rounded,
+                    size: 20,
+                    color: pal.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
-          radius: capR(56),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < labels.length; i++)
-                    Pressable(
-                      onTap: () {
-                        setState(() {
-                          _homeCollection = i;
-                          if (i == 2) {
-                            _homePoets = _loadHomePoets();
-                          } else if (i == 3) {
-                            _homeBooks = GanjoorData.bookCatalog();
-                          }
-                        });
-                        Navigator.of(sheetContext).pop();
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(minHeight: 52),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: i == _homeCollection ? pal.pillC : Colors.transparent,
-                          borderRadius: BorderRadius.circular(capR(52)),
-                        ),
-                        child: Row(
-                          textDirection: TextDirection.rtl,
-                          children: [
-                            Icon(icons[i], size: 20, color: i == _homeCollection ? pal.sel : pal.muted),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                labels[i],
-                                textDirection: TextDirection.rtl,
-                                textAlign: TextAlign.right,
-                                style: TextStyle(
-                                  color: i == _homeCollection ? pal.ink : pal.muted,
-                                  fontSize: 14,
-                                  fontWeight: i == _homeCollection ? FontWeight.w800 : FontWeight.w500,
+        ClipRect(
+          child: AnimatedSize(
+            duration: Motion.slow,
+            curve: Motion.spring,
+            alignment: Alignment.topCenter,
+            child: _homeCollectionMenuOpen
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 6),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: pal.cardC,
+                        borderRadius: BorderRadius.circular(capR(54)),
+                        border: Border.all(color: pal.div),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < labels.length; i++)
+                            Pressable(
+                              onTap: () {
+                                setState(() {
+                                  _homeCollection = i;
+                                  _homeCollectionMenuOpen = false;
+                                  if (i == 2) {
+                                    _homePoets = _loadHomePoets();
+                                  } else if (i == 3) {
+                                    _homeBooks = GanjoorData.bookCatalog();
+                                  }
+                                });
+                              },
+                              child: AnimatedContainer(
+                                duration: Motion.base,
+                                curve: Motion.spring,
+                                width: double.infinity,
+                                height: 48,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i == _homeCollection
+                                      ? pal.pillC
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    capR(46),
+                                  ),
+                                ),
+                                child: Row(
+                                  textDirection: TextDirection.rtl,
+                                  children: [
+                                    Icon(
+                                      icons[i],
+                                      size: 19,
+                                      color: i == _homeCollection
+                                          ? pal.sel
+                                          : pal.muted,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        labels[i],
+                                        textDirection: TextDirection.rtl,
+                                        textAlign: TextAlign.right,
+                                        style: TextStyle(
+                                          color: i == _homeCollection
+                                              ? pal.ink
+                                              : pal.muted,
+                                          fontSize: 13.5,
+                                          fontWeight: i == _homeCollection
+                                              ? FontWeight.w800
+                                              : FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    if (i == _homeCollection) ...[
+                                      const SizedBox(width: 8),
+                                      Icon(
+                                        Symbols.check_rounded,
+                                        size: 18,
+                                        color: pal.sel,
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                             ),
-                            if (i == _homeCollection) ...[
-                              const SizedBox(width: 8),
-                              Icon(Symbols.check_rounded, size: 18, color: pal.sel),
-                            ],
-                          ],
-                        ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
+                  )
+                : const SizedBox(width: double.infinity),
           ),
-        ))),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        child: Row(
-          textDirection: TextDirection.rtl,
-          children: [
-            Expanded(
-              child: Text(
-                labels[_homeCollection.clamp(0, labels.length - 1).toInt()],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: TextStyle(color: pal.ink, fontSize: 14.5, fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Icon(Symbols.expand_more_rounded, size: 20, color: pal.muted),
-          ],
         ),
-      ),
-      ),
+      ],
     );
   }
 
@@ -4150,7 +4002,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       return _homeEntityList(_homeBooks ??= GanjoorData.bookCatalog(), poets: false);
     }
     final future = _homePoems ??= query.isEmpty
-        ? GanjoorData.searchPoemsForTerms(['\u0639\u0634\u0642', '\u062f\u0644', '\u0632\u0646\u062f\u06af\u06cc'])
+        ? GanjoorData.searchPoemsForTerms(['عشق', 'دل', 'زندگی'])
         : GanjoorData.searchPoems(query);
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: future,
@@ -4243,8 +4095,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             'پندواژه‌ای را جستجو کنید',
             'نام شاعری را جستجو کنید',
             'نام کتابی را جستجو کنید',
-            'عنوان شعر یا نام شاعر را جستجو کنید',
-          ][_homeCollection.clamp(0, 4).toInt()],
+          ][ _homeCollection.clamp(0, 3).toInt()],
           hintStyle: TextStyle(color: pal.muted, fontSize: 14.5),
           prefixIcon: Transform.translate(
             offset: const Offset(-4, 0),
@@ -4622,8 +4473,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
@@ -4670,8 +4521,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(62))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
@@ -4721,8 +4572,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
@@ -5206,76 +5057,15 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   );
 
   Widget _sectionsPage(Dictionary d) {
-    final interactiveTiles = <(IconData, String, VoidCallback)>[
+    final tiles = <(IconData, String, VoidCallback)>[
+      (LucideIcons.alignLeft, 'نیم‌فاصله', () => _open(const NimeFaselePage())),
       (LucideIcons.award, 'یادگیری من', () => _pushPage(_learningPage())),
-    ];
-    final utilityTiles = <(IconData, String, VoidCallback)>[
-      (
-        LucideIcons.alignLeft,
-        'نیم‌فاصله',
-        () => _open(const NimeFaselePage()),
-      ),
       (
         LucideIcons.keyboard,
         'صفحه‌کلید سورن',
         () => _open(const KeyboardGuidePage()),
       ),
-      (
-        LucideIcons.info,
-        'دربارهٔ سورن',
-        () => _open(const AboutSourenPage()),
-      ),
-      (
-        LucideIcons.circleHelp,
-        'راهنمای استفاده',
-        () => _open(const UsageGuidePage()),
-      ),
     ];
-
-    Widget tile(
-      (IconData, String, VoidCallback) item,
-      double width,
-      double height,
-      int index, {
-      bool compact = false,
-    }) {
-      return SizedBox(
-        width: width,
-        height: height,
-        child: Enter(
-          index: index,
-          child: Pressable(
-            onTap: item.$3,
-            child: Container(
-              decoration: BoxDecoration(
-                color: pal.pillC,
-                borderRadius: BorderRadius.circular(capR(compact ? width : height)),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 8, vertical: 6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(item.$1, size: compact ? 21 : 32, color: pal.ink),
-                  SizedBox(height: compact ? 5 : 11),
-                  Text(
-                    item.$2,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: compact ? 10.5 : 15,
-                      height: 1.25,
-                      color: pal.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return _pageShell(
       'بخش‌ها',
       edgeFade(
@@ -5284,24 +5074,29 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final tileWidth = (constraints.maxWidth - 14) / 2;
-                    final tileHeight = tileWidth / 2.0;
-                    return Enter(
-                      index: 0,
-                      child: Pressable(
-                        onTap: () => _pushPage(_categoriesPage(d)),
-                        child: Container(
-                          height: tileHeight,
+                child: Enter(
+                  index: 0,
+                  child: Pressable(
+                    onTap: () => _pushPage(_categoriesPage(d)),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Same height as the grid tiles: tile width is
+                        // (row - 14 spacing) / 2, height = width / 1.25.
+                        final tileH = ((constraints.maxWidth - 14) / 2) / 1.25;
+                        return Container(
+                          height: tileH,
                           decoration: BoxDecoration(
                             color: pal.pillC,
-                            borderRadius: BorderRadius.circular(capR(tileHeight)),
+                            borderRadius: BorderRadius.circular(capR(54)),
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: 22),
                           child: Row(
                             children: [
-                              Icon(LucideIcons.grid3x3, size: 36, color: pal.ink),
+                              Icon(
+                                LucideIcons.grid3x3,
+                                size: 36,
+                                color: pal.ink,
+                              ),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
@@ -5319,64 +5114,61 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                                     const SizedBox(height: 5),
                                     Text(
                                       'واژه‌ها بر پایهٔ زمینه و پیشه — ${faNum(catOrder.length)} دسته',
-                                      style: TextStyle(fontSize: 12.5, color: pal.muted),
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: pal.muted,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                              Icon(LucideIcons.chevronLeft, size: 17, color: pal.muted),
+                              Icon(
+                                LucideIcons.chevronLeft,
+                                size: 17,
+                                color: pal.muted,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24 + kNavClearance),
+              sliver: SliverGrid.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: 1.25,
+                children: [
+                  for (var i = 0; i < tiles.length; i++)
+                    Enter(
+                      index: i + 1,
+                      child: Pressable(
+                        onTap: tiles[i].$3,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: pal.pillC,
+                            borderRadius: BorderRadius.circular(capR(54)),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(tiles[i].$1, size: 32, color: pal.ink),
+                              const SizedBox(height: 11),
+                              Text(
+                                tiles[i].$2,
+                                style: const TextStyle(fontSize: 15),
+                              ),
                             ],
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = (constraints.maxWidth - 14) / 2;
-                    final height = width / 2.0;
-                    return Wrap(
-                      spacing: 14,
-                      runSpacing: 14,
-                      children: [
-                        for (var i = 0; i < interactiveTiles.length; i++)
-                          tile(interactiveTiles[i], width, height, i + 1),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24 + kNavClearance),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    const spacing = 8.0;
-                    final width = (constraints.maxWidth - spacing * 3) / 4;
-                    final height = width * 1.12;
-                    return Wrap(
-                      spacing: spacing,
-                      runSpacing: spacing,
-                      children: [
-                        for (var i = 0; i < utilityTiles.length; i++)
-                          tile(
-                            utilityTiles[i],
-                            width,
-                            height,
-                            interactiveTiles.length + i + 1,
-                            compact: true,
-                          ),
-                      ],
-                    );
-                  },
-                ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -5500,39 +5292,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 22),
-              Pressable(
-                onTap: () => _showEntry(e),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 52),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: pal.pillC,
-                    borderRadius: BorderRadius.circular(capR(52)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'دیدن واژه',
-                        style: TextStyle(
-                          color: pal.ink,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      Icon(
-                        LucideIcons.arrowLeft,
-                        size: 17,
-                        color: pal.accent,
-                      ),
-                    ],
-                  ),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: pal.div),
                 ),
+                onPressed: () => _showEntry(e),
+                child: const Text('دیدن واژه'),
               ),
             ],
           ),
@@ -5594,39 +5359,16 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     ),
                   ),
                 const SizedBox(height: 18),
-                Pressable(
-                  onTap: () async {
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: pal.div),
+                  ),
+                  onPressed: () async {
                     final f = await SharedFiles.file('learned.json');
                     if (await f.exists()) await f.delete();
                     setState(() {});
                   },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: pal.pillC,
-                      borderRadius: BorderRadius.circular(capR(48)),
-                      border: Border.all(color: pal.div.withValues(alpha: .7)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(LucideIcons.trash2, size: 17, color: pal.accent),
-                        const SizedBox(width: 9),
-                        Text(
-                          'پاک‌کردن آموخته‌ها',
-                          style: TextStyle(
-                            color: pal.ink,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: const Text('پاک‌کردن آموخته‌ها'),
                 ),
               ],
             ),
@@ -5652,7 +5394,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     ),
     'hundred': (LucideIcons.star, 'باشگاه صدتایی‌ها', 'به ۱۰۰ امتیاز برسید'),
     'collector': (LucideIcons.archive, 'گنجینه‌دار', '۲۵ واژه نشان کنید'),
-    'fiftyBookmarks': (LucideIcons.archive, 'گنجینه‌دار بزرگ', '۵۰ واژه را نشان کنید'),
   };
 
   /// One badge tile: full-width row cell, earned = filled with a
@@ -5716,6 +5457,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final next = nextLevelAt(score);
     final levelIndex = levelThresholds.lastIndexWhere((t) => score >= t.$1);
     final currentLevel = levelThresholds[levelIndex];
+    final previousLevel = levelIndex > 0 ? levelThresholds[levelIndex - 1] : null;
+    final followingLevel = levelIndex + 1 < levelThresholds.length
+        ? levelThresholds[levelIndex + 1]
+        : null;
     final earnedBadges = badgeIds.where((id) => badgeEarned(
       id,
       loggedIn: false,
@@ -5758,17 +5503,20 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 28 + kNavClearance),
           children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                // Match the height of one tile in the sections grid.
-                final tileHeight = ((constraints.maxWidth - 14) / 2) / 2.0;
-                return Container(
-                  height: tileHeight,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  decoration: BoxDecoration(
-                    color: pal.cardC,
-                    borderRadius: BorderRadius.circular(capR(tileHeight)),
-                    border: Border.all(color: pal.div),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: pal.cardC,
+                borderRadius: BorderRadius.circular(capR(48)),
+                border: Border.all(color: pal.div),
+              ),
+              child: Row(children: [
+                Pressable(
+                  onTap: () => _open(_arioAvatarPicker()),
+                  child: CircleAvatar(
+                    radius: 34,
+                    backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                    child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -5825,60 +5573,67 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               ]),
             ),
             const SizedBox(height: 14),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final squareHeight = (constraints.maxWidth - 14) / 2 / 2.0;
-                return Container(
-                  height: squareHeight * 2,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: pal.sel,
-                    borderRadius: BorderRadius.circular(capR(48)),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: pal.sel,
+                borderRadius: BorderRadius.circular(capR(52)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('امتیاز کل', style: TextStyle(fontSize: 13, color: pal.bg.withValues(alpha: .82))),
+                  Text(currentLevel.$2, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.bg)),
+                ]),
+                const SizedBox(height: 6),
+                AnimatedValue(
+                  value: score.toDouble(),
+                  builder: (v) => Text(faNum(v.round()), style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: pal.bg)),
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(capR(18)),
+                  child: AnimatedValue(
+                    value: progress,
+                    builder: (v) => LinearProgressIndicator(
+                      value: v,
+                      minHeight: 8,
+                      backgroundColor: pal.bg.withValues(alpha: .22),
+                      color: pal.bg,
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                        Text('امتیاز کل', style: TextStyle(fontSize: 13, color: pal.bg.withValues(alpha: .82))),
-                        Text(currentLevel.$2, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.bg)),
-                      ]),
-                      AnimatedValue(
-                        value: score.toDouble(),
-                        builder: (v) => Text(faNum(v.round()), style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: pal.bg)),
-                      ),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(capR(18)),
-                        child: AnimatedValue(
-                          value: progress,
-                          builder: (v) => LinearProgressIndicator(
-                            value: v,
-                            minHeight: 8,
-                            backgroundColor: pal.bg.withValues(alpha: .22),
-                            color: pal.bg,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        next == null ? 'به بالاترین سطح رسیده‌اید' : '${faNum(next - score)} امتیاز تا سطح بعد',
-                        style: TextStyle(fontSize: 11.5, color: pal.bg.withValues(alpha: .82)),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  next == null ? 'به بالاترین سطح رسیده‌اید' : '${faNum(next - score)} امتیاز تا سطح بعد',
+                  style: TextStyle(fontSize: 11.5, color: pal.bg.withValues(alpha: .82)),
+                ),
+              ]),
             ),
             const SizedBox(height: 12),
             _LevelProgressionStrip(
               levels: levelThresholds,
               currentIndex: levelIndex,
             ),
+            const SizedBox(height: 12),
+            Row(children: [
+              _levelInfoTile('سطح قبلی', previousLevel),
+              const SizedBox(width: 8),
+              _levelInfoTile('سطح فعلی', currentLevel, active: true),
+              const SizedBox(width: 8),
+              _levelInfoTile('سطح بعدی', followingLevel),
+            ]),
+            const SizedBox(height: 18),
+            Row(children: [
+              Expanded(child: _profileMetric('نشان‌های سورن', earnedBadges, badgeIds.length)),
+              const SizedBox(width: 10),
+              Expanded(child: _profileMetric('دستاوردهای آریو', earnedArioAchievements, ArioGamificationState.achievements.length)),
+            ]),
             const SizedBox(height: 18),
             Text('رکوردهای شخصی', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: pal.ink)),
             const SizedBox(height: 9),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 7),
-              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(180))),
+              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
               child: Column(children: [
                 _statRow('بهترین زنجیره آریو', arioGame.bestStreak),
                 _statRow('رکورد زنجیرهٔ پاسخ درست', arioBestStreak),
@@ -5924,7 +5679,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             const SizedBox(height: 9),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 7),
-              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(180))),
+              decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
               child: Column(children: [
                 _statRow('واژه‌های نشان‌شده', favorites.length),
                 _statRow('واژه‌های پسندیده', liked.length),
@@ -5952,18 +5707,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 64),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  backgroundColor: pal.cardC,
-                  foregroundColor: pal.ink,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(capR(64)),
-                    side: BorderSide(color: pal.div),
-                  ),
-                ),
-                icon: Icon(Symbols.share_rounded, size: 19, color: pal.accent),
+                icon: const Icon(Symbols.share_rounded, size: 19),
                 label: const Text('ساخت کارت نمایه'),
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
@@ -5974,14 +5718,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         reverseDuration: Motion.base,
       ),
       isScrollControlled: true,
-                  useSafeArea: true,
-                  backgroundColor: pal.bg,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(capR(56)),
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
+                  backgroundColor: Colors.transparent,
                   builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)))),
                 ),
               ),
@@ -6304,7 +6041,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 child: LinearProgressIndicator(
                   value: ganjoorPackTotal > 0 ? ganjoorPackReceived / ganjoorPackTotal : null,
                   minHeight: 6,
-                  borderRadius: BorderRadius.circular(capR(6)),
+                  borderRadius: BorderRadius.circular(capR(12)),
                 ),
               ),
             ListTile(
@@ -6843,7 +6580,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             Text('${faNum(arioCompletedLessons.length)} / ${faNum(count)}', style: TextStyle(color: pal.muted, fontSize: 12)),
           ]),
           const SizedBox(height: 9),
-          ClipRRect(borderRadius: BorderRadius.circular(capR(8)), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
+          ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: FilledButton(
             onPressed: count == 0 ? null : () => _openArioLesson(d, current),
@@ -6913,7 +6650,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     ]);
   }
 
-  Widget _arioAction(String title, String subtitle, IconData icon, VoidCallback onTap, {double radiusHeight = 46}) => Padding(
+  Color get _arioCosmeticAccent => arioGame.colorTheme == 'sunrise' ? const Color(0xFFD98245) : pal.sel;
 
   String _arioLevelName(int points) {
     final thresholds = <int>[0, 100, 250, 500, 1000, 2000];
@@ -8551,11 +8288,7 @@ class _LexiconPageState extends State<LexiconPage> {
               builder: (context, c) {
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => _railAt(
-                    d.localPosition.dy,
-                    c.maxHeight,
-                    animate: true,
-                  ),
+                  onTapDown: (d) => _railAt(d.localPosition.dy, c.maxHeight),
                   onVerticalDragStart: (d) =>
                       _railAt(d.localPosition.dy, c.maxHeight),
                   onVerticalDragUpdate: (d) =>
@@ -8643,7 +8376,7 @@ class _LexiconPageState extends State<LexiconPage> {
                                 ),
                                 const SizedBox(width: 8),
                                 Icon(
-                                  LucideIcons.chevronRight,
+                                  LucideIcons.chevronLeft,
                                   size: 13,
                                   color: pal.muted,
                                 ),
@@ -9292,8 +9025,8 @@ class _PandvazhePageState extends State<PandvazhePage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
@@ -9360,36 +9093,37 @@ class _PandvazhePageState extends State<PandvazhePage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  widget.proverbs[i].$1,
-                                  textAlign: TextAlign.right,
-                                  textDirection: TextDirection.rtl,
-                                  style: TextStyle(
-                                    color: pal.ink,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 19,
+                              Row(
+                                textDirection: TextDirection.rtl,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      widget.proverbs[i].$1,
+                                      textAlign: TextAlign.right,
+                                      textDirection: TextDirection.rtl,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 19,
+                                      ),
+                                    ),
                                   ),
+                                  _actions(widget.proverbs[i].$1),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                widget.proverbs[i].$2,
+                                textAlign: TextAlign.right,
+                                textDirection: TextDirection.rtl,
+                                style: const TextStyle(
+                                  color: Color(0xFF5C5546),
+                                  height: 1.9,
+                                  fontSize: 15,
                                 ),
                               ),
-                              _actions(widget.proverbs[i].$1),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              widget.proverbs[i].$2,
-                              textAlign: TextAlign.start,
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                color: pal.muted,
-                                height: 1.9,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -9693,15 +9427,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(sheetContext).height * .92,
         ),
-      ),
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .9,
-        minChildSize: .55,
-        maxChildSize: .96,
-        builder: (context, scrollController) => SingleChildScrollView(
-          controller: scrollController,
-          physics: const ClampingScrollPhysics(),
+        child: SingleChildScrollView(
           child: DetailSheet(
             card: ShareCardData(
               title: row.word,
@@ -9759,43 +9485,34 @@ class _EtymologyPageState extends State<EtymologyPage> {
                 ),
                 ),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '${faNum(matches.length)} واژهٔ فارسی',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(color: pal.muted, fontSize: 12),
-                    ),
-                  ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${faNum(matches.length)} واژهٔ فارسی',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(color: pal.muted, fontSize: 12),
                 ),
               ),
-              if (matches.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Text(
-                        'واژه‌ای در برابرهای فارسی پیدا نشد.',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(color: pal.muted, height: 1.8),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, i) {
-                        final row = matches[i];
-                        return Column(
-                          children: [
-                            Enter(
+              const SizedBox(height: 4),
+              Expanded(
+                child: matches.isEmpty
+                    ? Center(
+                        child: Text(
+                          'واژه‌ای در برابرهای فارسی پیدا نشد.',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: pal.muted, height: 1.8),
+                        ),
+                      )
+                    : edgeFade(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.only(top: 4, bottom: 24),
+                          itemCount: matches.length,
+                          separatorBuilder: (_, __) =>
+                              Divider(height: 1, color: pal.div),
+                          itemBuilder: (_, i) {
+                            final row = matches[i];
+                            return Enter(
                               index: i,
                               child: Pressable(
                                 onTap: () => _showLexeme(row),
@@ -9805,8 +9522,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
                                     horizontal: 4,
                                   ),
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
                                         row.word,
@@ -9833,16 +9549,11 @@ class _EtymologyPageState extends State<EtymologyPage> {
                                   ),
                                 ),
                               ),
-                            ),
-                            if (i < matches.length - 1)
-                              Divider(height: 1, color: pal.div),
-                          ],
-                        );
-                      },
-                      childCount: matches.length,
-                    ),
-                  ),
-                ),
+                            );
+                          },
+                        ),
+                      ),
+              ),
             ],
           ),
         ),
@@ -10588,14 +10299,7 @@ class _GanjoorPageState extends State<GanjoorPage> {
                     for (var i = 0; i < 2; i++)
                       Expanded(
                         child: Pressable(
-                          onTap: () {
-                            if (_filter == i) return;
-                            _collectionPager.animateToPage(
-                              i,
-                              duration: Motion.base,
-                              curve: Motion.spring,
-                            );
-                          },
+                          onTap: () => setState(() => _filter = i),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 11),
                             child: Text(
@@ -10676,39 +10380,49 @@ class _GanjoorPageState extends State<GanjoorPage> {
                                 const <Map<String, dynamic>>[])
                             .where((b) => _matches(b, _query))
                             .toList();
-                        return PageView(
-                          controller: _collectionPager,
-                          onPageChanged: (page) {
-                            if (_filter != page) setState(() => _filter = page);
-                          },
-                          children: [
-                            _collectionPage(
-                              title: 'شاعران',
-                              rows: poets,
-                              emptyLabel: 'شاعری پیدا نشد',
-                              icon: LucideIcons.user,
-                              titleOf: (row) => _value(row, [
-                                'Nickname', 'nickname', 'Name', 'name',
-                              ]),
-                              subtitleOf: (row) => _value(row, [
-                                'Bio', 'bio', 'Period', 'period',
-                              ]),
-                              onOpen: _openPoet,
+                        final showingPoets = _filter == 0;
+                        final visibleCount = showingPoets ? poets.length : books.length;
+                        if (visibleCount == 0) {
+                          return Center(
+                            child: Text(
+                              showingPoets ? 'شاعری پیدا نشد' : 'کتابی پیدا نشد',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: pal.muted),
                             ),
-                            _collectionPage(
-                              title: 'کتاب‌ها و مجموعه‌ها',
-                              rows: books,
-                              emptyLabel: 'کتابی پیدا نشد',
-                              icon: LucideIcons.notebookPen,
-                              titleOf: (row) => _value(row, [
-                                'Title', 'title', 'Name', 'name',
-                              ]),
-                              subtitleOf: (row) => _value(row, [
-                                'PoetName', 'PoetNickname', 'poetName',
-                              ]),
-                              onOpen: _openBook,
-                            ),
-                          ],
+                          );
+                        }
+                        return edgeFade(
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(18, 0, 18, 30),
+                            children: [
+                              if (showingPoets)
+                                _section(
+                                  'شاعران',
+                                  poets,
+                                  LucideIcons.user,
+                                  (p) => _value(p, [
+                                    'Nickname', 'nickname', 'Name', 'name',
+                                  ]),
+                                  (p) => _value(p, [
+                                    'Bio', 'bio', 'Period', 'period',
+                                  ]),
+                                  _openPoet,
+                                )
+                              else
+                                _section(
+                                  'کتاب‌ها و مجموعه‌ها',
+                                  books,
+                                  LucideIcons.notebookPen,
+                                  (b) => _value(b, [
+                                    'Title', 'title', 'Name', 'name',
+                                  ]),
+                                  (b) => _value(b, [
+                                    'PoetName', 'PoetNickname', 'poetName',
+                                  ]),
+                                  _openBook,
+                                ),
+                            ],
+                          ),
                         );
                       },
                     );
@@ -11135,8 +10849,8 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(capR(58))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
         radius: capR(56),
@@ -11488,6 +11202,94 @@ class KeyboardGuidePage extends StatelessWidget {
               '• صفحه‌کلید از انتخاب‌های شما روی همین دستگاه یاد می‌گیرد.\n\n'
               'برای فعال‌کردن: نخست از دکمهٔ زیر تنظیمات صفحه‌کلید را باز کنید و «صفحه‌کلید سورن» را روشن کنید، سپس آن را به‌عنوان صفحه‌کلید کنونی برگزینید.',
               style: TextStyle(height: 2, fontSize: 15),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Short product overview for Souren, presented in the app's native page style.
+class AboutSourenPage extends StatelessWidget {
+  const AboutSourenPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return subScaffold(
+      'دربارهٔ سورن',
+      edgeFade(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'سورن یک ابزار فارسی برای واژه‌یابی، درست‌نویسی و نوشتن روان‌تر است؛ '
+              'واژه‌نامهٔ عربی به فارسی و کیبورد فارسیِ آن در کنار هم قرار گرفته‌اند '
+              'تا هنگام خواندن و نوشتن، کمتر بین ابزارهای مختلف جابه‌جا شوید.',
+              style: TextStyle(color: pal.ink, height: 1.95, fontSize: 15),
+              textAlign: TextAlign.right,
+            ),
+            const SizedBox(height: 18),
+            _sourenInfoCard(
+              LucideIcons.fileText,
+              'واژه‌نامه',
+              'برای جست‌وجوی واژه‌ها و دیدن معنی‌ها، ریشه‌ها و محتوای واژگانی.',
+            ),
+            _sourenInfoCard(
+              LucideIcons.keyboard,
+              'کیبورد فارسی',
+              'برای تایپ فارسی با رعایت نیم‌فاصله، نشانه‌گذاری و اصلاح‌های نوشتاری.',
+            ),
+            _sourenInfoCard(
+              LucideIcons.database,
+              'همراهِ روزمره',
+              'بخش‌های اصلی برنامه روی دستگاه در دسترس‌اند و برای استفادهٔ معمول به حساب کاربری نیاز ندارند.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// In-app overview of the main Souren workflows.
+class UsageGuidePage extends StatelessWidget {
+  const UsageGuidePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const steps = <(String, String)>[
+      (
+        'پیدا کردن معنی واژه',
+        'از صفحهٔ اصلی وارد جست‌وجو شوید، واژهٔ موردنظر را بنویسید و نتیجه را باز کنید تا معنی و اطلاعات واژه را ببینید.',
+      ),
+      (
+        'مرور بخش‌ها',
+        'در بخش‌ها می‌توانید گنجینهٔ واژه‌ها، درست‌نویسی، پندواژه‌ها، ریشه‌شناسی، واژه‌های تازه و کتابخانهٔ شعر را باز کنید.',
+      ),
+      (
+        'استفاده از کیبورد سورن',
+        'از بخش «کیبورد سورن» راهنمای چیدمان را بخوانید؛ سپس تنظیمات کیبورد اندروید را باز کنید، سورن را فعال کنید و آن را به‌عنوان کیبورد جاری برگزینید.',
+      ),
+      (
+        'تنظیم تجربهٔ نوشتن',
+        'در پیکربندی می‌توانید قابلیت‌های نوشتاری و رفتار کیبورد را مطابق نیازتان تنظیم کنید.',
+      ),
+      (
+        'ذخیره و بازگشت',
+        'واژه‌ها و محتواهای دلخواه را با نشانک یا پسندیدن نگه دارید و بعداً از بخش‌های مربوط به آن‌ها دوباره باز کنید.',
+      ),
+    ];
+
+    return subScaffold(
+      'راهنمای استفاده',
+      edgeFade(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'برای شروع، یکی از مسیرهای زیر را دنبال کنید. هر بخش از صفحهٔ اصلی قابل دسترسی است.',
+              style: TextStyle(color: pal.muted, height: 1.8),
             ),
             const SizedBox(height: 14),
             for (var i = 0; i < steps.length; i++)
