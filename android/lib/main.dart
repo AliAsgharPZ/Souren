@@ -5935,7 +5935,7 @@ class _ShellState extends State<Shell> {
     required int index,
     required bool isCompleted,
     required bool isCurrent,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
   }) {
     final borderColor = isCurrent ? pal.accent : pal.div;
     return Pressable(
