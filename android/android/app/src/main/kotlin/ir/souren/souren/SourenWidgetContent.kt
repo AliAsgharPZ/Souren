@@ -164,8 +164,8 @@ internal object SourenWidgetContent {
                 )
             }
             "quick_challenge" -> SourenWidgetCopy(
-                "فعالیت ویژه",
                 "نبرد شبح",
+                "۳۰ ثانیه رقابت با رکورد قبلی",
                 "بهترین امتیاز امروز: ${n(if (isToday(values)) values.number("battleBestToday") else 0)}",
                 "شروع نبرد ۳۰ ثانیه‌ای",
                 action = "quick_challenge",
