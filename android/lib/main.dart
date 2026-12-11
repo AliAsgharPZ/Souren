@@ -1681,7 +1681,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 color: foreground,
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
