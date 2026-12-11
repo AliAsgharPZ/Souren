@@ -353,6 +353,132 @@ class _ScrollFadeState extends State<ScrollFade> {
   }
 }
 
+/// Horizontal progression through every Souren level. The current level is
+/// brought into view on entry; edge masks hint that more levels continue both ways.
+class _LevelProgressionStrip extends StatefulWidget {
+  final List<(int, String)> levels;
+  final int currentIndex;
+
+  const _LevelProgressionStrip({
+    required this.levels,
+    required this.currentIndex,
+  });
+
+  @override
+  State<_LevelProgressionStrip> createState() => _LevelProgressionStripState();
+}
+
+class _LevelProgressionStripState extends State<_LevelProgressionStrip> {
+  final ScrollController _controller = ScrollController();
+  final GlobalKey _currentCardKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final currentContext = _currentCardKey.currentContext;
+      if (!mounted || currentContext == null) return;
+      Scrollable.ensureVisible(
+        currentContext,
+        alignment: .5,
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeOutBack,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 100,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Color(0x22FFFFFF),
+            Color(0xFFFFFFFF),
+            Color(0xFFFFFFFF),
+            Color(0x22FFFFFF),
+          ],
+          stops: [0, .13, .87, 1],
+        ).createShader(rect),
+        child: SingleChildScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var index = 0; index < widget.levels.length; index++)
+                Padding(
+                  padding: EdgeInsets.only(left: index == 0 ? 0 : 9),
+                  child: Builder(builder: (context) {
+                    final level = widget.levels[index];
+                    final active = index == widget.currentIndex;
+                    return Container(
+                      key: active ? _currentCardKey : null,
+                      width: 132,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: active ? pal.pillC : pal.cardC,
+                        borderRadius: BorderRadius.circular(capR(82)),
+                        border: Border.all(
+                          color: active ? pal.accent : pal.div.withValues(alpha: .7),
+                          width: active ? 1.6 : 1,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            active ? 'سطح فعلی' : 'سطح ${faNum(index + 1)}',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: active ? pal.accent : pal.muted,
+                              fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            level.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: pal.ink,
+                              fontWeight: active ? FontWeight.w900 : FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${faNum(level.$1)} امتیاز',
+                            style: TextStyle(fontSize: 9.5, color: pal.faint),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Shared page scaffold: its header retracts on downward scroll and returns
 /// on upward scroll, with a short threshold to prevent direction jitter.
 class ScrollAwarePageShell extends StatefulWidget {
@@ -4926,10 +5052,6 @@ class _ShellState extends State<Shell> {
     final next = nextLevelAt(score);
     final levelIndex = levelThresholds.lastIndexWhere((t) => score >= t.$1);
     final currentLevel = levelThresholds[levelIndex];
-    final previousLevel = levelIndex > 0 ? levelThresholds[levelIndex - 1] : null;
-    final followingLevel = levelIndex + 1 < levelThresholds.length
-        ? levelThresholds[levelIndex + 1]
-        : null;
     final earnedBadges = badgeIds.where((id) => badgeEarned(
       id,
       loggedIn: false,
@@ -5062,13 +5184,10 @@ class _ShellState extends State<Shell> {
               },
             ),
             const SizedBox(height: 12),
-            Row(children: [
-              _levelInfoTile('سطح قبلی', previousLevel),
-              const SizedBox(width: 8),
-              _levelInfoTile('سطح فعلی', currentLevel, active: true),
-              const SizedBox(width: 8),
-              _levelInfoTile('سطح بعدی', followingLevel),
-            ]),
+            _LevelProgressionStrip(
+              levels: levelThresholds,
+              currentIndex: levelIndex,
+            ),
             const SizedBox(height: 18),
             Row(children: [
               Expanded(child: _profileMetric('نشان‌های سورن', earnedBadges, badgeIds.length)),
@@ -5192,44 +5311,6 @@ class _ShellState extends State<Shell> {
       Text('$label · ${faNum(total)}', style: TextStyle(color: pal.muted, fontSize: 10.5)),
     ]),
   );
-
-  Widget _levelInfoTile(
-    String label,
-    (int, String)? level, {
-    bool active = false,
-  }) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-        decoration: BoxDecoration(
-          color: active ? pal.pillC : Colors.transparent,
-          borderRadius: BorderRadius.circular(capR(42)),
-          border: Border.all(color: active ? pal.div : pal.div.withValues(alpha: .5)),
-        ),
-        child: Column(
-          children: [
-            Text(label, style: TextStyle(fontSize: 10.5, color: pal.muted)),
-            const SizedBox(height: 5),
-            Text(
-              level?.$2 ?? '—',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                color: active ? pal.ink : pal.muted,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              level == null ? '—' : '${faNum(level.$1)} امتیاز',
-              style: TextStyle(fontSize: 9.5, color: pal.faint),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _statRow(String label, int value, {bool last = false}) {
     return Padding(
