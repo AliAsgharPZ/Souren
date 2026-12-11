@@ -33,6 +33,32 @@ open class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
             .setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/device")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "bottomDisplayCornerRadiusDp" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            val insets = window.decorView.rootWindowInsets
+                            val left = insets?.getRoundedCorner(
+                                android.view.RoundedCorner.POSITION_BOTTOM_LEFT
+                            )?.radius ?: 0
+                            val right = insets?.getRoundedCorner(
+                                android.view.RoundedCorner.POSITION_BOTTOM_RIGHT
+                            )?.radius ?: 0
+                            val radiusPx = maxOf(left, right)
+                            if (radiusPx > 0) {
+                                result.success(radiusPx / resources.displayMetrics.density)
+                            } else {
+                                result.success(null)
+                            }
+                        } else {
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
                 when (call.method) {
                     "secureRead" -> {
                         val key = call.argument<String>("key")
