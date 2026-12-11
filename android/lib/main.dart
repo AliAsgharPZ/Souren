@@ -8482,22 +8482,30 @@ class _GanjoorPageState extends State<GanjoorPage> {
             borderRadius: BorderRadius.circular(capR(52)),
             border: Border.all(color: pal.div.withValues(alpha: .7)),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Row(
+            textDirection: TextDirection.rtl,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(icon, color: pal.sel, size: 16),
-              const SizedBox(height: 5),
-              Text(title, textAlign: TextAlign.right, maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: pal.ink, fontSize: 10.5,
-                      fontWeight: FontWeight.w700)),
-              if (subtitle.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(subtitle, textAlign: TextAlign.right, maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: pal.muted, fontSize: 9)),
-              ],
+              const SizedBox(width: 5),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(title, textAlign: TextAlign.right, maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: pal.ink, fontSize: 10.5,
+                            fontWeight: FontWeight.w700)),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(subtitle, textAlign: TextAlign.right, maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: pal.muted, fontSize: 9)),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
