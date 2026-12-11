@@ -2375,7 +2375,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       if (mounted) setState(() => _searchFocused = _searchFocus.hasFocus);
     });
     _energyTicker = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (!mounted) return;
+      if (!mounted || dict == null) return;
       final previous = arioGame.energy;
       arioGame.refreshEnergy();
       if (arioGame.energy != previous) {
