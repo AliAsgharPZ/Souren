@@ -5985,11 +5985,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     if (current != null) await _refreshWidgetSnapshot(current);
   }
 
-  void _showArioReward(String title, int pointsBefore, int coinsBefore) {
+  void _showArioReward(String title, int pointsBefore, int coinsBefore, {bool levelUp = false}) {
     final earnedPoints = arioGame.points - pointsBefore;
     final earnedCoins = arioGame.coins - coinsBefore;
     if (earnedPoints <= 0 && earnedCoins <= 0) return;
-    AppHaptics.reward();
+    if (levelUp) { AppHaptics.levelUp(); } else { AppHaptics.reward(); }
     showTopBanner(context, title: title, message: '+${faNum(earnedPoints)} امتیاز · +${faNum(earnedCoins)} سکه');
   }
 
@@ -6676,7 +6676,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         await _saveArioProgress();
       },
       onComplete: () async {
-        AppHaptics.levelUp();
         final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
         setState(() {
           arioCompletedLessons.add(lesson);
@@ -6686,7 +6685,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           arioGame.awardLesson(noMistakes: lessonNoMistakes);
           arioGame.refreshAchievements(knownWords: arioKnownWords.length, completedLessons: arioCompletedLessons.length);
         });
-        _showArioReward('پاداش درس', pointsBefore, coinsBefore);
+        _showArioReward('پاداش درس', pointsBefore, coinsBefore, levelUp: true);
         await _saveArioProgress();
       },
     ));
@@ -6731,7 +6730,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   }
 
   Future<void> _completeArioWritingLesson(String lessonId, Set<String> reviewed, Set<String> missed) async {
-    AppHaptics.levelUp();
     final pointsBefore = arioGame.points, coinsBefore = arioGame.coins;
     setState(() {
       arioCompletedWritingLessons.add(lessonId);
@@ -6755,7 +6753,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         }
       }
     });
-    _showArioReward('پاداش درس', pointsBefore, coinsBefore);
+    _showArioReward('پاداش درس', pointsBefore, coinsBefore, levelUp: true);
     await _saveArioProgress();
   }
 
