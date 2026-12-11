@@ -2572,7 +2572,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
 
     void showSessionPersistenceNotice(Map<String, dynamic> result) {
       if (result['sessionPersistenceFailed'] == true && mounted) {
-        ScaffoldMessenger.of(this.context).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('ورود انجام شد، اما ذخیرهٔ امن نشست روی این دستگاه ناموفق بود؛ ممکن است پس از بستن برنامه دوباره به ورود نیاز داشته باشید.')),
         );
       }
