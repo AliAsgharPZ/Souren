@@ -6518,8 +6518,8 @@ class _ShellState extends State<Shell> {
           );
         }),
         const SizedBox(height: 12),
-        _arioAction('آموزش شعر', 'یادگیری بیت‌ها، معنی و آرایه‌های ادبی از داده‌های گنجور', LucideIcons.bookOpen, () => _openArioPoetryTeaching(d)),
-        _arioAction('آموزش پندواژه', 'یادگیری مفهوم و کاربرد پندواژه‌های فارسی', LucideIcons.quote, _openArioProverbTeaching),
+        _arioAction('آموزش شعر', 'یادگیری بیت‌ها، معنی و آرایه‌های ادبی از داده‌های گنجور', LucideIcons.notebookPen, () => _openArioPoetryTeaching(d)),
+        _arioAction('آموزش پندواژه', 'یادگیری مفهوم و کاربرد پندواژه‌های فارسی', LucideIcons.messageSquare, _openArioProverbTeaching),
         const SizedBox(height: 10),
         _arioAction('تمرین آزاد واژگان', 'تمرین ده‌پرسشی در جهت دلخواه یا حالت دوطرفه', LucideIcons.repeat, () => _openArioLabQuiz(d)),
         _arioAction('مرور هوشمند', '${faNum(dueReviewCount)} واژه سررسیدشده · زمان‌بندی فاصله‌دار', LucideIcons.clock, () => _openArioLabReview(d)),
@@ -7508,10 +7508,10 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                               Expanded(child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
+                                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
                                   if (poet.isNotEmpty) ...[
                                     const SizedBox(height: 4),
-                                    Text(poet, style: TextStyle(color: pal.muted, fontSize: 11.5)),
+                                    Text(poet, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pal.muted, fontSize: 11.5)),
                                   ],
                                 ],
                               )),
@@ -7641,12 +7641,14 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
                       child: Container(
                         key: ValueKey('proverb-$_index-$_finished-$empty'),
                         width: double.infinity,
+                        height: 240,
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
                           color: pal.cardC,
-                          borderRadius: BorderRadius.circular(capR(190)),
+                          borderRadius: BorderRadius.circular(capR(240)),
                         ),
-                        child: empty
+                        child: SingleChildScrollView(
+                          child: empty
                             ? Text('دادهٔ پندواژه در دسترس نیست.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8))
                             : _finished
                                 ? Column(
@@ -7677,6 +7679,8 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
                                       ],
                                     ],
                                   ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
