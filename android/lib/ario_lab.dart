@@ -1,9 +1,74 @@
 import 'dart:math' as math;
+import 'package:flutter/physics.dart';
+import 'lucide.dart';
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
 
 typedef ArioLabRatedCallback = Future<void> Function(String wordId, ArioReviewRating rating);
+
+class ArioLabBackAction extends StatefulWidget {
+  final Color color;
+  const ArioLabBackAction({super.key, required this.color});
+
+  @override
+  State<ArioLabBackAction> createState() => _ArioLabBackActionState();
+}
+
+class _ArioLabBackActionState extends State<ArioLabBackAction>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scale = AnimationController(
+    vsync: this,
+    lowerBound: .92,
+    upperBound: 1.02,
+    value: 1,
+  );
+
+  void _springTo(double target) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _scale.value = 1;
+      return;
+    }
+    _scale.animateWith(SpringSimulation(
+      const SpringDescription(mass: 1, stiffness: 420, damping: 30),
+      _scale.value,
+      target,
+      _scale.velocity,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => _springTo(.95),
+    onTapUp: (_) => _springTo(1),
+    onTapCancel: () => _springTo(1),
+    onTap: () => Navigator.of(context).maybePop(),
+    child: Semantics(
+      button: true,
+      label: 'بازگشت',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: AnimatedBuilder(
+          animation: _scale,
+          builder: (context, child) => Transform.scale(
+            scale: MediaQuery.maybeOf(context)?.disableAnimations ?? false
+                ? 1
+                : _scale.value,
+            child: child,
+          ),
+          child: Icon(LucideIcons.arrowLeft, color: widget.color, size: 24),
+        ),
+      ),
+    ),
+  );
+}
 
 class ArioLabQuizPage extends StatefulWidget {
   final List<Entry> entries;
@@ -106,7 +171,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: Text(widget.title), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: Text(widget.title), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -226,7 +291,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('مرور هوشمند'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: const Text('مرور هوشمند'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -323,7 +388,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('فلش‌کارت واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: const Text('فلش‌کارت واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -412,7 +477,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('کاوشگر واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: const Text('کاوشگر واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: Column(children: [
             Padding(
