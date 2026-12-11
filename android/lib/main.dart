@@ -130,7 +130,7 @@ Future<T?> showSpringBottomSheet<T>({
     enableDrag: barrierDismissible,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.34),
-    sheetAnimationStyle: AnimationStyle(
+    sheetAnimationStyle: const AnimationStyle(
       curve: Motion.bouncy,
       reverseCurve: Motion.snappy,
       duration: Motion.slow,
@@ -972,7 +972,7 @@ class _DetailSheetState extends State<DetailSheet> {
                   onTap: () {
                     showModalBottomSheet<void>(
                       context: context,
-                      sheetAnimationStyle: AnimationStyle(
+                      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -3301,7 +3301,7 @@ class _ShellState extends State<Shell> {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
-        sheetAnimationStyle: AnimationStyle(
+        sheetAnimationStyle: const AnimationStyle(
           curve: Motion.bouncy,
           reverseCurve: Motion.snappy,
           duration: Motion.slow,
@@ -3982,7 +3982,7 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -4030,7 +4030,7 @@ class _ShellState extends State<Shell> {
     ];
     showModalBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -4081,7 +4081,7 @@ class _ShellState extends State<Shell> {
     );
     showModalBottomSheet(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -5173,7 +5173,7 @@ class _ShellState extends State<Shell> {
                 label: const Text('ساخت کارت نمایه'),
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
-                  sheetAnimationStyle: AnimationStyle(
+                  sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -6541,7 +6541,7 @@ class _ShellState extends State<Shell> {
   void _showDailyWordSheet(Dictionary d, Entry entry) {
     showModalBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -8296,7 +8296,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
         .toList();
     showModalBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -8688,7 +8688,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
     ];
     showModalBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
@@ -10043,7 +10043,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
     );
     showModalBottomSheet<void>(
       context: context,
-      sheetAnimationStyle: AnimationStyle(
+      sheetAnimationStyle: const AnimationStyle(
         curve: Motion.bouncy,
         reverseCurve: Motion.snappy,
         duration: Motion.slow,
