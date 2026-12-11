@@ -2335,7 +2335,7 @@ class _ShellState extends State<Shell> {
     final curriculum = await ArioCurriculum.load();
     final s = await SettingsStore.ensureLoaded();
     final cats = await Categories.load();
-    final loadedProverbs = widget.initialArioMode ? null : await Proverbs.load();
+    final loadedProverbs = await Proverbs.load();
     final fav = widget.initialArioMode ? null : await SharedFiles.readJson('favorites.json');
     final lk = widget.initialArioMode ? null : await SharedFiles.readJson('liked.json');
     final learned = widget.initialArioMode ? null : await SharedFiles.readJson('learned.json');
@@ -6010,6 +6010,33 @@ class _ShellState extends State<Shell> {
     )),
   );
 
+  void _openArioPoetryTeaching(Dictionary d) {
+    final available = d.entries.where((entry) => entry.hasFa).toList(growable: false);
+    final known = available.where((entry) => arioKnownWords.contains(entry.ar)).toList(growable: false);
+    final source = known.isNotEmpty ? known : available.take(12).toList(growable: false);
+    final terms = source.expand((entry) => entry.fa)
+        .map((term) => term.trim())
+        .where((term) => term.length > 1)
+        .toSet().take(3).toList(growable: false);
+    _open(ArioPoetryTeachingPage(
+      dictionary: d,
+      searchTerms: terms,
+      onPoemOpened: () => _recordArioActivity(lessons: 1),
+      onOpenEntry: _showEntry,
+    ));
+  }
+
+  void _openArioProverbTeaching() {
+    _open(ArioProverbTeachingPage(
+      proverbs: proverbs,
+      onFinished: (answers, known) => _recordArioActivity(
+        lessons: 1,
+        answers: answers,
+        correctAnswers: known,
+      ),
+    ));
+  }
+
   void _openArioLesson(Dictionary d, int lesson) {
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
     final stage = stages.firstWhere((item) => item.level == lesson + 1);
@@ -6491,7 +6518,8 @@ class _ShellState extends State<Shell> {
           );
         }),
         const SizedBox(height: 12),
-        _arioAction('کتابخانهٔ گنجور', 'شعر و متن ادبی برای خواندن و یادگیری', LucideIcons.notebookPen, () => _open(_ganjoorPage(d))),
+        _arioAction('آموزش شعر', 'یادگیری بیت‌ها، معنی و آرایه‌های ادبی از داده‌های گنجور', LucideIcons.bookOpen, () => _openArioPoetryTeaching(d)),
+        _arioAction('آموزش پندواژه', 'یادگیری مفهوم و کاربرد پندواژه‌های فارسی', LucideIcons.quote, _openArioProverbTeaching),
         const SizedBox(height: 10),
         _arioAction('تمرین آزاد واژگان', 'تمرین ده‌پرسشی در جهت دلخواه یا حالت دوطرفه', LucideIcons.repeat, () => _openArioLabQuiz(d)),
         _arioAction('مرور هوشمند', '${faNum(dueReviewCount)} واژه سررسیدشده · زمان‌بندی فاصله‌دار', LucideIcons.clock, () => _openArioLabReview(d)),
@@ -7376,6 +7404,318 @@ class _CorrectorPageState extends State<CorrectorPage> {
                     ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+
+// ================= آموزش ادبیات آریو =================
+
+class ArioPoetryTeachingPage extends StatelessWidget {
+  final Dictionary dictionary;
+  final List<String> searchTerms;
+  final VoidCallback onPoemOpened;
+  final ValueChanged<Entry> onOpenEntry;
+
+  const ArioPoetryTeachingPage({
+    super.key,
+    required this.dictionary,
+    required this.searchTerms,
+    required this.onPoemOpened,
+    required this.onOpenEntry,
+  });
+
+  void _openPoem(BuildContext context, Map<String, dynamic> poem) {
+    final full = (poem['FullUrl'] ?? poem['fullUrl'] ?? '')
+        .toString().replaceFirst(RegExp(r'^/'), '');
+    if (full.isEmpty) return;
+    onPoemOpened();
+    Navigator.of(context).push(_softRoute(GanjoorPoemPage(
+      title: poem['Title']?.toString() ?? poem['title']?.toString() ?? 'شعر',
+      path: 'poets/$full.json',
+      dictionary: dictionary,
+      onOpenEntry: onOpenEntry,
+    )));
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      backgroundColor: pal.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+              child: Row(children: [
+                Expanded(child: Text('آموزش شعر', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
+                Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              child: Text(
+                'شعرها را همراه با معنی بیت‌ها و آرایه‌های ثبت‌شده در پایگاه گنجور بخوان و بررسی کن.',
+                textAlign: TextAlign.right,
+                style: TextStyle(color: pal.muted, height: 1.8, fontSize: 12.5),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: GanjoorData.searchPoemsForTerms(searchTerms),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return Center(child: CircularProgressIndicator(color: pal.sel));
+                  }
+                  if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Text(
+                          'فعلاً شعری برای این واژه‌ها پیدا نشد. برای دریافت شعرها، اتصال به اینترنت یا بستهٔ آفلاین گنجور لازم است.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: pal.muted, height: 1.8),
+                        ),
+                      ),
+                    );
+                  }
+                  final poems = snapshot.data!;
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 28 + kNavClearance),
+                    itemCount: poems.length,
+                    itemBuilder: (context, index) {
+                      final poem = poems[index];
+                      final title = poem['Title']?.toString() ?? poem['title']?.toString() ?? 'شعر';
+                      final poet = poem['PoetName']?.toString() ??
+                          poem['PoetNickname']?.toString() ??
+                          poem['poetName']?.toString() ?? '';
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Pressable(
+                          onTap: () => _openPoem(context, poem),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 72),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: pal.cardC,
+                              borderRadius: BorderRadius.circular(capR(72)),
+                            ),
+                            child: Row(children: [
+                              Expanded(child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
+                                  if (poet.isNotEmpty) ...[
+                                    const SizedBox(height: 4),
+                                    Text(poet, style: TextStyle(color: pal.muted, fontSize: 11.5)),
+                                  ],
+                                ],
+                              )),
+                              Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+                            ]),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class ArioProverbTeachingPage extends StatefulWidget {
+  final List<(String, String)> proverbs;
+  final void Function(int answers, int known) onFinished;
+
+  const ArioProverbTeachingPage({
+    super.key,
+    required this.proverbs,
+    required this.onFinished,
+  });
+
+  @override
+  State<ArioProverbTeachingPage> createState() => _ArioProverbTeachingPageState();
+}
+
+class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
+  int _index = 0;
+  int _known = 0;
+  int _review = 0;
+  bool _revealed = false;
+  bool _finished = false;
+
+  void _answer(bool known) {
+    if (known) {
+      _known++;
+    } else {
+      _review++;
+    }
+    if (_index + 1 < widget.proverbs.length) {
+      setState(() {
+        _index++;
+        _revealed = false;
+      });
+    } else {
+      setState(() => _finished = true);
+      widget.onFinished(widget.proverbs.length, _known);
+    }
+  }
+
+  Widget _action(String label, VoidCallback onTap, {bool primary = false}) =>
+      Expanded(
+        child: SizedBox(
+          height: 52,
+          child: Pressable(
+            onTap: onTap,
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: primary ? pal.sel : pal.pillC,
+                borderRadius: BorderRadius.circular(capR(52)),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: primary ? pal.bg : pal.ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = widget.proverbs.isEmpty;
+    final current = empty ? ('', '') : widget.proverbs[_index];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: pal.bg,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
+            child: Column(
+              children: [
+                Row(children: [
+                  Expanded(child: Text('آموزش پندواژه', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
+                  Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
+                ]),
+                const SizedBox(height: 12),
+                if (!empty && !_finished)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(capR(8)),
+                    child: LinearProgressIndicator(
+                      value: (_index + 1) / widget.proverbs.length,
+                      minHeight: 6,
+                      backgroundColor: pal.div,
+                      color: pal.accent,
+                    ),
+                  ),
+                const SizedBox(height: 18),
+                Expanded(
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: Motion.base,
+                      switchInCurve: Motion.spring,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => SlideTransition(
+                        position: Tween<Offset>(begin: const Offset(.08, 0), end: Offset.zero).animate(animation),
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: .97, end: 1).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Container(
+                        key: ValueKey('proverb-$_index-$_finished-$empty'),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          color: pal.cardC,
+                          borderRadius: BorderRadius.circular(capR(190)),
+                        ),
+                        child: empty
+                            ? Text('دادهٔ پندواژه در دسترس نیست.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8))
+                            : _finished
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(LucideIcons.check, color: pal.sel, size: 32),
+                                      const SizedBox(height: 12),
+                                      Text('این دور به پایان رسید', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 17)),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '${faNum(_known)} پندواژه را بلدی و ${faNum(_review)} مورد را برای مرور گذاشتی.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(color: pal.muted, height: 1.8),
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('پندواژهٔ ${faNum(_index + 1)} از ${faNum(widget.proverbs.length)}', style: TextStyle(color: pal.muted, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                      const SizedBox(height: 18),
+                                      Text(current.$1, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: 20, height: 1.8, fontWeight: FontWeight.w800)),
+                                      if (_revealed) ...[
+                                        const SizedBox(height: 14),
+                                        Divider(color: pal.div),
+                                        const SizedBox(height: 10),
+                                        Text(current.$2, textAlign: TextAlign.center, style: TextStyle(color: pal.muted, fontSize: 14, height: 1.9)),
+                                      ],
+                                    ],
+                                  ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (empty || _finished)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: Pressable(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(52))),
+                        child: Text('بازگشت به کارگاه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  )
+                else if (!_revealed)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: Pressable(
+                      onTap: () => setState(() => _revealed = true),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(52))),
+                        child: Text('نمایش معنی', style: TextStyle(color: pal.bg, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  )
+                else
+                  Row(children: [
+                    _action('بلدم', () => _answer(true), primary: true),
+                    const SizedBox(width: 10),
+                    _action('نیاز به مرور', () => _answer(false)),
+                  ]),
+              ],
+            ),
+          ),
         ),
       ),
     );
