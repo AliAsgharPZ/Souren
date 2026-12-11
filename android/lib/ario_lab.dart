@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'lucide.dart';
@@ -103,14 +104,44 @@ class _ArioLabBackActionState extends State<ArioLabBackAction>
   );
 }
 
+class ArioWordAudioButton extends StatelessWidget {
+  final String wordId;
+  final bool enabled;
+  final Color color;
+  final double size;
+
+  const ArioWordAudioButton({
+    super.key,
+    required this.wordId,
+    required this.enabled,
+    required this.color,
+    this.size = 21,
+  });
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'پخش تلفظ واژه',
+    onPressed: enabled
+        ? () async {
+            await SharedFiles.playWordAudio(wordId);
+          }
+        : null,
+    icon: Icon(LucideIcons.volume2, color: enabled ? color : color.withValues(alpha: .35), size: size),
+    visualDensity: VisualDensity.compact,
+    padding: const EdgeInsets.all(6),
+    constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+  );
+}
+
 class ArioLabQuizPage extends StatefulWidget {
   final List<Entry> entries;
   final String title;
   final bool mixedChallenge;
+  final bool soundEnabled;
   final void Function(Entry entry, bool correct) onAnswered;
   final Future<void> Function(int answers, int correct, bool mixed) onFinished;
   final Color backgroundColor, cardColor, pillColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabQuizPage({super.key, required this.entries, required this.title, this.mixedChallenge = false, required this.onAnswered, required this.onFinished, required this.backgroundColor, required this.cardColor, required this.pillColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabQuizPage({super.key, required this.entries, required this.title, this.mixedChallenge = false, this.soundEnabled = true, required this.onAnswered, required this.onFinished, required this.backgroundColor, required this.cardColor, required this.pillColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabQuizPage> createState() => _ArioLabQuizPageState();
 }
@@ -119,7 +150,8 @@ class _ArioLabQuestion {
   final Entry entry;
   final String instruction, prompt, answer;
   final List<String> options;
-  const _ArioLabQuestion(this.entry, this.instruction, this.prompt, this.answer, this.options);
+  final bool listening;
+  const _ArioLabQuestion(this.entry, this.instruction, this.prompt, this.answer, this.options, {this.listening = false});
 }
 
 class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
@@ -128,15 +160,45 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   String? _selected;
   List<_ArioLabQuestion> _questions = [];
 
+  List<String>? _listeningChoices(String word) {
+    final value = word.trim();
+    if (value.isEmpty || !'سثص'.contains(value[0])) return null;
+    return ['س', 'ث', 'ص']
+        .map((letter) => '$letter${value.substring(1)}')
+        .toList(growable: false);
+  }
+
+  Future<void> _playQuestionAudio() async {
+    if (!widget.soundEnabled || _questions.isEmpty) return;
+    final question = _questions[_index];
+    if (question.listening) await SharedFiles.playWordAudio(question.entry.ar);
+  }
+
   void _start() {
-    final pool = widget.entries.where((e) => e.hasFa).toList()..shuffle(math.Random());
-    if (pool.length < 2) return;
+    final pool = widget.entries
+        .where((entry) =>
+            entry.hasFa && (_mode != 3 || _listeningChoices(entry.ar) != null))
+        .toList()
+      ..shuffle(math.Random());
+    if (pool.isEmpty || (_mode != 3 && pool.length < 2)) return;
     final random = math.Random();
     final count = math.min(widget.mixedChallenge ? 12 : 10, pool.length);
     final questions = <_ArioLabQuestion>[];
     for (var i = 0; i < count; i++) {
       var kind = widget.mixedChallenge ? i % 3 : (_mode == 2 ? i % 2 : _mode);
       final entry = pool[i];
+      if (kind == 3) {
+        final options = _listeningChoices(entry.ar)!..shuffle(random);
+        questions.add(_ArioLabQuestion(
+          entry,
+          'واژه را گوش کن و املای درست را انتخاب کن',
+          '',
+          entry.ar,
+          options,
+          listening: true,
+        ));
+        continue;
+      }
       if (kind == 2 && entry.concept.trim().isEmpty) kind = 1;
       final arabicAnswers = kind != 0;
       final instruction = kind == 0
@@ -164,6 +226,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
       _correct = 0;
       _selected = null;
     });
+    if (_mode == 3) unawaited(_playQuestionAudio());
   }
 
   void _answer(String choice) {
@@ -181,6 +244,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
     if (_selected == null) return;
     if (_index + 1 < _questions.length) {
       setState(() { _index++; _selected = null; });
+      if (_questions[_index].listening) unawaited(_playQuestionAudio());
       return;
     }
     setState(() => _finished = true);
@@ -199,7 +263,9 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
 
   @override
   Widget build(BuildContext context) {
-    final poolCount = widget.entries.where((e) => e.hasFa).length;
+    final poolCount = widget.entries
+        .where((entry) => entry.hasFa && (_mode != 3 || _listeningChoices(entry.ar) != null))
+        .length;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -219,6 +285,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                       _modeChip(0, 'عربی به فارسی'),
                       _modeChip(1, 'فارسی به عربی'),
                       _modeChip(2, 'دوطرفه'),
+                      _modeChip(3, 'شنیداری'),
                     ]),
                   ],
                   const SizedBox(height: 16),
@@ -247,7 +314,12 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
                 _panel(Column(children: [
                   Text(_questions[_index].instruction, textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                   const SizedBox(height: 16),
-                  Text(_questions[_index].prompt, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: _questions[_index].prompt.length > 55 ? 20 : 28, fontWeight: FontWeight.w800, height: 1.8)),
+                  if (_questions[_index].listening) ...[
+                    Text('برای شنیدن دوباره، دکمهٔ بلندگو را لمس کن', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, fontSize: 12)),
+                    const SizedBox(height: 8),
+                    ArioWordAudioButton(wordId: _questions[_index].entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor, size: 30),
+                  ] else
+                    Text(_questions[_index].prompt, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: _questions[_index].prompt.length > 55 ? 20 : 28, fontWeight: FontWeight.w800, height: 1.8)),
                 ])),
                 const SizedBox(height: 13),
                 for (final option in _questions[_index].options)
@@ -279,7 +351,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
               ],
               if (!_started || _finished) ...[
                 const SizedBox(height: 14),
-                SizedBox(width: double.infinity, child: FilledButton(onPressed: poolCount < 2 ? null : _start, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(_finished ? 'یک دور دیگر' : (widget.mixedChallenge ? 'شروع آزمون' : 'شروع تمرین')))),
+                SizedBox(width: double.infinity, child: FilledButton(onPressed: poolCount < (_mode == 3 ? 1 : 2) ? null : _start, style: FilledButton.styleFrom(backgroundColor: widget.selectedColor, foregroundColor: widget.backgroundColor, padding: const EdgeInsets.symmetric(vertical: 14)), child: Text(_finished ? 'یک دور دیگر' : (widget.mixedChallenge ? 'شروع آزمون' : 'شروع تمرین')))),
               ],
             ],
           ),
@@ -291,7 +363,10 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   Widget _modeChip(int value, String label) => ChoiceChip(
     label: Text(label),
     selected: _mode == value,
-    onSelected: (_) => setState(() => _mode = value),
+    onSelected: (_) {
+      if (value == 3 && !widget.soundEnabled) return;
+      setState(() => _mode = value);
+    },
     selectedColor: widget.selectedColor.withValues(alpha: .18),
     backgroundColor: widget.pillColor,
     labelStyle: TextStyle(color: _mode == value ? widget.selectedColor : widget.textColor, fontWeight: FontWeight.w700),
@@ -304,8 +379,9 @@ class ArioLabReviewPage extends StatefulWidget {
   final ArioLabState reviewState;
   final ArioLabRatedCallback onRated;
   final VoidCallback? onFinished;
+  final bool soundEnabled;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabReviewPage({super.key, required this.entries, required this.reviewState, required this.onRated, this.onFinished, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabReviewPage({super.key, required this.entries, required this.reviewState, required this.onRated, this.onFinished, this.soundEnabled = true, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabReviewPage> createState() => _ArioLabReviewPageState();
 }
@@ -351,7 +427,10 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
                   child: Column(children: [
                     Text('معنی این واژه را به خاطر بیاور', style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                     const SizedBox(height: 18),
-                    Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 33, fontWeight: FontWeight.w800)),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Flexible(child: Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 33, fontWeight: FontWeight.w800))),
+                      ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+                    ]),
                     if (_revealed) ...[
                       const SizedBox(height: 18),
                       Divider(color: widget.dividerColor),
@@ -403,8 +482,9 @@ class ArioLabFlashcardsPage extends StatefulWidget {
   final List<Entry> entries;
   final ArioLabRatedCallback onRated;
   final VoidCallback? onFinished;
+  final bool soundEnabled;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabFlashcardsPage({super.key, required this.entries, required this.onRated, this.onFinished, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabFlashcardsPage({super.key, required this.entries, required this.onRated, this.onFinished, this.soundEnabled = true, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabFlashcardsPage> createState() => _ArioLabFlashcardsPageState();
 }
@@ -446,7 +526,10 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(_revealed ? 'معنی واژه' : 'واژه را به خاطر بیاور', style: TextStyle(color: widget.mutedColor, fontSize: 13)),
                       const SizedBox(height: 19),
-                      Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 34, fontWeight: FontWeight.w800)),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Flexible(child: Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 34, fontWeight: FontWeight.w800))),
+                        ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+                      ]),
                       if (_revealed) ...[
                         const SizedBox(height: 15),
                         Divider(color: widget.dividerColor),
@@ -488,8 +571,9 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
 class ArioLabExplorerPage extends StatefulWidget {
   final List<Entry> entries;
   final VoidCallback onSearch;
+  final bool soundEnabled;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, dividerColor;
-  const ArioLabExplorerPage({super.key, required this.entries, required this.onSearch, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.dividerColor});
+  const ArioLabExplorerPage({super.key, required this.entries, required this.onSearch, this.soundEnabled = true, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.dividerColor});
   @override
   State<ArioLabExplorerPage> createState() => _ArioLabExplorerPageState();
 }
@@ -541,7 +625,10 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     title: Text(entry.ar, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                    trailing: Icon(Icons.chevron_left, color: widget.mutedColor),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+                      Icon(Icons.chevron_left, color: widget.mutedColor),
+                    ]),
                     onTap: () => _showEntry(entry),
                   );
                 },
@@ -569,7 +656,10 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 30, fontWeight: FontWeight.w800)),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(child: Text(entry.ar, textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 30, fontWeight: FontWeight.w800))),
+              ArioWordAudioButton(wordId: entry.ar, enabled: widget.soundEnabled, color: widget.selectedColor),
+            ]),
             const SizedBox(height: 10),
             Text(entry.fa.join('، '), textAlign: TextAlign.center, style: TextStyle(color: widget.selectedColor, fontSize: 17, fontWeight: FontWeight.w700, height: 1.8)),
             if (entry.concept.trim().isNotEmpty) ...[
