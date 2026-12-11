@@ -1,5 +1,7 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// GPU-backed Liquid Glass. Impeller applies real backdrop refraction; other
