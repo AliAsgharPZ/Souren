@@ -7021,6 +7021,8 @@ class _ShellState extends State<Shell> {
           ),
         ),
         const SizedBox(height: 12),
+        profileAction('شخصی‌سازی آواتار', LucideIcons.user, () => _open(_arioAvatarPicker())),
+        const SizedBox(height: 2),
         Row(children: [
           Expanded(child: profileStat('امتیاز', arioGame.points)),
           const SizedBox(width: 10),
@@ -7034,7 +7036,6 @@ class _ShellState extends State<Shell> {
         profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
         profileStat('استریک روزانه', arioGame.streakOn(DateTime.now())),
         profileStat('بهترین استریک', arioGame.bestStreak),
-        profileAction('شخصی‌سازی آواتار', LucideIcons.user, () => _open(_arioAvatarPicker())),
         profileAction('نمایش ویترین نمایه', LucideIcons.award, () => _open(_arioReport())),
         profileSurface(
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
