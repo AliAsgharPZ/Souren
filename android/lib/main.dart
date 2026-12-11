@@ -258,16 +258,34 @@ class AnimatedValue extends StatefulWidget {
 class _AnimatedValueState extends State<AnimatedValue>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
+  bool _reduceMotion = false;
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController.unbounded(vsync: this);
-    if (widget.value != 0) _animateTo(widget.value);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (!_initialized) {
+      _initialized = true;
+      if (_reduceMotion) {
+        _ctrl.value = widget.value;
+      } else if (widget.value != 0) {
+        _animateTo(widget.value);
+      }
+    } else if (_reduceMotion) {
+      _ctrl.stop();
+      _ctrl.value = widget.value;
+    }
   }
 
   void _animateTo(double target) {
-    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+    if (_reduceMotion) {
       _ctrl.value = target;
       return;
     }
