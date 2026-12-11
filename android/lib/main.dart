@@ -5775,8 +5775,6 @@ class _ShellState extends State<Shell> {
                 Text('${faNum(completed)} از ${faNum(lessonCount)} درس', style: TextStyle(color: pal.muted, fontSize: 11.5)),
               ],
             ),
-            const SizedBox(height: 5),
-            Text('هر نشان، یک قدم در مسیر یادگیری توست.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
             const SizedBox(height: 16),
             if (visibleCount > 0)
               LayoutBuilder(
@@ -5912,8 +5910,6 @@ class _ShellState extends State<Shell> {
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
         Text('مسیر مرحله‌به‌مرحله', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 5),
-        Text('درس‌ها را به ترتیب پیش ببر؛ تمرین هر درس در پایان همان درس انجام می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.7)),
         const SizedBox(height: 14),
         Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -6002,8 +5998,6 @@ class _ShellState extends State<Shell> {
         const SizedBox(width: 13),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
-          const SizedBox(height: 3),
-          Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12.5)),
         ])),
         Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
       ]),
@@ -6222,8 +6216,6 @@ class _ShellState extends State<Shell> {
               Icon(LucideIcons.check, color: pal.sel, size: 15),
             ],
           ]),
-          const SizedBox(height: 4),
-          Text(mission.description, style: TextStyle(color: pal.muted, fontSize: 11, height: 1.55)),
           const SizedBox(height: 8),
           ClipRRect(borderRadius: BorderRadius.circular(16), child: LinearProgressIndicator(
             value: mission.fraction,
@@ -6259,8 +6251,6 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('گروه‌بندی موضوعی', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('واژه‌ها را بر اساس زمینهٔ معنایی تمرین کن.', style: TextStyle(color: pal.muted, height: 1.7, fontSize: 12.5)),
-        const SizedBox(height: 12),
         for (final topic in topics)
           Builder(builder: (context) {
             final words = categories.inCategory(d, topic.$1).where((entry) => entry.hasFa).toList(growable: false);
@@ -6285,7 +6275,6 @@ class _ShellState extends State<Shell> {
   Widget _arioAvatarPicker() => _arioPageShell('شخصی‌سازی آواتار', edgeFade(child: ListView(
     padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
     children: [
-      Text('نماد نمایه و رنگ آن را روی همین دستگاه انتخاب کن.', style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.7)),
       const SizedBox(height: 16),
       for (final item in const <(String, String)>[
         ('reader', 'خواننده'),
@@ -6344,7 +6333,6 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('فعالیت‌ها', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('تمرین‌ها، چالش‌ها و پیگیری پیشرفت روزانه.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) => Container(
@@ -6358,8 +6346,6 @@ class _ShellState extends State<Shell> {
               Expanded(child: Text('مأموریت روزانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800))),
               Text('امروز', style: TextStyle(color: pal.muted, fontSize: 11.5)),
             ]),
-            const SizedBox(height: 6),
-            Text('سه هدف کوچک برای امروز؛ پیشرفت آن‌ها فقط روی همین دستگاه ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
             const SizedBox(height: 10),
             for (final mission in arioGame.dailyMissions(today)) _arioMissionItem(mission),
             const SizedBox(height: 6),
@@ -6482,7 +6468,6 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('کارگاه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('آزمایشگاه واژگان؛ مستقل از ترتیب درس‌ها و قابل استفاده به‌صورت آفلاین.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
         const SizedBox(height: 16),
         Builder(builder: (context) {
           final daily = dailyWordFor(d.entries, DateTime.now());
@@ -6508,8 +6493,6 @@ class _ShellState extends State<Shell> {
                   Row(textDirection: TextDirection.rtl, children: [
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 3),
-                      Text('معنی: ${daily.fa.join('، ')}', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6)),
                     ])),
                     Icon(LucideIcons.arrowLeft, color: pal.muted, size: 19),
                   ]),
@@ -6679,7 +6662,6 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('گزارش یادگیری', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('خلاصهٔ عملکرد روی همین دستگاه', style: TextStyle(color: pal.muted, fontSize: 12.5)),
         const SizedBox(height: 14),
         Text('رکوردها و استریک', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         _statCard('استریک فعلی', arioGame.streakOn(DateTime.now())),
@@ -6708,8 +6690,6 @@ class _ShellState extends State<Shell> {
         const SizedBox(height: 8),
         for (final achievement in achievements)
           _arioAchievementItem(achievement),
-        const SizedBox(height: 8),
-        Text('همهٔ گزارش‌ها از سابقهٔ ذخیره‌شده روی همین دستگاه محاسبه می‌شوند.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.8)),
       ],
     )));
   }
@@ -6725,8 +6705,6 @@ class _ShellState extends State<Shell> {
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(achievement.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Text(achievement.description, style: TextStyle(color: pal.muted, fontSize: 11.5)),
         ])),
         if (unlocked) Text('دریافت‌شده', style: TextStyle(color: pal.sel, fontSize: 10.5, fontWeight: FontWeight.w700)),
       ]),
@@ -6745,8 +6723,6 @@ class _ShellState extends State<Shell> {
             Icon(LucideIcons.calendar, color: pal.sel, size: 26),
             const SizedBox(height: 10),
             Text('رویداد هفتگی · ${event.title}', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 7),
-            Text(event.description, style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.8)),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: Text(event.metricLabel, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
@@ -6754,15 +6730,7 @@ class _ShellState extends State<Shell> {
             ]),
             const SizedBox(height: 8),
             ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
-            const SizedBox(height: 8),
-            Text(event.complete ? 'این رویداد را کامل کردی.' : 'پیشرفت رویداد با فعالیت‌های آموزشی همین هفته ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.7)),
           ]),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(38))),
-          child: Text('رویدادها به‌صورت دوره‌ای و بدون اتصال به سرور انتخاب می‌شوند. نتیجه و پیشرفت آن‌ها فقط در سابقهٔ محلی آریو نگهداری می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.8)),
         ),
       ],
     )));
@@ -6842,8 +6810,6 @@ class _ShellState extends State<Shell> {
             Icon(LucideIcons.notebookPen, size: 38, color: pal.muted),
             const SizedBox(height: 12),
             Text('هنوز واژه‌ای برای مرور نداری', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Text('با گذراندن درس‌ها یا پاسخ درست به تمرین‌ها، واژه‌ها اینجا جمع می‌شوند.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.7)),
           ])))
         else if (words.isNotEmpty) ...[
           Text('واژه‌های آموخته‌شده', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
@@ -6870,8 +6836,6 @@ class _ShellState extends State<Shell> {
             CircleAvatar(radius: 30, backgroundColor: _arioAvatarColor(arioGame.avatarTone), child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 28)),
             const SizedBox(height: 10),
             Text(accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(accountUser?['email']?.toString() ?? 'پیشرفت آموزشی روی همین دستگاه نگهداری می‌شود', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
           ]),
         ),
         const SizedBox(height: 12),
@@ -6912,8 +6876,6 @@ class _ShellState extends State<Shell> {
           Text('تنظیمات یادگیری و ظاهر', style: TextStyle(color: pal.muted, fontSize: 13)),
           const SizedBox(height: 8),
           Text('پیکربندی آریو', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          Text('گزینه‌های زیر با پوستهٔ سورن هماهنگ هستند.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
         ])),
         const SizedBox(height: 12),
         Text('پوستهٔ برنامه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
@@ -7455,14 +7417,6 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                 Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 22)),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
-              child: Text(
-                'شعرها را همراه با معنی بیت‌ها و آرایه‌های ثبت‌شده در پایگاه گنجور بخوان و بررسی کن.',
-                textAlign: TextAlign.right,
-                style: TextStyle(color: pal.muted, height: 1.8, fontSize: 12.5),
-              ),
-            ),
             const SizedBox(height: 10),
             Expanded(
               child: FutureBuilder<List<Map<String, dynamic>>>(
@@ -7490,9 +7444,6 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final poem = poems[index];
                       final title = poem['Title']?.toString() ?? poem['title']?.toString() ?? 'شعر';
-                      final poet = poem['PoetName']?.toString() ??
-                          poem['PoetNickname']?.toString() ??
-                          poem['poetName']?.toString() ?? '';
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Pressable(
@@ -7509,10 +7460,6 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
-                                  if (poet.isNotEmpty) ...[
-                                    const SizedBox(height: 4),
-                                    Text(poet, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pal.muted, fontSize: 11.5)),
-                                  ],
                                 ],
                               )),
                               Icon(LucideIcons.arrowRight, color: pal.muted, size: 18),
