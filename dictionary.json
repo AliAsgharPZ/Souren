@@ -5,7 +5,7 @@
    "meanings": [
     "آغاز"
    ],
-   "level": 47,
+   "level": 50,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -17,7 +17,7 @@
     "رویداد",
     "پیشامد"
    ],
-   "level": 69,
+   "level": 70,
    "frequencyRankEstimate": 522,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -28,7 +28,7 @@
    "meanings": [
     "پروانه"
    ],
-   "level": 3,
+   "level": 5,
    "frequencyRankEstimate": 122,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -39,7 +39,7 @@
    "meanings": [
     "انجام"
    ],
-   "level": 30,
+   "level": 34,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -50,7 +50,7 @@
    "meanings": [
     "گمان"
    ],
-   "level": 15,
+   "level": 18,
    "frequencyRankEstimate": 123,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -62,7 +62,7 @@
     "گرامیداشت",
     "ارج"
    ],
-   "level": 79,
+   "level": 81,
    "frequencyRankEstimate": 548,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -73,7 +73,7 @@
    "meanings": [
     "نیاز"
    ],
-   "level": 74,
+   "level": 76,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -85,7 +85,7 @@
     "دریافت",
     "حس‌کردن"
    ],
-   "level": 14,
+   "level": 16,
    "frequencyRankEstimate": 124,
    "difficultyScore": 35,
    "frequencyMethod": "curated_core",
@@ -96,7 +96,7 @@
    "meanings": [
     "ناهمسانی"
    ],
-   "level": 12,
+   "level": 13,
    "frequencyRankEstimate": 125,
    "difficultyScore": 34,
    "frequencyMethod": "curated_core",
@@ -107,7 +107,7 @@
    "meanings": [
     "گزینش"
    ],
-   "level": 81,
+   "level": 82,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -118,7 +118,7 @@
    "meanings": [
     "پیوند"
    ],
-   "level": 13,
+   "level": 14,
    "frequencyRankEstimate": 121,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -130,7 +130,7 @@
     "بنیاد",
     "پایه"
    ],
-   "level": 4,
+   "level": 5,
    "frequencyRankEstimate": 127,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -154,7 +154,7 @@
     "لغزش",
     "کژی"
    ],
-   "level": 80,
+   "level": 81,
    "frequencyRankEstimate": 548,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -166,7 +166,7 @@
     "بن",
     "ریشه"
    ],
-   "level": 2,
+   "level": 4,
    "frequencyRankEstimate": 128,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -177,7 +177,7 @@
    "meanings": [
     "بنیادها"
    ],
-   "level": 31,
+   "level": 35,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -188,7 +188,7 @@
    "meanings": [
     "پیرامون"
    ],
-   "level": 49,
+   "level": 52,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -199,7 +199,7 @@
    "meanings": [
     "آگاهی"
    ],
-   "level": 9,
+   "level": 11,
    "frequencyRankEstimate": 129,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -210,7 +210,7 @@
    "meanings": [
     "آگاهی‌ها"
    ],
-   "level": 20,
+   "level": 23,
    "frequencyRankEstimate": 130,
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
@@ -222,7 +222,7 @@
     "ارزش",
     "آبرو"
    ],
-   "level": 80,
+   "level": 81,
    "frequencyRankEstimate": 548,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -245,7 +245,7 @@
     "باور",
     "پشتگرمی"
    ],
-   "level": 14,
+   "level": 17,
    "frequencyRankEstimate": 131,
    "difficultyScore": 35,
    "frequencyMethod": "curated_core",
@@ -257,7 +257,7 @@
     "بالیدن",
     "سربلندی"
    ],
-   "level": 88,
+   "level": 89,
    "frequencyRankEstimate": 570,
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
@@ -269,7 +269,7 @@
     "کسان",
     "مردمان"
    ],
-   "level": 8,
+   "level": 9,
    "frequencyRankEstimate": 132,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -281,7 +281,7 @@
     "کوشش",
     "دست‌به‌کار شدن"
    ],
-   "level": 13,
+   "level": 15,
    "frequencyRankEstimate": 133,
    "difficultyScore": 33,
    "frequencyMethod": "curated_core",
@@ -292,7 +292,7 @@
    "meanings": [
     "آزمون"
    ],
-   "level": 24,
+   "level": 27,
    "frequencyRankEstimate": 134,
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
@@ -304,7 +304,7 @@
     "توانایی",
     "شدنی‌بودن"
    ],
-   "level": 9,
+   "level": 11,
    "frequencyRankEstimate": 135,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -315,7 +315,7 @@
    "meanings": [
     "گزینش"
    ],
-   "level": 29,
+   "level": 33,
    "frequencyRankEstimate": 136,
    "difficultyScore": 45,
    "frequencyMethod": "curated_core",
@@ -326,7 +326,7 @@
    "meanings": [
     "چشم‌داشت"
    ],
-   "level": 29,
+   "level": 33,
    "frequencyRankEstimate": 137,
    "difficultyScore": 45,
    "frequencyMethod": "curated_core",
@@ -338,7 +338,7 @@
     "آدمی",
     "مردم"
    ],
-   "level": 18,
+   "level": 21,
    "frequencyRankEstimate": 106,
    "difficultyScore": 42,
    "frequencyMethod": "curated_core",
@@ -349,7 +349,7 @@
    "meanings": [
     "گونه‌ها"
    ],
-   "level": 91,
+   "level": 92,
    "frequencyRankEstimate": 670,
    "difficultyScore": 39,
    "frequencyMethod": "lexical_estimate",
@@ -361,7 +361,7 @@
     "ارزش",
     "بایستگی"
    ],
-   "level": 9,
+   "level": 11,
    "frequencyRankEstimate": 138,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -372,7 +372,7 @@
    "meanings": [
     "فرزندان"
    ],
-   "level": 50,
+   "level": 53,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -383,7 +383,7 @@
    "meanings": [
     "خرده‌گیری"
    ],
-   "level": 50,
+   "level": 53,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -394,7 +394,7 @@
    "meanings": [
     "باور"
    ],
-   "level": 85,
+   "level": 86,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -406,7 +406,7 @@
     "پوچ",
     "بی‌پایه"
    ],
-   "level": 41,
+   "level": 45,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -417,7 +417,7 @@
    "meanings": [
     "گفتگو"
    ],
-   "level": 4,
+   "level": 6,
    "frequencyRankEstimate": 139,
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
@@ -429,7 +429,7 @@
     "خجستگی",
     "فرخندگی"
    ],
-   "level": 42,
+   "level": 45,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -440,7 +440,7 @@
    "meanings": [
     "ساختمان"
    ],
-   "level": 2,
+   "level": 3,
    "frequencyRankEstimate": 140,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -452,7 +452,7 @@
     "سخن",
     "گفتار"
    ],
-   "level": 10,
+   "level": 11,
    "frequencyRankEstimate": 141,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -464,7 +464,7 @@
     "گزند",
     "آسیب"
    ],
-   "level": 26,
+   "level": 30,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -476,7 +476,7 @@
     "باقی‌مانده",
     "پایدار"
    ],
-   "level": 44,
+   "level": 47,
    "frequencyRankEstimate": 474,
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
@@ -488,7 +488,7 @@
     "آدمیان",
     "مردم"
    ],
-   "level": 26,
+   "level": 30,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -500,7 +500,7 @@
     "سرگذشت",
     "پیشینه"
    ],
-   "level": 13,
+   "level": 15,
    "frequencyRankEstimate": 142,
    "difficultyScore": 33,
    "frequencyMethod": "curated_core",
@@ -511,7 +511,7 @@
    "meanings": [
     "بازرگانی"
    ],
-   "level": 25,
+   "level": 29,
    "frequencyRankEstimate": 242,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -523,9 +523,9 @@
     "پژوهش",
     "بررسی"
    ],
-   "level": 24,
+   "level": 31,
    "frequencyRankEstimate": 143,
-   "difficultyScore": 41,
+   "difficultyScore": 43,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج"
   },
@@ -534,7 +534,7 @@
    "meanings": [
     "پرورش"
    ],
-   "level": 85,
+   "level": 86,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -546,7 +546,7 @@
     "سامان",
     "چینش"
    ],
-   "level": 10,
+   "level": 11,
    "frequencyRankEstimate": 144,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -558,7 +558,7 @@
     "واگذاری",
     "تن‌دادن"
    ],
-   "level": 64,
+   "level": 66,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -570,7 +570,7 @@
     "سپاس",
     "سپاسگزاری"
    ],
-   "level": 7,
+   "level": 8,
    "frequencyRankEstimate": 145,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -582,7 +582,7 @@
     "آهنگ",
     "اراده"
    ],
-   "level": 12,
+   "level": 14,
    "frequencyRankEstimate": 146,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -593,7 +593,7 @@
    "meanings": [
     "نگاره"
    ],
-   "level": 8,
+   "level": 10,
    "frequencyRankEstimate": 147,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -604,7 +604,7 @@
    "meanings": [
     "شگفتی"
    ],
-   "level": 45,
+   "level": 48,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -616,7 +616,7 @@
     "بازگفتنِ چیستی",
     "ستایش"
    ],
-   "level": 79,
+   "level": 80,
    "frequencyRankEstimate": 535,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -627,7 +627,7 @@
    "meanings": [
     "روزِ بی‌کاری"
    ],
-   "level": 52,
+   "level": 55,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -638,7 +638,7 @@
    "meanings": [
     "آموزش"
    ],
-   "level": 19,
+   "level": 22,
    "frequencyRankEstimate": 148,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -649,7 +649,7 @@
    "meanings": [
     "ناهمسانی"
    ],
-   "level": 8,
+   "level": 10,
    "frequencyRankEstimate": 149,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -661,7 +661,7 @@
     "بخش‌کردن",
     "پخش"
    ],
-   "level": 70,
+   "level": 71,
    "frequencyRankEstimate": 522,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -673,7 +673,7 @@
     "بایسته",
     "کارِ سپرده‌شده"
    ],
-   "level": 90,
+   "level": 91,
    "frequencyRankEstimate": 570,
    "difficultyScore": 39,
    "frequencyMethod": "lexical_estimate",
@@ -685,7 +685,7 @@
     "همه",
     "سراسر"
    ],
-   "level": 7,
+   "level": 8,
    "frequencyRankEstimate": 150,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -696,7 +696,7 @@
    "meanings": [
     "کارورزی"
    ],
-   "level": 19,
+   "level": 22,
    "frequencyRankEstimate": 151,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -708,7 +708,7 @@
     "پروا",
     "نگرش"
    ],
-   "level": 7,
+   "level": 9,
    "frequencyRankEstimate": 152,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -720,7 +720,7 @@
     "روشن‌گری",
     "بازگویی"
    ],
-   "level": 20,
+   "level": 23,
    "frequencyRankEstimate": 153,
    "difficultyScore": 37,
    "frequencyMethod": "curated_core",
@@ -731,7 +731,7 @@
    "meanings": [
     "چشم‌داشت"
    ],
-   "level": 38,
+   "level": 41,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -743,7 +743,7 @@
     "پدیدآوردن",
     "ساختن"
    ],
-   "level": 12,
+   "level": 14,
    "frequencyRankEstimate": 154,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -755,7 +755,7 @@
     "استوار",
     "پابرجا"
    ],
-   "level": 44,
+   "level": 47,
    "frequencyRankEstimate": 474,
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
@@ -766,7 +766,7 @@
    "meanings": [
     "دارایی"
    ],
-   "level": 24,
+   "level": 28,
    "frequencyRankEstimate": 243,
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
@@ -777,7 +777,7 @@
    "meanings": [
     "دم"
    ],
-   "level": 60,
+   "level": 62,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -789,7 +789,7 @@
     "همبود",
     "مردم"
    ],
-   "level": 24,
+   "level": 28,
    "frequencyRankEstimate": 155,
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
@@ -800,7 +800,7 @@
    "meanings": [
     "نمودار"
    ],
-   "level": 66,
+   "level": 67,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -812,7 +812,7 @@
     "بخش",
     "پاره"
    ],
-   "level": 26,
+   "level": 30,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -823,7 +823,7 @@
    "meanings": [
     "نشست"
    ],
-   "level": 4,
+   "level": 6,
    "frequencyRankEstimate": 156,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -835,7 +835,7 @@
     "گروه",
     "انبوه مردم"
    ],
-   "level": 24,
+   "level": 28,
    "frequencyRankEstimate": 157,
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
@@ -847,7 +847,7 @@
     "انبوهی",
     "شمارِ مردم"
    ],
-   "level": 25,
+   "level": 29,
    "frequencyRankEstimate": 158,
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
@@ -858,7 +858,7 @@
    "meanings": [
     "گونه"
    ],
-   "level": 3,
+   "level": 4,
    "frequencyRankEstimate": 159,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -870,7 +870,7 @@
     "سو",
     "برای"
    ],
-   "level": 5,
+   "level": 6,
    "frequencyRankEstimate": 160,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -881,7 +881,7 @@
    "meanings": [
     "پاسخ"
    ],
-   "level": 2,
+   "level": 3,
    "frequencyRankEstimate": 111,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -892,7 +892,7 @@
    "meanings": [
     "گوهرها"
    ],
-   "level": 53,
+   "level": 56,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -904,7 +904,7 @@
     "رویداد",
     "پیشامد"
    ],
-   "level": 70,
+   "level": 71,
    "frequencyRankEstimate": 522,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -916,7 +916,7 @@
     "اکنون",
     "چگونگی"
    ],
-   "level": 2,
+   "level": 3,
    "frequencyRankEstimate": 115,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -927,7 +927,7 @@
    "meanings": [
     "آماده"
    ],
-   "level": 38,
+   "level": 42,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -938,7 +938,7 @@
    "meanings": [
     "یاد"
    ],
-   "level": 78,
+   "level": 79,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -949,7 +949,7 @@
    "meanings": [
     "فرمانروا"
    ],
-   "level": 67,
+   "level": 68,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -960,7 +960,7 @@
    "meanings": [
     "جنبش"
    ],
-   "level": 5,
+   "level": 7,
    "frequencyRankEstimate": 161,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -971,7 +971,7 @@
    "meanings": [
     "شمارش"
    ],
-   "level": 16,
+   "level": 18,
    "frequencyRankEstimate": 162,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -982,9 +982,9 @@
    "meanings": [
     "راستی"
    ],
-   "level": 14,
+   "level": 19,
    "frequencyRankEstimate": 163,
-   "difficultyScore": 30,
+   "difficultyScore": 32,
    "frequencyMethod": "curated_core",
    "frequencyBand": "رایج"
   },
@@ -993,7 +993,7 @@
    "meanings": [
     "فرمانروایی"
    ],
-   "level": 21,
+   "level": 24,
    "frequencyRankEstimate": 164,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -1005,7 +1005,7 @@
     "گشایش",
     "چاره"
    ],
-   "level": 18,
+   "level": 20,
    "frequencyRankEstimate": 356,
    "difficultyScore": 19,
    "frequencyMethod": "lexical_estimate",
@@ -1016,7 +1016,7 @@
    "meanings": [
     "پشتیبانی"
    ],
-   "level": 10,
+   "level": 12,
    "frequencyRankEstimate": 165,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -1027,7 +1027,7 @@
    "meanings": [
     "جانور"
    ],
-   "level": 16,
+   "level": 19,
    "frequencyRankEstimate": 166,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -1038,7 +1038,7 @@
    "meanings": [
     "کرانه‌ها"
    ],
-   "level": 33,
+   "level": 37,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -1050,7 +1050,7 @@
     "گرما",
     "دما"
    ],
-   "level": 79,
+   "level": 80,
    "frequencyRankEstimate": 535,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -1061,7 +1061,7 @@
    "meanings": [
     "سخن"
    ],
-   "level": 6,
+   "level": 7,
    "frequencyRankEstimate": 167,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -1073,7 +1073,7 @@
     "سزاواری",
     "داد"
    ],
-   "level": 1,
+   "level": 2,
    "frequencyRankEstimate": 74,
    "difficultyScore": 29,
    "frequencyMethod": "riyadh_top100",
@@ -1085,7 +1085,7 @@
     "فرمان",
     "داوری"
    ],
-   "level": 15,
+   "level": 18,
    "frequencyRankEstimate": 168,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -1097,7 +1097,7 @@
     "یورش",
     "تازش"
    ],
-   "level": 9,
+   "level": 10,
    "frequencyRankEstimate": 169,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -1108,7 +1108,7 @@
    "meanings": [
     "آگهی"
    ],
-   "level": 3,
+   "level": 4,
    "frequencyRankEstimate": 113,
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
@@ -1119,7 +1119,7 @@
    "meanings": [
     "به پایان رساندن"
    ],
-   "level": 27,
+   "level": 31,
    "frequencyRankEstimate": 426,
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
@@ -1130,7 +1130,7 @@
    "meanings": [
     "کارگزاری"
    ],
-   "level": 14,
+   "level": 16,
    "frequencyRankEstimate": 170,
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
@@ -1141,7 +1141,7 @@
    "meanings": [
     "گنجینه"
    ],
-   "level": 78,
+   "level": 79,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -1164,7 +1164,7 @@
     "آسیب‌پذیری",
     "بیم"
    ],
-   "level": 30,
+   "level": 34,
    "frequencyRankEstimate": 426,
    "difficultyScore": 25,
    "frequencyMethod": "lexical_estimate",
@@ -1175,7 +1175,7 @@
    "meanings": [
     "چکیده"
    ],
-   "level": 18,
+   "level": 21,
    "frequencyRankEstimate": 171,
    "difficultyScore": 34,
    "frequencyMethod": "curated_core",
@@ -1186,9 +1186,9 @@
    "meanings": [
     "دم"
    ],
-   "level": 61,
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "level": 75,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -1198,7 +1198,7 @@
     "برهان",
     "چرایی"
    ],
-   "level": 10,
+   "level": 12,
    "frequencyRankEstimate": 172,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -1210,7 +1210,7 @@
     "جهان",
     "گیتی"
    ],
-   "level": 63,
+   "level": 64,
    "frequencyRankEstimate": 487,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -1221,7 +1221,7 @@
    "meanings": [
     "آیین"
    ],
-   "level": 13,
+   "level": 15,
    "frequencyRankEstimate": 173,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -1232,7 +1232,7 @@
    "meanings": [
     "یادآوری"
    ],
-   "level": 37,
+   "level": 40,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -1244,7 +1244,7 @@
     "شوق",
     "پسند"
    ],
-   "level": 62,
+   "level": 64,
    "frequencyRankEstimate": 483,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -1256,7 +1256,7 @@
     "نهاد",
     "گوهر"
    ],
-   "level": 44,
+   "level": 47,
    "frequencyRankEstimate": 461,
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
@@ -1267,7 +1267,7 @@
    "meanings": [
     "اندوخته"
    ],
-   "level": 87,
+   "level": 88,
    "frequencyRankEstimate": 579,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -1279,7 +1279,7 @@
     "اندیشه",
     "یاد"
    ],
-   "level": 15,
+   "level": 17,
    "frequencyRankEstimate": 174,
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
@@ -1290,7 +1290,7 @@
    "meanings": [
     "آسوده"
    ],
-   "level": 7,
+   "level": 9,
    "frequencyRankEstimate": 175,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -1302,7 +1302,7 @@
     "پیوند",
     "بستگی"
    ],
-   "level": 6,
+   "level": 7,
    "frequencyRankEstimate": 120,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -1314,7 +1314,7 @@
     "روش",
     "آیین"
    ],
-   "level": 6,
+   "level": 8,
    "frequencyRankEstimate": 176,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -1326,7 +1326,7 @@
     "خرسندی",
     "خشنودی"
    ],
-   "level": 25,
+   "level": 29,
    "frequencyRankEstimate": 177,
    "difficultyScore": 37,
    "frequencyMethod": "curated_core",
@@ -1337,7 +1337,7 @@
    "meanings": [
     "شماره"
    ],
-   "level": 56,
+   "level": 59,
    "frequencyRankEstimate": 496,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -1348,7 +1348,7 @@
    "meanings": [
     "ایستایی"
    ],
-   "level": 46,
+   "level": 49,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -1359,7 +1359,7 @@
    "meanings": [
     "رنج"
    ],
-   "level": 33,
+   "level": 37,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -1370,7 +1370,7 @@
    "meanings": [
     "دیدارِ نیایشگاه"
    ],
-   "level": 86,
+   "level": 87,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -1382,7 +1382,7 @@
     "زمان‌سنج",
     "گاه"
    ],
-   "level": 11,
+   "level": 13,
    "frequencyRankEstimate": 178,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -1394,7 +1394,7 @@
     "انگیزه",
     "چرایی"
    ],
-   "level": 1,
+   "level": 3,
    "frequencyRankEstimate": 109,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -1406,7 +1406,7 @@
     "شتاب",
     "تندی"
    ],
-   "level": 11,
+   "level": 13,
    "frequencyRankEstimate": 179,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -1417,7 +1417,7 @@
    "meanings": [
     "رویه"
    ],
-   "level": 4,
+   "level": 5,
    "frequencyRankEstimate": 180,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -1429,7 +1429,7 @@
     "نیک‌بختی",
     "خوشبختی"
    ],
-   "level": 64,
+   "level": 66,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -1441,7 +1441,7 @@
     "رهسپاری",
     "گردش"
    ],
-   "level": 2,
+   "level": 3,
    "frequencyRankEstimate": 118,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -1452,7 +1452,7 @@
    "meanings": [
     "تندرستی"
    ],
-   "level": 12,
+   "level": 14,
    "frequencyRankEstimate": 119,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -1464,7 +1464,7 @@
     "شهریاری",
     "پادشاهی"
    ],
-   "level": 90,
+   "level": 91,
    "frequencyRankEstimate": 570,
    "difficultyScore": 39,
    "frequencyMethod": "lexical_estimate",
@@ -1475,7 +1475,7 @@
    "meanings": [
     "پرسش"
    ],
-   "level": 2,
+   "level": 4,
    "frequencyRankEstimate": 112,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -1487,7 +1487,7 @@
     "کس",
     "تن"
    ],
-   "level": 8,
+   "level": 10,
    "frequencyRankEstimate": 181,
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
@@ -1499,7 +1499,7 @@
     "پیمان",
     "بایسته"
    ],
-   "level": 6,
+   "level": 8,
    "frequencyRankEstimate": 182,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -1511,7 +1511,7 @@
     "انباز",
     "هم‌کار"
    ],
-   "level": 42,
+   "level": 45,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -1523,7 +1523,7 @@
     "پیشه",
     "کار"
    ],
-   "level": 15,
+   "level": 17,
    "frequencyRankEstimate": 183,
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
@@ -1534,7 +1534,7 @@
    "meanings": [
     "ریخت"
    ],
-   "level": 4,
+   "level": 5,
    "frequencyRankEstimate": 184,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -1545,7 +1545,7 @@
    "meanings": [
     "گواهی"
    ],
-   "level": 87,
+   "level": 88,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -1557,7 +1557,7 @@
     "آوازه",
     "نام‌آوری"
    ],
-   "level": 42,
+   "level": 45,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -1568,7 +1568,7 @@
    "meanings": [
     "کام‌جویی"
    ],
-   "level": 46,
+   "level": 49,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -1580,7 +1580,7 @@
     "شکیبایی",
     "بردباری"
    ],
-   "level": 11,
+   "level": 13,
    "frequencyRankEstimate": 185,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -1592,7 +1592,7 @@
     "گفتگو",
     "هم‌سخنی"
    ],
-   "level": 17,
+   "level": 19,
    "frequencyRankEstimate": 186,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -1604,7 +1604,7 @@
     "درستی",
     "تندرستی"
    ],
-   "level": 56,
+   "level": 58,
    "frequencyRankEstimate": 474,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -1616,7 +1616,7 @@
     "راستگویی",
     "یکرنگی"
    ],
-   "level": 83,
+   "level": 84,
    "frequencyRankEstimate": 557,
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
@@ -1627,7 +1627,7 @@
    "meanings": [
     "پیشه‌وری"
    ],
-   "level": 46,
+   "level": 49,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -1638,7 +1638,7 @@
    "meanings": [
     "چهره"
    ],
-   "level": 7,
+   "level": 9,
    "frequencyRankEstimate": 187,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -1649,7 +1649,7 @@
    "meanings": [
     "برگ"
    ],
-   "level": 20,
+   "level": 23,
    "frequencyRankEstimate": 188,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -1660,7 +1660,7 @@
    "meanings": [
     "ویژگی"
    ],
-   "level": 5,
+   "level": 6,
    "frequencyRankEstimate": 189,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -1672,7 +1672,7 @@
     "زیان",
     "گزند"
    ],
-   "level": 10,
+   "level": 12,
    "frequencyRankEstimate": 190,
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
@@ -1683,7 +1683,7 @@
    "meanings": [
     "بایستگی"
    ],
-   "level": 18,
+   "level": 20,
    "frequencyRankEstimate": 191,
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
@@ -1695,7 +1695,7 @@
     "ناتوان",
     "سست"
    ],
-   "level": 16,
+   "level": 19,
    "frequencyRankEstimate": 192,
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
@@ -1706,7 +1706,7 @@
    "meanings": [
     "پشتوانه‌دادن"
    ],
-   "level": 89,
+   "level": 90,
    "frequencyRankEstimate": 592,
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
@@ -1718,7 +1718,7 @@
     "درون",
     "نام‌نشین"
    ],
-   "level": 69,
+   "level": 70,
    "frequencyRankEstimate": 509,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -1729,7 +1729,7 @@
    "meanings": [
     "سرشت"
    ],
-   "level": 29,
+   "level": 34,
    "frequencyRankEstimate": 439,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -1740,7 +1740,7 @@
    "meanings": [
     "سرشت"
    ],
-   "level": 20,
+   "level": 23,
    "frequencyRankEstimate": 193,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -1752,7 +1752,7 @@
     "سو",
     "کناره"
    ],
-   "level": 8,
+   "level": 9,
    "frequencyRankEstimate": 194,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -1764,7 +1764,7 @@
     "خواست",
     "بستانکاری"
    ],
-   "level": 14,
+   "level": 17,
    "frequencyRankEstimate": 195,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -1775,7 +1775,7 @@
    "meanings": [
     "درازا"
    ],
-   "level": 5,
+   "level": 6,
    "frequencyRankEstimate": 196,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -1787,7 +1787,7 @@
     "نما",
     "پیدا"
    ],
-   "level": 17,
+   "level": 19,
    "frequencyRankEstimate": 197,
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
@@ -1798,7 +1798,7 @@
    "meanings": [
     "آوند"
    ],
-   "level": 28,
+   "level": 32,
    "frequencyRankEstimate": 426,
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
@@ -1810,7 +1810,7 @@
     "ستم",
     "بیداد"
    ],
-   "level": 21,
+   "level": 25,
    "frequencyRankEstimate": 198,
    "difficultyScore": 33,
    "frequencyMethod": "curated_core",
@@ -1821,7 +1821,7 @@
    "meanings": [
     "پدیدارشدن"
    ],
-   "level": 40,
+   "level": 43,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -1833,7 +1833,7 @@
     "خوگرفتگی",
     "خوی"
    ],
-   "level": 19,
+   "level": 22,
    "frequencyRankEstimate": 199,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -1845,7 +1845,7 @@
     "جهان",
     "دانشور"
    ],
-   "level": 6,
+   "level": 7,
    "frequencyRankEstimate": 116,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -1857,7 +1857,7 @@
     "کارگزار",
     "انگیزه"
    ],
-   "level": 63,
+   "level": 64,
    "frequencyRankEstimate": 487,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -1869,7 +1869,7 @@
     "گفتار",
     "بندِ سخن"
    ],
-   "level": 79,
+   "level": 80,
    "frequencyRankEstimate": 535,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -1881,7 +1881,7 @@
     "شگفت",
     "شگفت‌انگیز"
    ],
-   "level": 42,
+   "level": 46,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -1892,7 +1892,7 @@
    "meanings": [
     "دادگری"
    ],
-   "level": 25,
+   "level": 29,
    "frequencyRankEstimate": 200,
    "difficultyScore": 36,
    "frequencyMethod": "curated_core",
@@ -1903,7 +1903,7 @@
    "meanings": [
     "شماره"
    ],
-   "level": 16,
+   "level": 18,
    "frequencyRankEstimate": 201,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -1914,7 +1914,7 @@
    "meanings": [
     "پوزش"
    ],
-   "level": 28,
+   "level": 32,
    "frequencyRankEstimate": 426,
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
@@ -1925,7 +1925,7 @@
    "meanings": [
     "ارجمندی"
    ],
-   "level": 23,
+   "level": 26,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -1936,7 +1936,7 @@
    "meanings": [
     "دل‌باختگی"
    ],
-   "level": 12,
+   "level": 14,
    "frequencyRankEstimate": 202,
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
@@ -1948,7 +1948,7 @@
     "روزگار",
     "پسینِ روز"
    ],
-   "level": 8,
+   "level": 10,
    "frequencyRankEstimate": 203,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -1959,7 +1959,7 @@
    "meanings": [
     "خرد"
    ],
-   "level": 12,
+   "level": 14,
    "frequencyRankEstimate": 204,
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
@@ -1971,7 +1971,7 @@
     "دلبستگی",
     "مهر"
    ],
-   "level": 83,
+   "level": 84,
    "frequencyRankEstimate": 557,
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
@@ -1983,7 +1983,7 @@
     "انگیزه",
     "چرایی"
    ],
-   "level": 27,
+   "level": 31,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -1994,7 +1994,7 @@
    "meanings": [
     "دانش"
    ],
-   "level": 17,
+   "level": 20,
    "frequencyRankEstimate": 205,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -2006,7 +2006,7 @@
     "زیست",
     "زندگانی"
    ],
-   "level": 10,
+   "level": 11,
    "frequencyRankEstimate": 206,
    "difficultyScore": 23,
    "frequencyMethod": "curated_core",
@@ -2030,7 +2030,7 @@
     "نام",
     "سرنامه"
    ],
-   "level": 20,
+   "level": 24,
    "frequencyRankEstimate": 207,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -2041,7 +2041,7 @@
    "meanings": [
     "جشن"
    ],
-   "level": 6,
+   "level": 8,
    "frequencyRankEstimate": 208,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -2053,7 +2053,7 @@
     "ناآشنا",
     "بیگانه"
    ],
-   "level": 18,
+   "level": 21,
    "frequencyRankEstimate": 209,
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
@@ -2065,7 +2065,7 @@
     "آهنگ",
     "کینه"
    ],
-   "level": 62,
+   "level": 64,
    "frequencyRankEstimate": 483,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -2076,7 +2076,7 @@
    "meanings": [
     "اندوه"
    ],
-   "level": 37,
+   "level": 41,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -2087,7 +2087,7 @@
    "meanings": [
     "نادرست"
    ],
-   "level": 9,
+   "level": 10,
    "frequencyRankEstimate": 210,
    "difficultyScore": 22,
    "frequencyMethod": "curated_core",
@@ -2098,7 +2098,7 @@
    "meanings": [
     "توانگر"
    ],
-   "level": 28,
+   "level": 32,
    "frequencyRankEstimate": 426,
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
@@ -2109,7 +2109,7 @@
    "meanings": [
     "گاهِ مناسب"
    ],
-   "level": 11,
+   "level": 13,
    "frequencyRankEstimate": 211,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -2120,7 +2120,7 @@
    "meanings": [
     "پنداشت"
    ],
-   "level": 37,
+   "level": 41,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -2131,7 +2131,7 @@
    "meanings": [
     "تباهی"
    ],
-   "level": 11,
+   "level": 13,
    "frequencyRankEstimate": 212,
    "difficultyScore": 24,
    "frequencyMethod": "curated_core",
@@ -2143,7 +2143,7 @@
     "بخش",
     "برههٔ سال"
    ],
-   "level": 16,
+   "level": 18,
    "frequencyRankEstimate": 213,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -2155,7 +2155,7 @@
     "جا",
     "پهنه"
    ],
-   "level": 18,
+   "level": 21,
    "frequencyRankEstimate": 214,
    "difficultyScore": 29,
    "frequencyMethod": "curated_core",
@@ -2167,7 +2167,7 @@
     "تنها",
     "بس"
    ],
-   "level": 13,
+   "level": 16,
    "frequencyRankEstimate": 215,
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
@@ -2179,7 +2179,7 @@
     "جاودان",
     "همیشگی"
    ],
-   "level": 26,
+   "level": 30,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -2191,7 +2191,7 @@
     "جاودانه",
     "همیشگی"
    ],
-   "level": 41,
+   "level": 44,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -2203,7 +2203,7 @@
     "پیچیدگی",
     "ناروشنی"
    ],
-   "level": 63,
+   "level": 64,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -2215,7 +2215,7 @@
     "یگانگی",
     "همبستگی"
    ],
-   "level": 63,
+   "level": 65,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -2226,9 +2226,9 @@
    "meanings": [
     "لوازم خانه"
    ],
-   "level": 38,
-   "frequencyRankEstimate": 474,
-   "difficultyScore": 26,
+   "level": 50,
+   "frequencyRankEstimate": 496,
+   "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "رایج"
   },
@@ -2238,7 +2238,7 @@
     "نشان",
     "پی‌آیند"
    ],
-   "level": 14,
+   "level": 16,
    "frequencyRankEstimate": 216,
    "difficultyScore": 25,
    "frequencyMethod": "curated_core",
@@ -2249,7 +2249,7 @@
    "meanings": [
     "پذیرش"
    ],
-   "level": 48,
+   "level": 51,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -2271,7 +2271,7 @@
    "meanings": [
     "فراگیری"
    ],
-   "level": 48,
+   "level": 51,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -2282,7 +2282,7 @@
    "meanings": [
     "پرهیز"
    ],
-   "level": 74,
+   "level": 75,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2293,7 +2293,7 @@
    "meanings": [
     "پدیدآوردن"
    ],
-   "level": 58,
+   "level": 61,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -2304,7 +2304,7 @@
    "meanings": [
     "دریافت‌ها"
    ],
-   "level": 91,
+   "level": 92,
    "frequencyRankEstimate": 631,
    "difficultyScore": 40,
    "frequencyMethod": "lexical_estimate",
@@ -2315,7 +2315,7 @@
    "meanings": [
     "آگهی‌ها"
    ],
-   "level": 77,
+   "level": 78,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -2326,7 +2326,7 @@
    "meanings": [
     "نوآوری"
    ],
-   "level": 81,
+   "level": 82,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -2337,7 +2337,7 @@
    "meanings": [
     "کوتاه‌سازی"
    ],
-   "level": 81,
+   "level": 82,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -2349,7 +2349,7 @@
     "خوی",
     "منش"
    ],
-   "level": 36,
+   "level": 40,
    "frequencyRankEstimate": 236,
    "difficultyScore": 39,
    "frequencyMethod": "curated_core",
@@ -2360,7 +2360,7 @@
    "meanings": [
     "گرداندن"
    ],
-   "level": 24,
+   "level": 27,
    "frequencyRankEstimate": 217,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -2372,7 +2372,7 @@
     "پیگیری",
     "دنباله"
    ],
-   "level": 20,
+   "level": 24,
    "frequencyRankEstimate": 218,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -2384,7 +2384,7 @@
     "فرهیختگی",
     "نزاکت"
    ],
-   "level": 21,
+   "level": 24,
    "frequencyRankEstimate": 219,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -2396,7 +2396,7 @@
     "خواسته",
     "گمان"
    ],
-   "level": 16,
+   "level": 18,
    "frequencyRankEstimate": 220,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -2407,7 +2407,7 @@
    "meanings": [
     "آزار"
    ],
-   "level": 15,
+   "level": 17,
    "frequencyRankEstimate": 221,
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
@@ -2418,7 +2418,7 @@
    "meanings": [
     "خواست"
    ],
-   "level": 17,
+   "level": 20,
    "frequencyRankEstimate": 222,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -2429,7 +2429,7 @@
    "meanings": [
     "میراث"
    ],
-   "level": 17,
+   "level": 19,
    "frequencyRankEstimate": 223,
    "difficultyScore": 26,
    "frequencyMethod": "curated_core",
@@ -2440,7 +2440,7 @@
    "meanings": [
     "شماره‌ها"
    ],
-   "level": 88,
+   "level": 89,
    "frequencyRankEstimate": 592,
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
@@ -2473,7 +2473,7 @@
    "meanings": [
     "آسودن"
    ],
-   "level": 88,
+   "level": 89,
    "frequencyRankEstimate": 238,
    "difficultyScore": 55,
    "frequencyMethod": "curated_core",
@@ -2495,7 +2495,7 @@
    "meanings": [
     "پیشواز"
    ],
-   "level": 76,
+   "level": 78,
    "frequencyRankEstimate": 239,
    "difficultyScore": 49,
    "frequencyMethod": "curated_core",
@@ -2528,7 +2528,7 @@
    "meanings": [
     "ولخرجی"
    ],
-   "level": 71,
+   "level": 72,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2539,7 +2539,7 @@
    "meanings": [
     "نام"
    ],
-   "level": 1,
+   "level": 2,
    "frequencyRankEstimate": 114,
    "difficultyScore": 20,
    "frequencyMethod": "curated_core",
@@ -2550,7 +2550,7 @@
    "meanings": [
     "نشان‌دادن"
    ],
-   "level": 19,
+   "level": 22,
    "frequencyRankEstimate": 224,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -2561,7 +2561,7 @@
    "meanings": [
     "همبخشی"
    ],
-   "level": 75,
+   "level": 76,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2572,7 +2572,7 @@
    "meanings": [
     "ریشه‌داری"
    ],
-   "level": 49,
+   "level": 52,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -2583,7 +2583,7 @@
    "meanings": [
     "پافشاری"
    ],
-   "level": 49,
+   "level": 52,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -2606,7 +2606,7 @@
    "meanings": [
     "افزوده"
    ],
-   "level": 23,
+   "level": 27,
    "frequencyRankEstimate": 225,
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
@@ -2617,7 +2617,7 @@
    "meanings": [
     "فرمانبرداری"
    ],
-   "level": 19,
+   "level": 23,
    "frequencyRankEstimate": 226,
    "difficultyScore": 28,
    "frequencyMethod": "curated_core",
@@ -2628,7 +2628,7 @@
    "meanings": [
     "بیان‌کردن"
    ],
-   "level": 28,
+   "level": 32,
    "frequencyRankEstimate": 227,
    "difficultyScore": 34,
    "frequencyMethod": "curated_core",
@@ -2639,7 +2639,7 @@
    "meanings": [
     "میانه‌روی"
    ],
-   "level": 75,
+   "level": 77,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2651,7 +2651,7 @@
     "خستوشدن",
     "بازگفتن"
    ],
-   "level": 28,
+   "level": 33,
    "frequencyRankEstimate": 228,
    "difficultyScore": 35,
    "frequencyMethod": "curated_core",
@@ -2673,7 +2673,7 @@
    "meanings": [
     "شگفت‌کاری"
    ],
-   "level": 84,
+   "level": 85,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -2695,7 +2695,7 @@
    "meanings": [
     "گسیل‌داشتن"
    ],
-   "level": 49,
+   "level": 52,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -2718,7 +2718,7 @@
     "اندام‌ها",
     "هم‌وندان"
    ],
-   "level": 83,
+   "level": 84,
    "frequencyRankEstimate": 544,
    "difficultyScore": 37,
    "frequencyMethod": "lexical_estimate",
@@ -2729,7 +2729,7 @@
    "meanings": [
     "آگهی‌کردن"
    ],
-   "level": 71,
+   "level": 72,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2740,7 +2740,7 @@
    "meanings": [
     "گزند"
    ],
-   "level": 21,
+   "level": 25,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -2751,7 +2751,7 @@
    "meanings": [
     "کرانه"
    ],
-   "level": 36,
+   "level": 40,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -2762,7 +2762,7 @@
    "meanings": [
     "ماندگاری"
    ],
-   "level": 59,
+   "level": 61,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -2773,7 +2773,7 @@
    "meanings": [
     "سامانِ دارایی"
    ],
-   "level": 36,
+   "level": 40,
    "frequencyRankEstimate": 241,
    "difficultyScore": 38,
    "frequencyMethod": "curated_core",
@@ -2795,7 +2795,7 @@
    "meanings": [
     "باوراندن"
    ],
-   "level": 59,
+   "level": 61,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -2807,7 +2807,7 @@
     "زاری",
     "خواهش"
    ],
-   "level": 94,
+   "level": 95,
    "frequencyRankEstimate": 718,
    "difficultyScore": 46,
    "frequencyMethod": "lexical_estimate",
@@ -2831,7 +2831,7 @@
     "دوستی",
     "خوگیری"
    ],
-   "level": 41,
+   "level": 44,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -2842,7 +2842,7 @@
    "meanings": [
     "فرمانروایی"
    ],
-   "level": 85,
+   "level": 86,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -2853,7 +2853,7 @@
    "meanings": [
     "سپرده"
    ],
-   "level": 50,
+   "level": 53,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -2864,7 +2864,7 @@
    "meanings": [
     "برتری"
    ],
-   "level": 76,
+   "level": 77,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2876,7 +2876,7 @@
     "یاری",
     "کمک‌رسانی"
    ],
-   "level": 64,
+   "level": 65,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -2898,7 +2898,7 @@
    "meanings": [
     "بازگو کردن"
    ],
-   "level": 70,
+   "level": 71,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2910,7 +2910,7 @@
     "استواری",
     "درست‌نمایی"
    ],
-   "level": 70,
+   "level": 71,
    "frequencyRankEstimate": 522,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -2921,7 +2921,7 @@
    "meanings": [
     "کرایه"
    ],
-   "level": 70,
+   "level": 71,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2932,7 +2932,7 @@
    "meanings": [
     "زنده‌سازی"
    ],
-   "level": 30,
+   "level": 34,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -2955,7 +2955,7 @@
     "دریافت",
     "فهم"
    ],
-   "level": 79,
+   "level": 80,
    "frequencyRankEstimate": 535,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -2967,7 +2967,7 @@
     "دلبستگی",
     "پیروی"
    ],
-   "level": 63,
+   "level": 65,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -2978,7 +2978,7 @@
    "meanings": [
     "واپس‌گرایی"
    ],
-   "level": 74,
+   "level": 76,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -2989,7 +2989,7 @@
    "meanings": [
     "بلندا"
    ],
-   "level": 74,
+   "level": 76,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3000,7 +3000,7 @@
    "meanings": [
     "دست‌زدن به کار بد"
    ],
-   "level": 75,
+   "level": 76,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3011,7 +3011,7 @@
    "meanings": [
     "روزی‌ها"
    ],
-   "level": 77,
+   "level": 79,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -3022,9 +3022,9 @@
    "meanings": [
     "شایستگی"
    ],
-   "level": 98,
-   "frequencyRankEstimate": 788,
-   "difficultyScore": 49,
+   "level": 99,
+   "frequencyRankEstimate": 810,
+   "difficultyScore": 51,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -3033,7 +3033,7 @@
    "meanings": [
     "درخواست"
    ],
-   "level": 92,
+   "level": 93,
    "frequencyRankEstimate": 718,
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
@@ -3044,7 +3044,7 @@
    "meanings": [
     "بازپس‌گیری"
    ],
-   "level": 96,
+   "level": 97,
    "frequencyRankEstimate": 766,
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
@@ -3055,7 +3055,7 @@
    "meanings": [
     "بهره‌گیری"
    ],
-   "level": 69,
+   "level": 70,
    "frequencyRankEstimate": 231,
    "difficultyScore": 47,
    "frequencyMethod": "curated_core",
@@ -3089,7 +3089,7 @@
     "الگو",
     "سرمشق"
    ],
-   "level": 41,
+   "level": 44,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -3101,7 +3101,7 @@
     "پرکردن",
     "سیرکردن"
    ],
-   "level": 64,
+   "level": 65,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -3123,7 +3123,7 @@
    "meanings": [
     "به‌هدف‌خوردن"
    ],
-   "level": 48,
+   "level": 51,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3134,7 +3134,7 @@
    "meanings": [
     "دلواپسی"
    ],
-   "level": 36,
+   "level": 39,
    "frequencyRankEstimate": 233,
    "difficultyScore": 38,
    "frequencyMethod": "curated_core",
@@ -3145,7 +3145,7 @@
    "meanings": [
     "آسودگی خاطر"
    ],
-   "level": 40,
+   "level": 44,
    "frequencyRankEstimate": 234,
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
@@ -3156,7 +3156,7 @@
    "meanings": [
     "کمک مالی"
    ],
-   "level": 71,
+   "level": 72,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3167,7 +3167,7 @@
    "meanings": [
     "توجه"
    ],
-   "level": 49,
+   "level": 52,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3178,7 +3178,7 @@
    "meanings": [
     "گزافه‌گویی"
    ],
-   "level": 87,
+   "level": 88,
    "frequencyRankEstimate": 579,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -3189,7 +3189,7 @@
    "meanings": [
     "خودنمایی"
    ],
-   "level": 50,
+   "level": 53,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3200,7 +3200,7 @@
    "meanings": [
     "جدایی"
    ],
-   "level": 82,
+   "level": 83,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -3211,7 +3211,7 @@
    "meanings": [
     "برگرفتن"
    ],
-   "level": 82,
+   "level": 83,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -3235,7 +3235,7 @@
     "پذیرش",
     "اعتراف"
    ],
-   "level": 70,
+   "level": 71,
    "frequencyRankEstimate": 522,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -3257,7 +3257,7 @@
    "meanings": [
     "خودداری"
    ],
-   "level": 76,
+   "level": 77,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3268,7 +3268,7 @@
    "meanings": [
     "وابستگی"
    ],
-   "level": 93,
+   "level": 94,
    "frequencyRankEstimate": 718,
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
@@ -3279,7 +3279,7 @@
    "meanings": [
     "پخش"
    ],
-   "level": 69,
+   "level": 70,
    "frequencyRankEstimate": 232,
    "difficultyScore": 47,
    "frequencyMethod": "curated_core",
@@ -3334,7 +3334,7 @@
    "meanings": [
     "فشردگی"
    ],
-   "level": 95,
+   "level": 96,
    "frequencyRankEstimate": 762,
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
@@ -3356,7 +3356,7 @@
    "meanings": [
     "نوآوری"
    ],
-   "level": 74,
+   "level": 75,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3367,7 +3367,7 @@
    "meanings": [
     "تباه‌کردن"
    ],
-   "level": 47,
+   "level": 51,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3378,9 +3378,9 @@
    "meanings": [
     "لوازم خانه"
    ],
-   "level": 80,
-   "frequencyRankEstimate": 570,
-   "difficultyScore": 34,
+   "level": 88,
+   "frequencyRankEstimate": 592,
+   "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -3389,7 +3389,7 @@
    "meanings": [
     "ستم در حق کسی"
    ],
-   "level": 84,
+   "level": 85,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -3400,7 +3400,7 @@
    "meanings": [
     "فرمان‌ها"
    ],
-   "level": 84,
+   "level": 85,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -3411,7 +3411,7 @@
    "meanings": [
     "آشفتگی"
    ],
-   "level": 81,
+   "level": 82,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -3422,7 +3422,7 @@
    "meanings": [
     "همسرگزینی"
    ],
-   "level": 25,
+   "level": 29,
    "frequencyRankEstimate": 230,
    "difficultyScore": 32,
    "frequencyMethod": "curated_core",
@@ -3521,7 +3521,7 @@
    "meanings": [
     "سایش"
    ],
-   "level": 75,
+   "level": 76,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3543,7 +3543,7 @@
    "meanings": [
     "درازگویی"
    ],
-   "level": 71,
+   "level": 72,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3554,7 +3554,7 @@
    "meanings": [
     "خوگرفتگی زیانبار"
    ],
-   "level": 40,
+   "level": 44,
    "frequencyRankEstimate": 229,
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
@@ -3565,7 +3565,7 @@
    "meanings": [
     "زیاده‌روی"
    ],
-   "level": 50,
+   "level": 53,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3576,7 +3576,7 @@
    "meanings": [
     "فروافتادن، غروب"
    ],
-   "level": 31,
+   "level": 35,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -3587,7 +3587,7 @@
    "meanings": [
     "بهبود زخم"
    ],
-   "level": 99,
+   "level": 98,
    "frequencyRankEstimate": 788,
    "difficultyScore": 51,
    "frequencyMethod": "lexical_estimate",
@@ -3598,7 +3598,7 @@
    "meanings": [
     "درآمیختگی"
    ],
-   "level": 75,
+   "level": 77,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3620,7 +3620,7 @@
    "meanings": [
     "بیزاری"
    ],
-   "level": 95,
+   "level": 96,
    "frequencyRankEstimate": 753,
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
@@ -3642,7 +3642,7 @@
    "meanings": [
     "خمش‌پذیری"
    ],
-   "level": 55,
+   "level": 58,
    "frequencyRankEstimate": 235,
    "difficultyScore": 43,
    "frequencyMethod": "curated_core",
@@ -3653,7 +3653,7 @@
    "meanings": [
     "لرزش، در اهتزاز بودن پرچم"
    ],
-   "level": 76,
+   "level": 77,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3664,7 +3664,7 @@
    "meanings": [
     "دوشیزه"
    ],
-   "level": 51,
+   "level": 53,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3675,7 +3675,7 @@
    "meanings": [
     "پاکدامن"
    ],
-   "level": 66,
+   "level": 67,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3686,7 +3686,7 @@
    "meanings": [
     "تنگ‌نظر در بخشش"
    ],
-   "level": 56,
+   "level": 59,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -3697,7 +3697,7 @@
    "meanings": [
     "بخشش"
    ],
-   "level": 37,
+   "level": 40,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -3708,7 +3708,7 @@
    "meanings": [
     "پاکی از گناه"
    ],
-   "level": 51,
+   "level": 54,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3719,7 +3719,7 @@
    "meanings": [
     "دروغِ ناروا"
    ],
-   "level": 51,
+   "level": 54,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3730,7 +3730,7 @@
    "meanings": [
     "بنیادگذاری"
    ],
-   "level": 51,
+   "level": 54,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3741,7 +3741,7 @@
    "meanings": [
     "نابود، از فارسی اما جزو ترکیب عربی نیست"
    ],
-   "level": 31,
+   "level": 35,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -3752,7 +3752,7 @@
    "meanings": [
     "جداسازی از ماده"
    ],
-   "level": 52,
+   "level": 54,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3763,7 +3763,7 @@
    "meanings": [
     "دگرگون‌ساختن ناروای سخن"
    ],
-   "level": 72,
+   "level": 73,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3774,7 +3774,7 @@
    "meanings": [
     "پندارورزی"
    ],
-   "level": 57,
+   "level": 59,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -3785,7 +3785,7 @@
    "meanings": [
     "چاره‌اندیشی"
    ],
-   "level": 52,
+   "level": 55,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3807,7 +3807,7 @@
    "meanings": [
     "همراهی با مرده تا گورستان"
    ],
-   "level": 52,
+   "level": 55,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3818,7 +3818,7 @@
    "meanings": [
     "استواری کار"
    ],
-   "level": 58,
+   "level": 60,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -3829,7 +3829,7 @@
    "meanings": [
     "نشست"
    ],
-   "level": 48,
+   "level": 51,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3840,7 +3840,7 @@
    "meanings": [
     "به‌حساب‌آوردن"
    ],
-   "level": 74,
+   "level": 75,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3851,7 +3851,7 @@
    "meanings": [
     "ویژه‌سازی"
    ],
-   "level": 81,
+   "level": 82,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -3862,7 +3862,7 @@
    "meanings": [
     "آغاز بی‌آغاز"
    ],
-   "level": 21,
+   "level": 25,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -3928,7 +3928,7 @@
    "meanings": [
     "ریشخند"
    ],
-   "level": 97,
+   "level": 98,
    "frequencyRankEstimate": 766,
    "difficultyScore": 47,
    "frequencyMethod": "lexical_estimate",
@@ -3939,7 +3939,7 @@
    "meanings": [
     "ساقط‌کردن"
    ],
-   "level": 58,
+   "level": 61,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -3950,7 +3950,7 @@
    "meanings": [
     "بلندپایگی"
    ],
-   "level": 49,
+   "level": 52,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -3961,7 +3961,7 @@
    "meanings": [
     "فروریختن فیض"
    ],
-   "level": 58,
+   "level": 61,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -3972,7 +3972,7 @@
    "meanings": [
     "بایستگی حال"
    ],
-   "level": 73,
+   "level": 74,
    "frequencyRankEstimate": 544,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -3984,7 +3984,7 @@
     "روی‌آوری",
     "توجه"
    ],
-   "level": 94,
+   "level": 95,
    "frequencyRankEstimate": 718,
    "difficultyScore": 46,
    "frequencyMethod": "lexical_estimate",
@@ -3995,7 +3995,7 @@
    "meanings": [
     "ژرف‌نگری"
    ],
-   "level": 85,
+   "level": 86,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -4018,7 +4018,7 @@
     "کوشش",
     "دلبستگی به کار"
    ],
-   "level": 80,
+   "level": 81,
    "frequencyRankEstimate": 548,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -4030,7 +4030,7 @@
     "زمانه",
     "دورهٔ کوتاه"
    ],
-   "level": 41,
+   "level": 45,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -4041,7 +4041,7 @@
    "meanings": [
     "کودنی"
    ],
-   "level": 71,
+   "level": 72,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4052,7 +4052,7 @@
    "meanings": [
     "برگرداندنِ معنی"
    ],
-   "level": 72,
+   "level": 73,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4063,7 +4063,7 @@
    "meanings": [
     "همجنسی"
    ],
-   "level": 51,
+   "level": 54,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4074,7 +4074,7 @@
    "meanings": [
     "سرگشتگی"
    ],
-   "level": 45,
+   "level": 48,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4085,7 +4085,7 @@
    "meanings": [
     "دشمنی متقابل"
    ],
-   "level": 59,
+   "level": 61,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4096,7 +4096,7 @@
    "meanings": [
     "تراوش"
    ],
-   "level": 32,
+   "level": 36,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4107,7 +4107,7 @@
    "meanings": [
     "سهل‌گیری"
    ],
-   "level": 52,
+   "level": 55,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4118,7 +4118,7 @@
    "meanings": [
     "پراکندگی"
    ],
-   "level": 32,
+   "level": 36,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4129,7 +4129,7 @@
    "meanings": [
     "ژرف‌اندیشی"
    ],
-   "level": 77,
+   "level": 78,
    "frequencyRankEstimate": 544,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -4140,7 +4140,7 @@
    "meanings": [
     "جدایی‌افکنی"
    ],
-   "level": 59,
+   "level": 62,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4151,7 +4151,7 @@
    "meanings": [
     "درخشش"
    ],
-   "level": 53,
+   "level": 55,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4163,7 +4163,7 @@
     "توانگری",
     "جاافتادگی"
    ],
-   "level": 42,
+   "level": 45,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -4174,7 +4174,7 @@
    "meanings": [
     "خوش‌گذرانی"
    ],
-   "level": 32,
+   "level": 36,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4185,7 +4185,7 @@
    "meanings": [
     "اطمینان‌یابی"
    ],
-   "level": 38,
+   "level": 42,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4196,7 +4196,7 @@
    "meanings": [
     "سنگینی"
    ],
-   "level": 30,
+   "level": 34,
    "frequencyRankEstimate": 448,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4207,7 +4207,7 @@
    "meanings": [
     "پاداش نیک"
    ],
-   "level": 77,
+   "level": 78,
    "frequencyRankEstimate": 544,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -4219,7 +4219,7 @@
     "بزرگی",
     "چیرگی"
    ],
-   "level": 64,
+   "level": 66,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -4230,7 +4230,7 @@
    "meanings": [
     "قطعیت‌بخشی"
    ],
-   "level": 22,
+   "level": 26,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -4241,7 +4241,7 @@
    "meanings": [
     "شکوه"
    ],
-   "level": 32,
+   "level": 36,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4252,7 +4252,7 @@
    "meanings": [
     "نوزاد در زهدان"
    ],
-   "level": 66,
+   "level": 68,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4263,7 +4263,7 @@
    "meanings": [
     "گمانه"
    ],
-   "level": 29,
+   "level": 33,
    "frequencyRankEstimate": 439,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4274,7 +4274,7 @@
    "meanings": [
     "گردآمدن"
    ],
-   "level": 43,
+   "level": 46,
    "frequencyRankEstimate": 474,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4285,7 +4285,7 @@
    "meanings": [
     "شیرینی"
    ],
-   "level": 53,
+   "level": 56,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4297,7 +4297,7 @@
     "شمار",
     "گستره"
    ],
-   "level": 27,
+   "level": 31,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -4308,7 +4308,7 @@
    "meanings": [
     "پایان"
    ],
-   "level": 39,
+   "level": 42,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4319,7 +4319,7 @@
    "meanings": [
     "پلیدی"
    ],
-   "level": 73,
+   "level": 75,
    "frequencyRankEstimate": 544,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4330,7 +4330,7 @@
    "meanings": [
     "پندارِ بی‌پایه"
    ],
-   "level": 60,
+   "level": 62,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4341,7 +4341,7 @@
    "meanings": [
     "دشمن"
    ],
-   "level": 27,
+   "level": 32,
    "frequencyRankEstimate": 426,
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
@@ -4352,7 +4352,7 @@
    "meanings": [
     "جاودانگی"
    ],
-   "level": 39,
+   "level": 42,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4364,7 +4364,7 @@
     "راهنمایی",
     "نشانه‌داری"
    ],
-   "level": 79,
+   "level": 80,
    "frequencyRankEstimate": 535,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -4375,7 +4375,7 @@
    "meanings": [
     "دین‌داری"
    ],
-   "level": 86,
+   "level": 87,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -4386,7 +4386,7 @@
    "meanings": [
     "پیمانِ نگهبانی"
    ],
-   "level": 56,
+   "level": 58,
    "frequencyRankEstimate": 496,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4397,7 +4397,7 @@
    "meanings": [
     "فرستادگی"
    ],
-   "level": 86,
+   "level": 87,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -4408,7 +4408,7 @@
    "meanings": [
     "پیشوا"
    ],
-   "level": 67,
+   "level": 69,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4419,7 +4419,7 @@
    "meanings": [
     "خوابِ ژرف"
    ],
-   "level": 34,
+   "level": 38,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4430,7 +4430,7 @@
    "meanings": [
     "پوشاندن"
    ],
-   "level": 22,
+   "level": 26,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -4441,7 +4441,7 @@
    "meanings": [
     "شکوهِ هراس‌انگیز"
    ],
-   "level": 34,
+   "level": 38,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4463,7 +4463,7 @@
    "meanings": [
     "ساختار"
    ],
-   "level": 53,
+   "level": 56,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4474,7 +4474,7 @@
    "meanings": [
     "گمراهی"
    ],
-   "level": 62,
+   "level": 63,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4485,7 +4485,7 @@
    "meanings": [
     "تنگدستی"
    ],
-   "level": 27,
+   "level": 32,
    "frequencyRankEstimate": 426,
    "difficultyScore": 22,
    "frequencyMethod": "lexical_estimate",
@@ -4496,7 +4496,7 @@
    "meanings": [
     "سرشت"
    ],
-   "level": 47,
+   "level": 50,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4507,7 +4507,7 @@
    "meanings": [
     "بدگمان"
    ],
-   "level": 39,
+   "level": 43,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4518,7 +4518,7 @@
    "meanings": [
     "هرگز"
    ],
-   "level": 30,
+   "level": 34,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4529,7 +4529,7 @@
    "meanings": [
     "از قضا"
    ],
-   "level": 80,
+   "level": 81,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -4540,7 +4540,7 @@
    "meanings": [
     "شاید"
    ],
-   "level": 88,
+   "level": 89,
    "frequencyRankEstimate": 596,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -4551,7 +4551,7 @@
    "meanings": [
     "در بنیاد"
    ],
-   "level": 48,
+   "level": 51,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4573,7 +4573,7 @@
    "meanings": [
     "به‌هیچ‌رو"
    ],
-   "level": 31,
+   "level": 35,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4585,7 +4585,7 @@
     "ناگزیر",
     "بی‌گمان"
    ],
-   "level": 64,
+   "level": 65,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -4596,7 +4596,7 @@
    "meanings": [
     "ولی"
    ],
-   "level": 22,
+   "level": 25,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -4607,7 +4607,7 @@
    "meanings": [
     "از روی دادگری"
    ],
-   "level": 93,
+   "level": 94,
    "frequencyRankEstimate": 718,
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
@@ -4618,7 +4618,7 @@
    "meanings": [
     "نخست آنکه"
    ],
-   "level": 31,
+   "level": 35,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4629,7 +4629,7 @@
    "meanings": [
     "سرانجام"
    ],
-   "level": 90,
+   "level": 91,
    "frequencyRankEstimate": 618,
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
@@ -4640,7 +4640,7 @@
    "meanings": [
     "دریا"
    ],
-   "level": 29,
+   "level": 33,
    "frequencyRankEstimate": 439,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4651,7 +4651,7 @@
    "meanings": [
     "گاه‌گاه"
    ],
-   "level": 38,
+   "level": 41,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4662,7 +4662,7 @@
    "meanings": [
     "همانندسازی"
    ],
-   "level": 72,
+   "level": 73,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4673,7 +4673,7 @@
    "meanings": [
     "بازرسی"
    ],
-   "level": 52,
+   "level": 55,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4684,7 +4684,7 @@
    "meanings": [
     "نزدیک به"
    ],
-   "level": 82,
+   "level": 83,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -4695,9 +4695,9 @@
    "meanings": [
     "سوم آنکه"
    ],
-   "level": 59,
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "level": 74,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -4706,7 +4706,7 @@
    "meanings": [
     "دوم آنکه"
    ],
-   "level": 60,
+   "level": 62,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4717,7 +4717,7 @@
    "meanings": [
     "سواسو"
    ],
-   "level": 22,
+   "level": 26,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -4728,7 +4728,7 @@
    "meanings": [
     "همصدایی واژه‌ها"
    ],
-   "level": 66,
+   "level": 68,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4739,7 +4739,7 @@
    "meanings": [
     "بی‌گمان"
    ],
-   "level": 33,
+   "level": 37,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4750,7 +4750,7 @@
    "meanings": [
     "به‌ویژه"
    ],
-   "level": 60,
+   "level": 62,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4761,7 +4761,7 @@
    "meanings": [
     "گودای دریا"
    ],
-   "level": 57,
+   "level": 59,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4772,7 +4772,7 @@
    "meanings": [
     "چنبره"
    ],
-   "level": 86,
+   "level": 87,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -4783,7 +4783,7 @@
    "meanings": [
     "دادخواهی"
    ],
-   "level": 67,
+   "level": 68,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4794,9 +4794,9 @@
    "meanings": [
     "درست به‌همان‌گونه"
    ],
-   "level": 61,
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "level": 75,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -4805,7 +4805,7 @@
    "meanings": [
     "در نهاد خود"
    ],
-   "level": 39,
+   "level": 42,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4817,7 +4817,7 @@
     "خرده",
     "بسیار ریز"
    ],
-   "level": 44,
+   "level": 47,
    "frequencyRankEstimate": 461,
    "difficultyScore": 29,
    "frequencyMethod": "lexical_estimate",
@@ -4828,7 +4828,7 @@
    "meanings": [
     "آشکارا و قانونی"
    ],
-   "level": 33,
+   "level": 37,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4839,7 +4839,7 @@
    "meanings": [
     "شش"
    ],
-   "level": 43,
+   "level": 46,
    "frequencyRankEstimate": 474,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4850,7 +4850,7 @@
    "meanings": [
     "آشکارا"
    ],
-   "level": 76,
+   "level": 77,
    "frequencyRankEstimate": 548,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4872,7 +4872,7 @@
    "meanings": [
     "در ضمن"
    ],
-   "level": 39,
+   "level": 43,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -4883,7 +4883,7 @@
    "meanings": [
     "به‌خودیِ‌خود"
    ],
-   "level": 34,
+   "level": 38,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4894,7 +4894,7 @@
    "meanings": [
     "سپرز"
    ],
-   "level": 68,
+   "level": 69,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -4905,7 +4905,7 @@
    "meanings": [
     "به‌ظاهر"
    ],
-   "level": 62,
+   "level": 63,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4916,7 +4916,7 @@
    "meanings": [
     "خانواده"
    ],
-   "level": 54,
+   "level": 57,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4927,7 +4927,7 @@
    "meanings": [
     "رگ‌وپی، پی عصبی"
    ],
-   "level": 43,
+   "level": 46,
    "frequencyRankEstimate": 474,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4938,7 +4938,7 @@
    "meanings": [
     "ماهیچه"
    ],
-   "level": 77,
+   "level": 78,
    "frequencyRankEstimate": 544,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -4950,7 +4950,7 @@
     "بیشتر",
     "در اصل"
    ],
-   "level": 65,
+   "level": 66,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -4961,7 +4961,7 @@
    "meanings": [
     "در کردار"
    ],
-   "level": 35,
+   "level": 39,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -4972,7 +4972,7 @@
    "meanings": [
     "بن‌مایه"
    ],
-   "level": 47,
+   "level": 50,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -4983,7 +4983,7 @@
    "meanings": [
     "در بیشترِ هنگام‌ها"
    ],
-   "level": 62,
+   "level": 63,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -4995,7 +4995,7 @@
     "بی‌درنگ",
     "هم‌اکنون"
    ],
-   "level": 43,
+   "level": 46,
    "frequencyRankEstimate": 452,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -5007,7 +5007,7 @@
     "کانون",
     "محورِ زمین"
    ],
-   "level": 69,
+   "level": 70,
    "frequencyRankEstimate": 496,
    "difficultyScore": 33,
    "frequencyMethod": "lexical_estimate",
@@ -5019,7 +5019,7 @@
     "یکسره",
     "سراسر"
    ],
-   "level": 65,
+   "level": 66,
    "frequencyRankEstimate": 500,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -5030,7 +5030,7 @@
    "meanings": [
     "جگر"
    ],
-   "level": 43,
+   "level": 47,
    "frequencyRankEstimate": 474,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5041,7 +5041,7 @@
    "meanings": [
     "سراسر"
    ],
-   "level": 23,
+   "level": 27,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -5052,7 +5052,7 @@
    "meanings": [
     "اشارهٔ پوشیده"
    ],
-   "level": 73,
+   "level": 74,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5063,7 +5063,7 @@
    "meanings": [
     "به‌ناگزیر"
    ],
-   "level": 54,
+   "level": 57,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5085,7 +5085,7 @@
    "meanings": [
     "برای نمونه"
    ],
-   "level": 40,
+   "level": 43,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -5096,9 +5096,9 @@
    "meanings": [
     "سه‌گوش"
    ],
-   "level": 77,
-   "frequencyRankEstimate": 544,
-   "difficultyScore": 34,
+   "level": 84,
+   "frequencyRankEstimate": 566,
+   "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -5107,7 +5107,7 @@
    "meanings": [
     "دوباره"
    ],
-   "level": 55,
+   "level": 57,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5118,7 +5118,7 @@
    "meanings": [
     "دادگاه"
    ],
-   "level": 87,
+   "level": 88,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -5130,7 +5130,7 @@
     "کانون",
     "میله"
    ],
-   "level": 76,
+   "level": 78,
    "frequencyRankEstimate": 522,
    "difficultyScore": 35,
    "frequencyMethod": "lexical_estimate",
@@ -5141,7 +5141,7 @@
    "meanings": [
     "به‌ویژه"
    ],
-   "level": 83,
+   "level": 84,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -5152,7 +5152,7 @@
    "meanings": [
     "چرخهٔ گردش"
    ],
-   "level": 68,
+   "level": 69,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5163,7 +5163,7 @@
    "meanings": [
     "چهارگوش"
    ],
-   "level": 68,
+   "level": 70,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5174,7 +5174,7 @@
    "meanings": [
     "برابر"
    ],
-   "level": 55,
+   "level": 57,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5185,7 +5185,7 @@
    "meanings": [
     "تپش"
    ],
-   "level": 56,
+   "level": 59,
    "frequencyRankEstimate": 496,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5196,7 +5196,7 @@
    "meanings": [
     "کمابیش"
    ],
-   "level": 55,
+   "level": 58,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5207,7 +5207,7 @@
    "meanings": [
     "گونه‌وار"
    ],
-   "level": 35,
+   "level": 39,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5229,7 +5229,7 @@
    "meanings": [
     "خویی"
    ],
-   "level": 41,
+   "level": 44,
    "frequencyRankEstimate": 237,
    "difficultyScore": 40,
    "frequencyMethod": "curated_core",
@@ -5240,7 +5240,7 @@
    "meanings": [
     "دفتری"
    ],
-   "level": 84,
+   "level": 85,
    "frequencyRankEstimate": 570,
    "difficultyScore": 36,
    "frequencyMethod": "lexical_estimate",
@@ -5251,7 +5251,7 @@
    "meanings": [
     "نگارشی"
    ],
-   "level": 65,
+   "level": 66,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5262,7 +5262,7 @@
    "meanings": [
     "بنیادین"
    ],
-   "level": 31,
+   "level": 35,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5284,7 +5284,7 @@
    "meanings": [
     "خدایی"
    ],
-   "level": 65,
+   "level": 67,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5295,7 +5295,7 @@
    "meanings": [
     "ایمن"
    ],
-   "level": 22,
+   "level": 25,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -5306,7 +5306,7 @@
    "meanings": [
     "آدمی"
    ],
-   "level": 93,
+   "level": 94,
    "frequencyRankEstimate": 718,
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
@@ -5317,7 +5317,7 @@
    "meanings": [
     "دیرینه"
    ],
-   "level": 82,
+   "level": 83,
    "frequencyRankEstimate": 570,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -5328,7 +5328,7 @@
    "meanings": [
     "گیرا"
    ],
-   "level": 32,
+   "level": 36,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5339,7 +5339,7 @@
    "meanings": [
     "تنی"
    ],
-   "level": 66,
+   "level": 67,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5350,7 +5350,7 @@
    "meanings": [
     "گروهی"
    ],
-   "level": 33,
+   "level": 37,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5361,7 +5361,7 @@
    "meanings": [
     "بند سخن"
    ],
-   "level": 45,
+   "level": 48,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5372,9 +5372,9 @@
    "meanings": [
     "راست"
    ],
-   "level": 60,
-   "frequencyRankEstimate": 522,
-   "difficultyScore": 30,
+   "level": 74,
+   "frequencyRankEstimate": 544,
+   "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
    "frequencyBand": "میانه"
   },
@@ -5383,7 +5383,7 @@
    "meanings": [
     "برونی"
    ],
-   "level": 60,
+   "level": 62,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5394,7 +5394,7 @@
    "meanings": [
     "ویژه"
    ],
-   "level": 61,
+   "level": 63,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5405,7 +5405,7 @@
    "meanings": [
     "جامه‌دوز"
    ],
-   "level": 57,
+   "level": 60,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5416,7 +5416,7 @@
    "meanings": [
     "اندرونی"
    ],
-   "level": 61,
+   "level": 63,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5427,7 +5427,7 @@
    "meanings": [
     "این‌جهانی"
    ],
-   "level": 53,
+   "level": 56,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5438,7 +5438,7 @@
    "meanings": [
     "آیینی"
    ],
-   "level": 67,
+   "level": 68,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5449,7 +5449,7 @@
    "meanings": [
     "درونی"
    ],
-   "level": 57,
+   "level": 60,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5460,7 +5460,7 @@
    "meanings": [
     "دیوانی"
    ],
-   "level": 67,
+   "level": 68,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5471,7 +5471,7 @@
    "meanings": [
     "روانی"
    ],
-   "level": 45,
+   "level": 48,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5493,7 +5493,7 @@
    "meanings": [
     "بخشنده"
    ],
-   "level": 37,
+   "level": 41,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -5504,7 +5504,7 @@
    "meanings": [
     "تند"
    ],
-   "level": 34,
+   "level": 38,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5526,7 +5526,7 @@
    "meanings": [
     "دلیر"
    ],
-   "level": 34,
+   "level": 38,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5537,7 +5537,7 @@
    "meanings": [
     "خودی"
    ],
-   "level": 39,
+   "level": 42,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -5548,7 +5548,7 @@
    "meanings": [
     "گنجه"
    ],
-   "level": 61,
+   "level": 63,
    "frequencyRankEstimate": 522,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5559,7 +5559,7 @@
    "meanings": [
     "شکارچی"
    ],
-   "level": 47,
+   "level": 49,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5570,7 +5570,7 @@
    "meanings": [
     "پزشکی"
    ],
-   "level": 43,
+   "level": 46,
    "frequencyRankEstimate": 474,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5581,7 +5581,7 @@
    "meanings": [
     "پزشک"
    ],
-   "level": 68,
+   "level": 69,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5592,7 +5592,7 @@
    "meanings": [
     "سرشتی"
    ],
-   "level": 54,
+   "level": 56,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5603,7 +5603,7 @@
    "meanings": [
     "روزمره"
    ],
-   "level": 35,
+   "level": 38,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5614,7 +5614,7 @@
    "meanings": [
     "شهودی"
    ],
-   "level": 91,
+   "level": 92,
    "frequencyRankEstimate": 618,
    "difficultyScore": 40,
    "frequencyMethod": "lexical_estimate",
@@ -5625,7 +5625,7 @@
    "meanings": [
     "دانشی"
    ],
-   "level": 68,
+   "level": 69,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5636,7 +5636,7 @@
    "meanings": [
     "کاربردی"
    ],
-   "level": 35,
+   "level": 39,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5647,7 +5647,7 @@
    "meanings": [
     "همگانی"
    ],
-   "level": 54,
+   "level": 57,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5658,7 +5658,7 @@
    "meanings": [
     "بیرونی"
    ],
-   "level": 35,
+   "level": 39,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5669,7 +5669,7 @@
    "meanings": [
     "کننده (در دستور زبان)"
    ],
-   "level": 68,
+   "level": 69,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5681,7 +5681,7 @@
     "سرگرد",
     "درجه‌دار"
    ],
-   "level": 62,
+   "level": 64,
    "frequencyRankEstimate": 487,
    "difficultyScore": 31,
    "frequencyMethod": "lexical_estimate",
@@ -5693,7 +5693,7 @@
     "کار",
     "فرمان"
    ],
-   "level": 26,
+   "level": 30,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -5704,7 +5704,7 @@
    "meanings": [
     "درست‌نویسی"
    ],
-   "level": 65,
+   "level": 67,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5715,7 +5715,7 @@
    "meanings": [
     "نگارش"
    ],
-   "level": 92,
+   "level": 93,
    "frequencyRankEstimate": 692,
    "difficultyScore": 43,
    "frequencyMethod": "lexical_estimate",
@@ -5726,7 +5726,7 @@
    "meanings": [
     "دیداری"
    ],
-   "level": 44,
+   "level": 47,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5738,7 +5738,7 @@
     "دو مصراع",
     "خانه"
    ],
-   "level": 36,
+   "level": 40,
    "frequencyRankEstimate": 439,
    "difficultyScore": 27,
    "frequencyMethod": "lexical_estimate",
@@ -5749,7 +5749,7 @@
    "meanings": [
     "آزمایشی"
    ],
-   "level": 51,
+   "level": 54,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5760,7 +5760,7 @@
    "meanings": [
     "چاقو-پزشک، برنده"
    ],
-   "level": 66,
+   "level": 67,
    "frequencyRankEstimate": 522,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5772,7 +5772,7 @@
     "گردآمده",
     "بیش از یک"
    ],
-   "level": 26,
+   "level": 30,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -5783,7 +5783,7 @@
    "meanings": [
     "زیستی-جفتی"
    ],
-   "level": 33,
+   "level": 37,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5794,7 +5794,7 @@
    "meanings": [
     "دریافتی"
    ],
-   "level": 22,
+   "level": 26,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -5805,7 +5805,7 @@
    "meanings": [
     "باربر"
    ],
-   "level": 45,
+   "level": 48,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5816,7 +5816,7 @@
    "meanings": [
     "میانجی خرید و فروش"
    ],
-   "level": 45,
+   "level": 48,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5827,7 +5827,7 @@
    "meanings": [
     "چارگانی"
    ],
-   "level": 72,
+   "level": 73,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5860,7 +5860,7 @@
    "meanings": [
     "شنیداری"
    ],
-   "level": 46,
+   "level": 49,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5872,7 +5872,7 @@
     "ریخت‌شناسی واژه",
     "هزینه‌کردن"
    ],
-   "level": 27,
+   "level": 31,
    "frequencyRankEstimate": 404,
    "difficultyScore": 23,
    "frequencyMethod": "lexical_estimate",
@@ -5883,7 +5883,7 @@
    "meanings": [
     "آوایی"
    ],
-   "level": 46,
+   "level": 49,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5894,7 +5894,7 @@
    "meanings": [
     "پزشکی"
    ],
-   "level": 29,
+   "level": 33,
    "frequencyRankEstimate": 426,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -5905,7 +5905,7 @@
    "meanings": [
     "دلی"
    ],
-   "level": 72,
+   "level": 73,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -5916,7 +5916,7 @@
    "meanings": [
     "خردی"
    ],
-   "level": 57,
+   "level": 60,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5927,7 +5927,7 @@
    "meanings": [
     "عموی پدری"
    ],
-   "level": 23,
+   "level": 27,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -5938,7 +5938,7 @@
    "meanings": [
     "خواهر پدر"
    ],
-   "level": 23,
+   "level": 26,
    "frequencyRankEstimate": 404,
    "difficultyScore": 20,
    "frequencyMethod": "lexical_estimate",
@@ -5949,7 +5949,7 @@
    "meanings": [
     "چامهٔ عاشقانه"
    ],
-   "level": 37,
+   "level": 41,
    "frequencyRankEstimate": 461,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -5960,7 +5960,7 @@
    "meanings": [
     "دین‌شناسی حقوقی"
    ],
-   "level": 56,
+   "level": 59,
    "frequencyRankEstimate": 496,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -5971,7 +5971,7 @@
    "meanings": [
     "اندیشه‌ای"
    ],
-   "level": 47,
+   "level": 50,
    "frequencyRankEstimate": 487,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -5982,7 +5982,7 @@
    "meanings": [
     "مامای زایمان"
    ],
-   "level": 89,
+   "level": 90,
    "frequencyRankEstimate": 592,
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
@@ -5993,7 +5993,7 @@
    "meanings": [
     "هم‌آوایی پایانی"
    ],
-   "level": 89,
+   "level": 90,
    "frequencyRankEstimate": 592,
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
@@ -6004,7 +6004,7 @@
    "meanings": [
     "بازخوانی بلند"
    ],
-   "level": 89,
+   "level": 90,
    "frequencyRankEstimate": 592,
    "difficultyScore": 38,
    "frequencyMethod": "lexical_estimate",
@@ -6015,7 +6015,7 @@
    "meanings": [
     "گوشت‌فروش"
    ],
-   "level": 58,
+   "level": 60,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -6026,7 +6026,7 @@
    "meanings": [
     "چامهٔ بلند"
    ],
-   "level": 78,
+   "level": 79,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -6037,7 +6037,7 @@
    "meanings": [
     "چگونگی‌محور"
    ],
-   "level": 35,
+   "level": 39,
    "frequencyRankEstimate": 452,
    "difficultyScore": 24,
    "frequencyMethod": "lexical_estimate",
@@ -6048,7 +6048,7 @@
    "meanings": [
     "دگرگون‌سازی مواد"
    ],
-   "level": 55,
+   "level": 58,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -6059,7 +6059,7 @@
    "meanings": [
     "گذشته"
    ],
-   "level": 40,
+   "level": 43,
    "frequencyRankEstimate": 474,
    "difficultyScore": 26,
    "frequencyMethod": "lexical_estimate",
@@ -6070,7 +6070,7 @@
    "meanings": [
     "اندازهٔ پول"
    ],
-   "level": 58,
+   "level": 60,
    "frequencyRankEstimate": 509,
    "difficultyScore": 30,
    "frequencyMethod": "lexical_estimate",
@@ -6081,7 +6081,7 @@
    "meanings": [
     "دلگیرشده"
    ],
-   "level": 78,
+   "level": 79,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -6092,7 +6092,7 @@
    "meanings": [
     "سرگشته"
    ],
-   "level": 72,
+   "level": 73,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -6103,7 +6103,7 @@
    "meanings": [
     "سپاسگزار"
    ],
-   "level": 54,
+   "level": 57,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
@@ -6114,7 +6114,7 @@
    "meanings": [
     "شگفت‌زده"
    ],
-   "level": 73,
+   "level": 74,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -6125,7 +6125,7 @@
    "meanings": [
     "بیزار"
    ],
-   "level": 73,
+   "level": 74,
    "frequencyRankEstimate": 535,
    "difficultyScore": 32,
    "frequencyMethod": "lexical_estimate",
@@ -6136,7 +6136,7 @@
    "meanings": [
     "چامهٔ دوبیتی‌پیوسته"
    ],
-   "level": 78,
+   "level": 80,
    "frequencyRankEstimate": 557,
    "difficultyScore": 34,
    "frequencyMethod": "lexical_estimate",
@@ -6162,7 +6162,7 @@
     "آموزشگاه"
    ],
    "concept": "محلی برای آموزش و یادگیری دانش‌آموزان.",
-   "level": 5,
+   "level": 6,
    "frequencyRankEstimate": 103,
    "difficultyScore": 31,
    "frequencyMethod": "curated_core",
@@ -6176,7 +6176,7 @@
     "طلب‌کننده"
    ],
    "concept": "شخصی که به دنبال علم یا چیزی می‌گردد.",
-   "level": 4,
+   "level": 5,
    "frequencyRankEstimate": 104,
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
@@ -6189,7 +6189,7 @@
     "آموزگار"
    ],
    "concept": "کسی که علم و دانش را به دیگران می‌آموزد.",
-   "level": 3,
+   "level": 4,
    "frequencyRankEstimate": 105,
    "difficultyScore": 27,
    "frequencyMethod": "curated_core",
@@ -6203,7 +6203,7 @@
     "صلح"
    ],
    "concept": "درود و تحیت، همچنین به معنای صلح و امنیت.",
-   "level": 3,
+   "level": 5,
    "frequencyRankEstimate": 101,
    "difficultyScore": 30,
    "frequencyMethod": "curated_core",
@@ -6215,10 +6215,424 @@
     "هواپیما"
    ],
    "concept": "وسیله‌ای انسان ساخت برای پرواز",
-   "level": 54,
+   "level": 56,
    "frequencyRankEstimate": 500,
    "difficultyScore": 28,
    "frequencyMethod": "lexical_estimate",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "شيء",
+   "meanings": [
+    "چیز"
+   ],
+   "concept": "چیزی که می‌توان درباره‌اش اندیشید، گفت یا پرسید.",
+   "level": 1,
+   "frequencyRankEstimate": 25,
+   "difficultyScore": 20,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "أمر",
+   "meanings": [
+    "کار",
+    "فرمان"
+   ],
+   "concept": "کار، موضوع یا فرمانی که درباره‌اش سخن گفته می‌شود.",
+   "level": 1,
+   "frequencyRankEstimate": 53,
+   "difficultyScore": 23,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "وقت",
+   "meanings": [
+    "هنگام",
+    "گاه"
+   ],
+   "concept": "بازه یا هنگام انجام یک کار.",
+   "level": 2,
+   "frequencyRankEstimate": 88,
+   "difficultyScore": 25,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "أحد",
+   "meanings": [
+    "کسی",
+    "یک‌تن"
+   ],
+   "concept": "یک تن از میان چند تن؛ شخصی نامشخص.",
+   "level": 2,
+   "frequencyRankEstimate": 91,
+   "difficultyScore": 23,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "صحيح",
+   "meanings": [
+    "درست",
+    "راست"
+   ],
+   "concept": "آنچه نادرست یا کژ نیست.",
+   "level": 2,
+   "frequencyRankEstimate": 83,
+   "difficultyScore": 27,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "جيد",
+   "meanings": [
+    "خوب",
+    "نیک"
+   ],
+   "concept": "دارای ویژگی یا کیفیت پسندیده.",
+   "level": 2,
+   "frequencyRankEstimate": 92,
+   "difficultyScore": 23,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "رجل",
+   "meanings": [
+    "مرد"
+   ],
+   "concept": "انسان بالغ مذکر.",
+   "level": 1,
+   "frequencyRankEstimate": 93,
+   "difficultyScore": 20,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "أكثر",
+   "meanings": [
+    "بیشتر"
+   ],
+   "concept": "دارای اندازه یا شمار افزون‌تر.",
+   "level": 3,
+   "frequencyRankEstimate": 97,
+   "difficultyScore": 26,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "بسیار رایج"
+  },
+  {
+   "arabic": "اليوم",
+   "meanings": [
+    "امروز"
+   ],
+   "concept": "روز کنونی.",
+   "level": 4,
+   "frequencyRankEstimate": 101,
+   "difficultyScore": 28,
+   "frequencyMethod": "opensubtitles_top100",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "أب",
+   "meanings": [
+    "پدر"
+   ],
+   "concept": "مردی که فرزندی دارد.",
+   "level": 7,
+   "frequencyRankEstimate": 255,
+   "difficultyScore": 16,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "أم",
+   "meanings": [
+    "مادر"
+   ],
+   "concept": "زنی که فرزندی دارد.",
+   "level": 7,
+   "frequencyRankEstimate": 256,
+   "difficultyScore": 16,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "أخ",
+   "meanings": [
+    "برادر"
+   ],
+   "concept": "فرزند مذکرِ همان پدر یا مادر.",
+   "level": 9,
+   "frequencyRankEstimate": 257,
+   "difficultyScore": 18,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "أخت",
+   "meanings": [
+    "خواهر"
+   ],
+   "concept": "فرزند مؤنثِ همان پدر یا مادر.",
+   "level": 17,
+   "frequencyRankEstimate": 258,
+   "difficultyScore": 22,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "ابن",
+   "meanings": [
+    "پسر"
+   ],
+   "concept": "فرزند مذکر.",
+   "level": 12,
+   "frequencyRankEstimate": 259,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "بنت",
+   "meanings": [
+    "دختر"
+   ],
+   "concept": "فرزند مؤنث.",
+   "level": 12,
+   "frequencyRankEstimate": 260,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "امرأة",
+   "meanings": [
+    "زن"
+   ],
+   "concept": "انسان بالغ مؤنث.",
+   "level": 25,
+   "frequencyRankEstimate": 261,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "طفل",
+   "meanings": [
+    "کودک"
+   ],
+   "concept": "انسان در سال‌های آغازین زندگی.",
+   "level": 12,
+   "frequencyRankEstimate": 262,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "صديق",
+   "meanings": [
+    "دوست"
+   ],
+   "concept": "کسی که با دیگری دوستی دارد.",
+   "level": 22,
+   "frequencyRankEstimate": 263,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "بيت",
+   "meanings": [
+    "خانه"
+   ],
+   "concept": "جایی برای زندگی و سکونت.",
+   "level": 15,
+   "frequencyRankEstimate": 264,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "باب",
+   "meanings": [
+    "در"
+   ],
+   "concept": "بخشی که راه ورود و خروج را می‌گشاید یا می‌بندد.",
+   "level": 15,
+   "frequencyRankEstimate": 265,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "شمس",
+   "meanings": [
+    "خورشید"
+   ],
+   "concept": "ستاره‌ای که زمین به دور آن می‌گردد.",
+   "level": 20,
+   "frequencyRankEstimate": 266,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "قمر",
+   "meanings": [
+    "ماه"
+   ],
+   "concept": "جرم آسمانی که به دور زمین می‌گردد.",
+   "level": 23,
+   "frequencyRankEstimate": 267,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "شارع",
+   "meanings": [
+    "خیابان"
+   ],
+   "concept": "راهی درون شهر برای رفت‌وآمد.",
+   "level": 20,
+   "frequencyRankEstimate": 268,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "قلب",
+   "meanings": [
+    "دل"
+   ],
+   "concept": "اندام تپندهٔ خون‌رسان بدن.",
+   "level": 31,
+   "frequencyRankEstimate": 269,
+   "difficultyScore": 30,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "يوم",
+   "meanings": [
+    "روز"
+   ],
+   "concept": "بازه‌ای نزدیک به بیست‌وچهار ساعت.",
+   "level": 16,
+   "frequencyRankEstimate": 270,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "ماء",
+   "meanings": [
+    "آب"
+   ],
+   "concept": "مایعی بی‌رنگ و بی‌بو که برای زندگی ضروری است.",
+   "level": 21,
+   "frequencyRankEstimate": 271,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "أرض",
+   "meanings": [
+    "زمین"
+   ],
+   "concept": "خشکی یا سیاره‌ای که بر آن زندگی می‌کنیم.",
+   "level": 24,
+   "frequencyRankEstimate": 272,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "سماء",
+   "meanings": [
+    "آسمان"
+   ],
+   "concept": "فضای گسترده‌ای که از زمین دیده می‌شود.",
+   "level": 28,
+   "frequencyRankEstimate": 273,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "مدينة",
+   "meanings": [
+    "شهر"
+   ],
+   "concept": "آبادی بزرگ با جمعیت و ساختار شهری.",
+   "level": 28,
+   "frequencyRankEstimate": 274,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "طريق",
+   "meanings": [
+    "راه"
+   ],
+   "concept": "مسیر رفتن از جایی به جای دیگر.",
+   "level": 24,
+   "frequencyRankEstimate": 275,
+   "difficultyScore": 26,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "حياة",
+   "meanings": [
+    "زندگی"
+   ],
+   "concept": "بودن و زیستن جاندار.",
+   "level": 28,
+   "frequencyRankEstimate": 276,
+   "difficultyScore": 28,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "مال",
+   "meanings": [
+    "دارایی",
+    "پول"
+   ],
+   "concept": "چیزهای ارزشمند و دارایی یک تن.",
+   "level": 27,
+   "frequencyRankEstimate": 277,
+   "difficultyScore": 27,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "ناس",
+   "meanings": [
+    "مردم"
+   ],
+   "concept": "گروهی از انسان‌ها.",
+   "level": 16,
+   "frequencyRankEstimate": 278,
+   "difficultyScore": 20,
+   "frequencyMethod": "curated_core",
+   "frequencyBand": "رایج"
+  },
+  {
+   "arabic": "صباح",
+   "meanings": [
+    "بامداد"
+   ],
+   "concept": "بخش آغازین روز، پیش از نیمروز.",
+   "level": 21,
+   "frequencyRankEstimate": 279,
+   "difficultyScore": 24,
+   "frequencyMethod": "curated_core",
    "frequencyBand": "رایج"
   }
  ]
