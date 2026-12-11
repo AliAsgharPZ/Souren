@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'package:flutter/physics.dart';
+import 'lucide.dart';
 import 'package:material_ui/material_ui.dart';
 import 'data/ario_lab.dart';
 import 'data/store.dart';
@@ -6,6 +8,69 @@ import 'data/store.dart';
 double _radius90(double maximumRadius) => maximumRadius * 0.9;
 
 typedef ArioLabRatedCallback = Future<void> Function(String wordId, ArioReviewRating rating);
+
+class ArioLabBackAction extends StatefulWidget {
+  final Color color;
+  const ArioLabBackAction({super.key, required this.color});
+
+  @override
+  State<ArioLabBackAction> createState() => _ArioLabBackActionState();
+}
+
+class _ArioLabBackActionState extends State<ArioLabBackAction>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scale = AnimationController(
+    vsync: this,
+    lowerBound: .92,
+    upperBound: 1.02,
+    value: 1,
+  );
+
+  void _springTo(double target) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _scale.value = 1;
+      return;
+    }
+    _scale.animateWith(SpringSimulation(
+      const SpringDescription(mass: 1, stiffness: 420, damping: 30),
+      _scale.value,
+      target,
+      _scale.velocity,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => _springTo(.95),
+    onTapUp: (_) => _springTo(1),
+    onTapCancel: () => _springTo(1),
+    onTap: () => Navigator.of(context).maybePop(),
+    child: Semantics(
+      button: true,
+      label: 'بازگشت',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: AnimatedBuilder(
+          animation: _scale,
+          builder: (context, child) => Transform.scale(
+            scale: MediaQuery.maybeOf(context)?.disableAnimations ?? false
+                ? 1
+                : _scale.value,
+            child: child,
+          ),
+          child: Icon(LucideIcons.arrowLeft, color: widget.color, size: 24),
+        ),
+      ),
+    ),
+  );
+}
 
 class ArioLabQuizPage extends StatefulWidget {
   final List<Entry> entries;
@@ -108,7 +173,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: Text(widget.title), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: Text(widget.title), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -116,13 +181,6 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
               if (!_started)
                 _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(widget.mixedChallenge ? 'چالش چندمهارته' : 'تمرین مستقل واژگان', style: TextStyle(color: widget.textColor, fontSize: 19, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.mixedChallenge
-                        ? '۱۲ پرسش با جابه‌جایی میان ترجمه، یادآوری معکوس و تشخیص واژه از روی تعریف. نتیجه فقط روی همین دستگاه ثبت می‌شود.'
-                        : 'یک دور ۱۰ پرسشی از واژه‌های پایگاه آفلاین. جهت پرسش را خودت انتخاب کن.',
-                    style: TextStyle(color: widget.mutedColor, height: 1.8, fontSize: 13),
-                  ),
                   if (!widget.mixedChallenge) ...[
                     const SizedBox(height: 18),
                     Text('شیوهٔ تمرین', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
@@ -231,12 +289,11 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
   @override
   Widget build(BuildContext context) {
     final entry = _current;
-    final nextDue = widget.reviewState.nextDueAt(_byId.keys);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('مرور هوشمند'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: const Text('مرور هوشمند'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -246,13 +303,9 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
                   Icon(Icons.event_available_outlined, color: widget.selectedColor, size: 30),
                   const SizedBox(height: 9),
                   Text('برنامهٔ مرور', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 5),
-                  Text(nextDue == null ? 'با یادگیری واژه‌ها، کارت‌های مرور در این بخش ساخته می‌شوند.' : 'نوبت بعدی: ${_formatDue(nextDue)}', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
                 ])),
                 const SizedBox(height: 12),
                 Text(_queue.isEmpty ? 'فعلاً واژهٔ سررسیدشده‌ای نداری.' : 'مرور این نوبت تمام شد.', textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Text('زمان‌بندی مرور به پاسخ‌های قبلی وابسته است و روی همین دستگاه نگهداری می‌شود.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.8)),
               ] else ...[
                 Row(children: [
                   Expanded(child: Text('کارت ${_index + 1} از ${_queue.length}', style: TextStyle(color: widget.mutedColor, fontWeight: FontWeight.w700))),
@@ -301,14 +354,6 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
     );
   }
 
-  String _formatDue(DateTime date) {
-    final now = DateTime.now();
-    if (date.isBefore(now.add(const Duration(days: 1)))) {
-      return 'امروز، ساعت ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-    }
-    return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
-  }
-
   Widget _ratingButton(String label, ArioReviewRating rating, Color color) => OutlinedButton(
     onPressed: _busy ? null : () async {
       final entry = _current;
@@ -345,7 +390,7 @@ class _ArioLabFlashcardsPageState extends State<ArioLabFlashcardsPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('فلش‌کارت واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: const Text('فلش‌کارت واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -434,7 +479,7 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: widget.backgroundColor,
-        appBar: AppBar(title: const Text('کاوشگر واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0),
+        appBar: AppBar(title: const Text('کاوشگر واژگان'), backgroundColor: widget.backgroundColor, foregroundColor: widget.textColor, elevation: 0, automaticallyImplyLeading: false, actions: [ArioLabBackAction(color: widget.textColor)]),
         body: SafeArea(
           child: Column(children: [
             Padding(
@@ -465,7 +510,6 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     title: Text(entry.ar, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                    subtitle: Text(entry.fa.join('، '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: widget.mutedColor)),
                     trailing: Icon(Icons.chevron_left, color: widget.mutedColor),
                     onTap: () => _showEntry(entry),
                   );

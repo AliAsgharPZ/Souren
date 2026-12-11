@@ -2618,7 +2618,7 @@ class _ShellState extends State<Shell> {
     final curriculum = await ArioCurriculum.load();
     final s = await SettingsStore.ensureLoaded();
     final cats = await Categories.load();
-    final loadedProverbs = widget.initialArioMode ? null : await Proverbs.load();
+    final loadedProverbs = await Proverbs.load();
     final fav = widget.initialArioMode ? null : await SharedFiles.readJson('favorites.json');
     final lk = widget.initialArioMode ? null : await SharedFiles.readJson('liked.json');
     final learned = widget.initialArioMode ? null : await SharedFiles.readJson('learned.json');
@@ -2633,7 +2633,7 @@ class _ShellState extends State<Shell> {
       arioCurriculum = curriculum;
       settings = s;
       categories = cats;
-      if (loadedProverbs != null) proverbs = loadedProverbs;
+      proverbs = loadedProverbs;
       if (fav != null && fav['words'] is List) {
         favorites = (fav['words'] as List).map((e) => e.toString()).toSet();
       }
@@ -5930,11 +5930,11 @@ class _ShellState extends State<Shell> {
               onTap: headerAction,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(32))),
+                decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(32))),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(LucideIcons.zap, color: pal.bg, size: 16),
+                  Icon(LucideIcons.zap, color: pal.ink, size: 16),
                   const SizedBox(width: 6),
-                  Text('Daily Boss', style: TextStyle(color: pal.bg, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  Text('چالش روزانه', style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),
@@ -5945,135 +5945,164 @@ class _ShellState extends State<Shell> {
   );
 
   Widget _arioHome(Dictionary d) {
-    final lessonCount = arioCurriculum?.stages.length ?? 0;
-    final completed = arioCompletedLessons.length;
+    final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
+    final lessonCount = stages.length;
     final currentLesson = _nextArioLesson(lessonCount);
-    final words = d.entries.where((entry) => entry.hasFa).toList(growable: false);
-    final today = DateTime.now();
-    final daily = words.isEmpty
-        ? null
-        : words[(today.year * 372 + today.month * 31 + today.day) % words.length];
-    final progress = lessonCount == 0 ? 0.0 : (completed / lessonCount).clamp(0.0, 1.0).toDouble();
-    final nextStages = arioCurriculum?.stages.where((stage) => stage.level == currentLesson + 1).toList() ?? const <ArioStagePlan>[];
-    final nextStage = nextStages.isEmpty ? null : nextStages.first;
+    final completed = arioCompletedLessons.length;
+    final visibleCount = (lessonCount - currentLesson).clamp(0, 7).toInt();
+    // Stable pseudo-random positions: the nodes stay inside the central half
+    // and do not jump around when the page rebuilds.
+    final pathFractions = List<double>.generate(visibleCount, (i) {
+      var seed = (i + 17) * 1103515245 + 12345;
+      seed = (seed ^ (seed >> 11)) * 2654435761;
+      final normalized = (seed & 0x7fffffff) / 0x7fffffff;
+      return .25 + normalized * .50;
+    });
+    const pathStep = 112.0;
+    final pathY = List<double>.generate(visibleCount, (i) => 42 + i * pathStep);
     return _arioPageShell(
       'آریو',
-      edgeFade(child: ListView(
-        padding: const EdgeInsets.fromLTRB(22, 12, 22, 28 + kNavClearance),
-        children: [
-          Text('سلام، آماده‌ای ادامه بدهی؟', style: TextStyle(color: pal.muted, fontSize: 13)),
-          const SizedBox(height: 4),
-          Text('هر روز یک قدم جلوتر', style: TextStyle(color: pal.ink, fontSize: 23, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(48))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text('مسیر یادگیری تو', style: TextStyle(color: pal.bg.withValues(alpha: .82), fontSize: 12.5))),
-                Text('${faNum((progress * 100).round())}٪', style: TextStyle(color: pal.bg, fontSize: 17, fontWeight: FontWeight.w800)),
-              ]),
-              const SizedBox(height: 9),
-              ClipRRect(borderRadius: BorderRadius.circular(capR(8)), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: pal.bg.withValues(alpha: .22), color: pal.bg)),
-              const SizedBox(height: 8),
-              Text('${faNum(completed)} از ${faNum(lessonCount)} درس تکمیل شده', style: TextStyle(color: pal.bg.withValues(alpha: .82), fontSize: 11.5)),
-              const SizedBox(height: 15),
-              Pressable(
-                onTap: lessonCount == 0 ? null : () => _openArioLesson(d, currentLesson),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                  decoration: BoxDecoration(color: pal.bg, borderRadius: BorderRadius.circular(capR(34))),
-                  child: Row(children: [
-                    Icon(LucideIcons.play, color: pal.sel, size: 18),
-                    const SizedBox(width: 9),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(completed == 0 ? 'شروع یادگیری' : 'ادامهٔ یادگیری', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
-                      const SizedBox(height: 2),
-                      Text(nextStage?.title ?? 'درس ${faNum(currentLesson + 1)}', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-                    ])),
-                    Icon(LucideIcons.chevronLeft, color: pal.muted, size: 19),
-                  ]),
+      edgeFade(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('مسیر یادگیری', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800))),
+                Text('${faNum(completed)} از ${faNum(lessonCount)} درس', style: TextStyle(color: pal.muted, fontSize: 11.5)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (visibleCount > 0)
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  final pathHeight = 84.0 + (visibleCount - 1) * 112.0;
+                  final points = List<Offset>.generate(
+                    visibleCount,
+                    (i) => Offset(width * pathFractions[i], pathY[i]),
+                  );
+                  return SizedBox(
+                    height: pathHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _ArioLearningPathPainter(points: points, color: pal.div),
+                          ),
+                        ),
+                        for (var i = 0; i < visibleCount; i++)
+                          Positioned(
+                            left: width * pathFractions[i] - 32,
+                            top: pathY[i] - 32,
+                            width: 64,
+                            height: 64,
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: .78, end: 1),
+                              duration: Motion.pressUp + Duration(milliseconds: i * 24),
+                              curve: Motion.spring,
+                              builder: (context, value, child) => Transform.translate(
+                                offset: Offset(0, 10 * (1 - value)),
+                                child: Transform.scale(
+                                  scale: value,
+                                  child: Transform.rotate(
+                                    angle: .025 * (1 - value),
+                                    child: child,
+                                  ),
+                                ),
+                              ),
+                              child: _arioPathStageNode(
+                                index: currentLesson + i,
+                                isCompleted: arioCompletedLessons.contains(currentLesson + i),
+                                isCurrent: currentLesson + i == currentLesson &&
+                                    !arioCompletedLessons.contains(currentLesson + i),
+                                onTap: arioCompletedLessons.contains(currentLesson + i) || currentLesson + i == currentLesson
+                                    ? () => _openArioLesson(d, currentLesson + i)
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        for (var i = 0; i < visibleCount; i++)
+                          Positioned(
+                            left: (width * pathFractions[i] - 72).clamp(0.0, width - 144).toDouble(),
+                            top: pathY[i] + 34,
+                            width: 144,
+                            height: 38,
+                            child: IgnorePointer(
+                              child: Text(
+                                stages[currentLesson + i].title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: pal.muted,
+                                  fontSize: 11,
+                                  height: 1.35,
+                                  fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text('هنوز مرحله‌ای برای نمایش آماده نیست.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted)),
+              ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.center,
+              child: TextButton(
+                onPressed: () => _open(_arioLearning(d)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  textDirection: TextDirection.rtl,
+                  children: [
+                    Text('نمایش همهٔ مرحله‌ها', style: TextStyle(color: pal.muted, fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 6),
+                    Icon(LucideIcons.chevronLeft, color: pal.muted, size: 17),
+                  ],
                 ),
               ),
-            ]),
-          ),
-          const SizedBox(height: 18),
-          Row(children: [
-            Expanded(child: Text('تمرین امروز', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800))),
-            Text('روزانه', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-          ]),
-          const SizedBox(height: 9),
-          if (daily != null)
-            Pressable(
-              onTap: () => _open(_arioPractice(d)),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-                child: Row(children: [
-                  Container(width: 44, height: 44, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(38))), child: Icon(LucideIcons.calendar, color: pal.ink, size: 20)),
-                  const SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('واژهٔ امروز: ${daily.ar}', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text('معنی: ${daily.fa.first} · برای تمرین وارد شو', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-                  ])),
-                  Icon(LucideIcons.chevronLeft, color: pal.muted, size: 18),
-                ]),
-              ),
             ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(44))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Icon(LucideIcons.target, color: pal.sel, size: 20),
-                const SizedBox(width: 8),
-                Expanded(child: Text('مأموریت روزانه', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800))),
-                Text('امروز', style: TextStyle(color: pal.muted, fontSize: 11.5)),
-              ]),
-              const SizedBox(height: 6),
-              Text('سه هدف کوچک و قابل‌اندازه‌گیری برای امروز؛ پیشرفت آن‌ها فقط روی همین دستگاه ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.7)),
-              const SizedBox(height: 12),
-              for (final mission in arioGame.dailyMissions(today)) _arioMissionItem(mission),
-              const SizedBox(height: 4),
-              Row(children: [
-                Expanded(child: Text('استریک روزانه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
-                Text('${faNum(arioGame.streakOn(today))} روز · ${faNum(arioGame.completedDailyMissionsFor(today))} از ۳ مأموریت', style: TextStyle(color: pal.sel, fontSize: 11.5, fontWeight: FontWeight.w800)),
-              ]),
-              const SizedBox(height: 10),
-              Row(children: [
-                Expanded(child: OutlinedButton(
-                  onPressed: lessonCount == 0 ? null : () => _open(_arioLearning(d)),
-                  child: const Text('ادامهٔ یادگیری'),
-                )),
-                const SizedBox(width: 8),
-                Expanded(child: OutlinedButton(
-                  onPressed: () => _open(_arioReview(d)),
-                  child: const Text('مرور آموخته‌ها'),
-                )),
-              ]),
-            ]),
-          ),
-          const SizedBox(height: 18),
-          Text('دسترسی سریع', style: TextStyle(color: pal.ink, fontSize: 17, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 9),
-          _arioAction('مسیر کامل درس‌ها', 'از سطح آغازین تا مرحله‌های پیشرفته', LucideIcons.compass, () => _open(_arioLearning(d))),
-          _arioAction('مرور آموخته‌ها', '${faNum(arioKnownWords.length)} واژه برای مرور', LucideIcons.repeat, () => _open(_arioReview(d))),
-          _arioAction('کتابخانهٔ گنجور', 'شعر و متن ادبی برای خواندن و یادگیری', LucideIcons.notebookPen, () => _open(_ganjoorPage(d))),
-          const SizedBox(height: 4),
-          Row(children: [
-            _arioMiniStat(LucideIcons.check, faNum(completed), 'درس'),
-            const SizedBox(width: 8),
-            _arioMiniStat(LucideIcons.notebookPen, faNum(arioKnownWords.length), 'واژه'),
-            const SizedBox(width: 8),
-            _arioMiniStat(LucideIcons.zap, faNum(arioBestStreak), 'رکورد پیاپی'),
-          ]),
-        ],
-      )),
+          ],
+        ),
+      ),
       hideHeaderOnScroll: false,
-      headerAction: () => _openArioDailyBoss(words),
+    );
+  }
+
+  Widget _arioPathStageNode({
+    required int index,
+    required bool isCompleted,
+    required bool isCurrent,
+    required VoidCallback? onTap,
+  }) {
+    final borderColor = isCurrent ? pal.accent : pal.div;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isCompleted ? pal.pillC : pal.cardC,
+          shape: BoxShape.circle,
+          border: Border.all(color: borderColor, width: isCurrent ? 2.5 : 1.5),
+          boxShadow: isCurrent
+              ? [BoxShadow(color: pal.accent.withValues(alpha: .13), blurRadius: 12, spreadRadius: 1)]
+              : null,
+        ),
+        child: Center(
+          child: isCompleted
+              ? Icon(LucideIcons.check, color: pal.ink, size: 25)
+              : isCurrent
+                  ? Icon(LucideIcons.play, color: pal.ink, size: 23)
+                  : Text(faNum(index + 1), style: TextStyle(color: pal.muted, fontWeight: FontWeight.w800, fontSize: 17)),
+        ),
+      ),
     );
   }
 
@@ -6085,8 +6114,6 @@ class _ShellState extends State<Shell> {
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
         Text('مسیر مرحله‌به‌مرحله', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 5),
-        Text('درس‌ها را به ترتیب پیش ببر؛ تمرین هر درس در پایان همان درس انجام می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.7)),
         const SizedBox(height: 14),
         Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -6118,18 +6145,6 @@ class _ShellState extends State<Shell> {
       orElse: () => lessonCount - 1,
     );
   }
-
-  Widget _arioMiniStat(IconData icon, String value, String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-    decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36))),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 15, color: pal.sel),
-      const SizedBox(width: 5),
-      Text(value, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 12)),
-      const SizedBox(width: 4),
-      Text(label, style: TextStyle(color: pal.muted, fontSize: 10)),
-    ]),
-  );
 
   Widget _arioCurriculum(Dictionary d, int currentLesson) {
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
@@ -6181,19 +6196,42 @@ class _ShellState extends State<Shell> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(radiusHeight))),
-      child: Row(children: [
+      decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))),
+      child: Row(textDirection: TextDirection.rtl, children: [
         Container(width: 42, height: 42, decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))), child: Icon(icon, color: pal.ink, size: 20)),
         const SizedBox(width: 13),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
-          const SizedBox(height: 3),
-          Text(subtitle, style: TextStyle(color: pal.muted, fontSize: 12.5)),
-        ])),
-        Icon(LucideIcons.chevronLeft, color: pal.muted, size: 18),
+        Expanded(child: Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15))),
+        Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
       ]),
     )),
   );
+
+  void _openArioPoetryTeaching(Dictionary d) {
+    final available = d.entries.where((entry) => entry.hasFa).toList(growable: false);
+    final known = available.where((entry) => arioKnownWords.contains(entry.ar)).toList(growable: false);
+    final source = known.isNotEmpty ? known : available.take(12).toList(growable: false);
+    final terms = source.expand((entry) => entry.fa)
+        .map((term) => term.trim())
+        .where((term) => term.length > 1)
+        .toSet().take(3).toList(growable: false);
+    _open(ArioPoetryTeachingPage(
+      dictionary: d,
+      searchTerms: terms,
+      onPoemOpened: () => _recordArioActivity(lessons: 1),
+      onOpenEntry: _showEntry,
+    ));
+  }
+
+  void _openArioProverbTeaching() {
+    _open(ArioProverbTeachingPage(
+      proverbs: proverbs,
+      onFinished: (answers, known) => _recordArioActivity(
+        lessons: 1,
+        answers: answers,
+        correctAnswers: known,
+      ),
+    ));
+  }
 
   void _openArioLesson(Dictionary d, int lesson) {
     final stages = arioCurriculum?.stages ?? const <ArioStagePlan>[];
@@ -6362,29 +6400,34 @@ class _ShellState extends State<Shell> {
     _ => pal.sel,
   };
 
-  Widget _arioMissionItem(ArioDailyMission mission) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-    decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(34))),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(child: Text(mission.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 12.5))),
-        Text('${faNum(mission.progress)} / ${faNum(mission.target)}', style: TextStyle(color: mission.complete ? pal.sel : pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
-        if (mission.complete) ...[
-          const SizedBox(width: 5),
-          Icon(LucideIcons.check, color: pal.sel, size: 15),
-        ],
-      ]),
-      const SizedBox(height: 4),
-      Text(mission.description, style: TextStyle(color: pal.muted, fontSize: 11, height: 1.55)),
-      const SizedBox(height: 8),
-      ClipRRect(borderRadius: BorderRadius.circular(capR(6)), child: LinearProgressIndicator(
-        value: mission.fraction,
-        minHeight: 6,
-        backgroundColor: pal.div,
-        color: mission.complete ? pal.sel : pal.accent,
-      )),
-    ]),
+  Widget _arioMissionItem(ArioDailyMission mission) => LayoutBuilder(
+    builder: (context, constraints) => Pressable(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(
+          color: pal.pillC,
+          borderRadius: BorderRadius.circular(capR(constraints.maxWidth)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(mission.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 12.5))),
+            Text('${faNum(mission.progress)} / ${faNum(mission.target)}', style: TextStyle(color: mission.complete ? pal.sel : pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
+            if (mission.complete) ...[
+              const SizedBox(width: 5),
+              Icon(LucideIcons.check, color: pal.sel, size: 15),
+            ],
+          ]),
+          const SizedBox(height: 8),
+          ClipRRect(borderRadius: BorderRadius.circular(16), child: LinearProgressIndicator(
+            value: mission.fraction,
+            minHeight: 6,
+            backgroundColor: pal.div,
+            color: mission.complete ? pal.sel : pal.accent,
+          )),
+        ]),
+      ),
+    ),
   );
 
   Widget _arioTopics(Dictionary d) {
@@ -6410,8 +6453,6 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('گروه‌بندی موضوعی', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('واژه‌ها را بر اساس زمینهٔ معنایی تمرین کن.', style: TextStyle(color: pal.muted, height: 1.7, fontSize: 12.5)),
-        const SizedBox(height: 12),
         for (final topic in topics)
           Builder(builder: (context) {
             final words = categories.inCategory(d, topic.$1).where((entry) => entry.hasFa).toList(growable: false);
@@ -6436,7 +6477,6 @@ class _ShellState extends State<Shell> {
   Widget _arioAvatarPicker() => _arioPageShell('شخصی‌سازی آواتار', edgeFade(child: ListView(
     padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
     children: [
-      Text('نماد نمایه و رنگ آن را روی همین دستگاه انتخاب کن.', style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.7)),
       const SizedBox(height: 16),
       for (final item in const <(String, String)>[
         ('reader', 'خواننده'),
@@ -6489,23 +6529,146 @@ class _ShellState extends State<Shell> {
     ],
   )));
 
-  Widget _arioActivities(Dictionary d) => _arioPageShell('فعالیت‌ها', edgeFade(child: ListView(
-    padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
-    children: [
-      Text('فعال بمان؛ پیشرفت با تمرین ساخته می‌شود.', style: TextStyle(color: pal.muted, fontSize: 13)),
-      const SizedBox(height: 14),
-      _statCard('درس‌های تکمیل‌شده', arioCompletedLessons.length),
-      _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
-      _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
-      const SizedBox(height: 8),
-      _arioAction('Daily Boss · غول روزانه', 'چالش ۳۰ ثانیه‌ای با ثبت بهترین امتیاز روز و رکورد کلی', LucideIcons.award, () => _openArioDailyBoss(d.entries.where((entry) => entry.hasFa).toList(growable: false))),
-      _arioAction('چالش شبح', 'فقط با رکورد قبلی خودت؛ انفرادی و کاملاً آفلاین', LucideIcons.target, () => _openArioGhostChallenge(d.entries.where((entry) => entry.hasFa).toList(growable: false))),
-      _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-      _arioAction('مرور آموخته‌ها', '${faNum(arioKnownWords.length)} واژه در فهرست مرور', LucideIcons.repeat, () => _open(_arioReview(d))),
-      _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
-      _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
-    ],
-  )));
+  Widget _arioActivities(Dictionary d) {
+    final today = DateTime.now();
+    final entries = d.entries.where((entry) => entry.hasFa).toList(growable: false);
+    return _arioPageShell('فعالیت‌ها', edgeFade(child: ListView(
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
+      children: [
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) => Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: pal.cardC,
+              borderRadius: BorderRadius.circular(capR(constraints.maxWidth)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text('مأموریت روزانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800))),
+              Text('امروز', style: TextStyle(color: pal.muted, fontSize: 11.5)),
+            ]),
+            const SizedBox(height: 10),
+            for (final mission in arioGame.dailyMissions(today)) _arioMissionItem(mission),
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(child: Text('روزهای پیاپی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
+              Text('${faNum(arioGame.streakOn(today))} روز · ${faNum(arioGame.completedDailyMissionsFor(today))} از ۳ مأموریت', style: TextStyle(color: pal.muted, fontSize: 11, fontWeight: FontWeight.w700)),
+            ]),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _statCard('درس‌های تکمیل‌شده', arioCompletedLessons.length),
+        _statCard('واژه‌های آموخته‌شده', arioKnownWords.length),
+        _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
+        const SizedBox(height: 8),
+        _arioAction('چالش روزانه', 'چالش ۳۰ ثانیه‌ای با ثبت بهترین امتیاز روز و رکورد کلی', LucideIcons.award, () => _openArioDailyBoss(entries)),
+        _arioAction('چالش شبح', 'فقط با رکورد قبلی خودت؛ انفرادی و کاملاً آفلاین', LucideIcons.target, () => _openArioGhostChallenge(entries)),
+        _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
+        _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioReport())),
+        _arioAction('رویدادهای آفلاین', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
+      ],
+    )));
+  }
+
+  void _showDailyWordSheet(Dictionary d, Entry entry) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: .28),
+      builder: (sheetContext) {
+        final bottomInset = MediaQuery.viewPaddingOf(sheetContext).bottom;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset : 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(capR(120)),
+              child: Material(
+                color: pal.bg,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: pal.faint.withValues(alpha: .55),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text('واژهٔ امروز', textAlign: TextAlign.center,
+                        style: TextStyle(color: pal.muted, fontSize: 12, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 10),
+                      Text(entry.ar, textAlign: TextAlign.center,
+                        style: TextStyle(color: pal.ink, fontSize: 32, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: pal.cardC,
+                          borderRadius: BorderRadius.circular(capR(76)),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('معنی و برابر فارسی', style: TextStyle(color: pal.muted, fontSize: 12)),
+                          const SizedBox(height: 7),
+                          Text(entry.fa.join('، '), textDirection: TextDirection.rtl,
+                            style: TextStyle(color: pal.ink, fontSize: 17, height: 1.8, fontWeight: FontWeight.w700)),
+                          if (entry.concept.trim().isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(entry.concept, textDirection: TextDirection.rtl,
+                              style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.8)),
+                          ],
+                        ]),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: pal.sel,
+                          foregroundColor: pal.bg,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(capR(58))),
+                        ),
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) {
+                              _open(_arioPractice(
+                                d,
+                                initialEntry: entry,
+                                title: 'تمرین واژهٔ امروز',
+                              ));
+                            }
+                          });
+                        },
+                        child: const Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            Expanded(child: Text('شروع تمرین این واژه')),
+                            SizedBox(width: 8),
+                            Icon(LucideIcons.arrowLeft, size: 18),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Widget _arioWorkshop(Dictionary d) {
     final reviewIds = {...arioKnownWords, ...arioReviewWords};
@@ -6513,8 +6676,42 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('کارگاه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('آزمایشگاه واژگان؛ مستقل از ترتیب درس‌ها و قابل استفاده به‌صورت آفلاین.', style: TextStyle(color: pal.muted, fontSize: 13, height: 1.7)),
         const SizedBox(height: 16),
+        Builder(builder: (context) {
+          final daily = dailyWordFor(d.entries, DateTime.now());
+          return Pressable(
+            onTap: daily == null ? null : () => _showDailyWordSheet(d, daily),
+            child: Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(
+                color: pal.cardC,
+                borderRadius: BorderRadius.circular(capR(120)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(textDirection: TextDirection.rtl, children: [
+                  Icon(LucideIcons.calendar, color: pal.ink, size: 19),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('واژهٔ امروز', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 15))),
+                  Text('روزانه', style: TextStyle(color: pal.muted, fontSize: 11)),
+                ]),
+                const SizedBox(height: 9),
+                if (daily == null)
+                  Text('واژه‌ای برای تمرین پیدا نشد.', style: TextStyle(color: pal.muted, fontSize: 12))
+                else
+                  Row(textDirection: TextDirection.rtl, children: [
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(daily.ar, style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
+                    ])),
+                    Icon(LucideIcons.arrowLeft, color: pal.muted, size: 19),
+                  ]),
+              ]),
+            ),
+          );
+        }),
+        const SizedBox(height: 12),
+        _arioAction('آموزش شعر', 'یادگیری بیت‌ها، معنی و آرایه‌های ادبی از داده‌های گنجور', LucideIcons.notebookPen, () => _openArioPoetryTeaching(d)),
+        _arioAction('آموزش پندواژه', 'یادگیری مفهوم و کاربرد پندواژه‌های فارسی', LucideIcons.messageSquare, _openArioProverbTeaching),
+        const SizedBox(height: 10),
         _arioAction('تمرین آزاد واژگان', 'تمرین ده‌پرسشی در جهت دلخواه یا حالت دوطرفه', LucideIcons.repeat, () => _openArioLabQuiz(d)),
         _arioAction('مرور هوشمند', '${faNum(dueReviewCount)} واژه سررسیدشده · زمان‌بندی فاصله‌دار', LucideIcons.clock, () => _openArioLabReview(d)),
         _arioAction('چالش ترکیبی', '۱۲ پرسش ترکیبی از ترجمه، یادآوری معکوس و تعریف واژه', LucideIcons.shuffle, () => _openArioLabQuiz(d, mixed: true)),
@@ -6673,7 +6870,6 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('گزارش یادگیری', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Text('خلاصهٔ عملکرد روی همین دستگاه', style: TextStyle(color: pal.muted, fontSize: 12.5)),
         const SizedBox(height: 14),
         Text('رکوردها و استریک', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
         _statCard('استریک فعلی', arioGame.streakOn(DateTime.now())),
@@ -6702,8 +6898,6 @@ class _ShellState extends State<Shell> {
         const SizedBox(height: 8),
         for (final achievement in achievements)
           _arioAchievementItem(achievement),
-        const SizedBox(height: 8),
-        Text('همهٔ گزارش‌ها از سابقهٔ ذخیره‌شده روی همین دستگاه محاسبه می‌شوند.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.8)),
       ],
     )));
   }
@@ -6755,31 +6949,24 @@ class _ShellState extends State<Shell> {
     return _arioPageShell('رویدادهای آفلاین', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(LucideIcons.calendar, color: pal.sel, size: 26),
-            const SizedBox(height: 10),
-            Text('رویداد هفتگی · ${event.title}', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 7),
-            Text(event.description, style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.8)),
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: Text(event.metricLabel, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
-              Text('${faNum(event.progress)} / ${faNum(event.target)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w800)),
+        Pressable(
+          onTap: () => showTopBanner(context, title: event.title, message: event.description),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(LucideIcons.calendar, color: pal.sel, size: 26),
+              const SizedBox(height: 10),
+              Text('رویداد هفتگی · ${event.title}', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 14),
+              Row(children: [
+                Expanded(child: Text(event.metricLabel, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
+                Text('${faNum(event.progress)} / ${faNum(event.target)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 8),
+              ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
             ]),
-            const SizedBox(height: 8),
-            ClipRRect(borderRadius: BorderRadius.circular(capR(8)), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
-            const SizedBox(height: 8),
-            Text(event.complete ? 'این رویداد را کامل کردی.' : 'پیشرفت رویداد با فعالیت‌های آموزشی همین هفته ثبت می‌شود.', style: TextStyle(color: pal.muted, fontSize: 11.5, height: 1.7)),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(38))),
-          child: Text('رویدادها به‌صورت دوره‌ای و بدون اتصال به سرور انتخاب می‌شوند. نتیجه و پیشرفت آن‌ها فقط در سابقهٔ محلی آریو نگهداری می‌شود.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.8)),
+          ),
         ),
       ],
     )));
@@ -6788,12 +6975,16 @@ class _ShellState extends State<Shell> {
   Widget _arioPractice(
     Dictionary d, {
     List<Entry>? sourceEntries,
+    Entry? initialEntry,
     String title = 'تمرین واژه‌ها',
     bool topicPractice = false,
   }) {
-    final words = sourceEntries ?? d.entries.where((e) => e.hasFa).toList();
+    final available = sourceEntries ?? d.entries.where((e) => e.hasFa).toList();
+    final words = initialEntry == null
+        ? available
+        : [initialEntry, ...available.where((entry) => entry.ar != initialEntry.ar)];
     if (words.isEmpty) return _arioPageShell('تمرین', const SizedBox.shrink());
-    final index = arioQuizIndex % words.length;
+    final index = initialEntry == null ? arioQuizIndex % words.length : 0;
     final current = words[index];
     final options = <String>{current.fa.first};
     for (var step = 1; options.length < 4 && step < words.length; step++) {
@@ -6804,7 +6995,7 @@ class _ShellState extends State<Shell> {
       children: [
         Text('تمرین ${faNum(arioQuizIndex + 1)}', style: TextStyle(color: pal.muted, fontSize: 13)),
         const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(52))), child: Column(children: [
+        Container(padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(120))), child: Column(children: [
           Text('برابر فارسی این واژه کدام است؟', style: TextStyle(color: pal.muted, fontSize: 14)),
           const SizedBox(height: 18),
           Text(current.ar, style: TextStyle(color: pal.ink, fontSize: 34, fontWeight: FontWeight.w800)),
@@ -6855,8 +7046,6 @@ class _ShellState extends State<Shell> {
             Icon(LucideIcons.notebookPen, size: 38, color: pal.muted),
             const SizedBox(height: 12),
             Text('هنوز واژه‌ای برای مرور نداری', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Text('با گذراندن درس‌ها یا پاسخ درست به تمرین‌ها، واژه‌ها اینجا جمع می‌شوند.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.7)),
           ])))
         else if (words.isNotEmpty) ...[
           Text('واژه‌های آموخته‌شده', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
@@ -6883,8 +7072,6 @@ class _ShellState extends State<Shell> {
             CircleAvatar(radius: 30, backgroundColor: _arioAvatarColor(arioGame.avatarTone), child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 28)),
             const SizedBox(height: 10),
             Text(accountUser?['displayName']?.toString() ?? 'نمایهٔ یادگیری', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(accountUser?['email']?.toString() ?? 'پیشرفت آموزشی روی همین دستگاه نگهداری می‌شود', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
           ]),
         ),
         const SizedBox(height: 12),
@@ -6925,8 +7112,6 @@ class _ShellState extends State<Shell> {
           Text('تنظیمات یادگیری و ظاهر', style: TextStyle(color: pal.muted, fontSize: 13)),
           const SizedBox(height: 8),
           Text('پیکربندی آریو', style: TextStyle(color: pal.ink, fontSize: 20, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          Text('گزینه‌های زیر با پوستهٔ سورن هماهنگ هستند.', style: TextStyle(color: pal.muted, fontSize: 12, height: 1.7)),
         ])),
         const SizedBox(height: 12),
         Text('پوستهٔ برنامه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
@@ -7036,7 +7221,7 @@ class BackIconButton extends StatelessWidget {
 
 /// Plain sub-page scaffold: a transparent, right-aligned title row
 /// without a background strip or rectangle beneath the tab title.
-Widget subScaffold(String title, Widget body) {
+Widget subScaffold(String title, Widget body, {bool backOnLeft = false}) {
   return Scaffold(
     backgroundColor: pal.bg,
     body: SafeArea(
@@ -7053,8 +7238,8 @@ Widget subScaffold(String title, Widget body) {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Row(
                       children: [
-                        const BackIconButton(),
-                        const SizedBox(width: 2),
+                        if (!backOnLeft) const BackIconButton(),
+                        if (!backOnLeft) const SizedBox(width: 2),
                         Expanded(
                           child: Text(
                             title,
@@ -7067,6 +7252,8 @@ Widget subScaffold(String title, Widget body) {
                             ),
                           ),
                         ),
+                        if (backOnLeft) const SizedBox(width: 2),
+                        if (backOnLeft) const BackIconButton(),
                       ],
                     ),
                   ),
@@ -7445,6 +7632,307 @@ class _CorrectorPageState extends State<CorrectorPage> {
                     ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+
+// ================= آموزش ادبیات آریو =================
+
+class ArioPoetryTeachingPage extends StatelessWidget {
+  final Dictionary dictionary;
+  final List<String> searchTerms;
+  final VoidCallback onPoemOpened;
+  final ValueChanged<Entry> onOpenEntry;
+
+  const ArioPoetryTeachingPage({
+    super.key,
+    required this.dictionary,
+    required this.searchTerms,
+    required this.onPoemOpened,
+    required this.onOpenEntry,
+  });
+
+  void _openPoem(BuildContext context, Map<String, dynamic> poem) {
+    final full = (poem['FullUrl'] ?? poem['fullUrl'] ?? '')
+        .toString().replaceFirst(RegExp(r'^/'), '');
+    if (full.isEmpty) return;
+    onPoemOpened();
+    Navigator.of(context).push(_softRoute(GanjoorPoemPage(
+      title: poem['Title']?.toString() ?? poem['title']?.toString() ?? 'شعر',
+      path: 'poets/$full.json',
+      dictionary: dictionary,
+      onOpenEntry: onOpenEntry,
+      backOnLeft: true,
+    )));
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      backgroundColor: pal.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+              child: Row(children: [
+                Expanded(child: Text('آموزش شعر', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
+                Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
+              ]),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: GanjoorData.searchPoemsForTerms(searchTerms),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return Center(child: CircularProgressIndicator(color: pal.sel));
+                  }
+                  if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Text(
+                          'فعلاً شعری برای این واژه‌ها پیدا نشد. برای دریافت شعرها، اتصال به اینترنت یا بستهٔ آفلاین گنجور لازم است.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: pal.muted, height: 1.8),
+                        ),
+                      ),
+                    );
+                  }
+                  final poems = snapshot.data!;
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 28 + kNavClearance),
+                    itemCount: poems.length,
+                    itemBuilder: (context, index) {
+                      final poem = poems[index];
+                      final title = poem['Title']?.toString() ?? poem['title']?.toString() ?? 'شعر';
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Pressable(
+                          onTap: () => _openPoem(context, poem),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 72),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: pal.cardC,
+                              borderRadius: BorderRadius.circular(capR(72)),
+                            ),
+                            child: Row(children: [
+                              Expanded(child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
+                                ],
+                              )),
+                              Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+                            ]),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class ArioProverbTeachingPage extends StatefulWidget {
+  final List<(String, String)> proverbs;
+  final void Function(int answers, int known) onFinished;
+
+  const ArioProverbTeachingPage({
+    super.key,
+    required this.proverbs,
+    required this.onFinished,
+  });
+
+  @override
+  State<ArioProverbTeachingPage> createState() => _ArioProverbTeachingPageState();
+}
+
+class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
+  int _index = 0;
+  int _known = 0;
+  int _review = 0;
+  bool _revealed = false;
+  bool _finished = false;
+
+  void _answer(bool known) {
+    if (known) {
+      _known++;
+    } else {
+      _review++;
+    }
+    if (_index + 1 < widget.proverbs.length) {
+      setState(() {
+        _index++;
+        _revealed = false;
+      });
+    } else {
+      setState(() => _finished = true);
+      widget.onFinished(widget.proverbs.length, _known);
+    }
+  }
+
+  Widget _action(String label, VoidCallback onTap, {bool primary = false}) =>
+      Expanded(
+        child: SizedBox(
+          height: 52,
+          child: Pressable(
+            onTap: onTap,
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: primary ? pal.sel : pal.pillC,
+                borderRadius: BorderRadius.circular(capR(52)),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: primary ? pal.bg : pal.ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = widget.proverbs.isEmpty;
+    final current = empty ? ('', '') : widget.proverbs[_index];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: pal.bg,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
+            child: Column(
+              children: [
+                Row(children: [
+                  Expanded(child: Text('آموزش پندواژه', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
+                  Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
+                ]),
+                const SizedBox(height: 12),
+                if (!empty && !_finished)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(capR(8)),
+                    child: LinearProgressIndicator(
+                      value: (_index + 1) / widget.proverbs.length,
+                      minHeight: 6,
+                      backgroundColor: pal.div,
+                      color: pal.accent,
+                    ),
+                  ),
+                const SizedBox(height: 18),
+                Expanded(
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: Motion.base,
+                      switchInCurve: Motion.spring,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => SlideTransition(
+                        position: Tween<Offset>(begin: const Offset(.08, 0), end: Offset.zero).animate(animation),
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: .97, end: 1).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Container(
+                        key: ValueKey('proverb-$_index-$_finished-$empty'),
+                        width: double.infinity,
+                        height: 240,
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          color: pal.cardC,
+                          borderRadius: BorderRadius.circular(capR(240)),
+                        ),
+                        child: SingleChildScrollView(
+                          child: empty
+                            ? Text('دادهٔ پندواژه در دسترس نیست.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted, height: 1.8))
+                            : _finished
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(LucideIcons.check, color: pal.sel, size: 32),
+                                      const SizedBox(height: 12),
+                                      Text('این دور به پایان رسید', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 17)),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '${faNum(_known)} پندواژه را بلدی و ${faNum(_review)} مورد را نیازمند مرور تشخیص دادی.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(color: pal.muted, height: 1.8),
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('پندواژهٔ ${faNum(_index + 1)} از ${faNum(widget.proverbs.length)}', style: TextStyle(color: pal.muted, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                      const SizedBox(height: 18),
+                                      Text(current.$1, textAlign: TextAlign.center, style: TextStyle(color: pal.ink, fontSize: 20, height: 1.8, fontWeight: FontWeight.w800)),
+                                      if (_revealed) ...[
+                                        const SizedBox(height: 14),
+                                        Divider(color: pal.div),
+                                        const SizedBox(height: 10),
+                                        Text(current.$2, textAlign: TextAlign.center, style: TextStyle(color: pal.muted, fontSize: 14, height: 1.9)),
+                                      ],
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (empty || _finished)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: Pressable(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(52))),
+                        child: Text('بازگشت به کارگاه', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  )
+                else if (!_revealed)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: Pressable(
+                      onTap: () => setState(() => _revealed = true),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(52))),
+                        child: Text('نمایش معنی', style: TextStyle(color: pal.bg, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  )
+                else
+                  Row(children: [
+                    _action('بلدم', () => _answer(true), primary: true),
+                    const SizedBox(width: 10),
+                    _action('نیاز به مرور', () => _answer(false)),
+                  ]),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -9363,6 +9851,7 @@ class GanjoorPoemPage extends StatefulWidget {
   final Future<void> Function(String)? onToggleLike;
   final Future<void> Function(String)? onToggleBookmark;
   final void Function(Entry)? onOpenEntry;
+  final bool backOnLeft;
 
   const GanjoorPoemPage({
     super.key,
@@ -9374,6 +9863,7 @@ class GanjoorPoemPage extends StatefulWidget {
     this.onToggleLike,
     this.onToggleBookmark,
     this.onOpenEntry,
+    this.backOnLeft = false,
   });
   @override
   State<GanjoorPoemPage> createState() => _GanjoorPoemPageState();
@@ -9690,6 +10180,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
           );
         },
       ),
+      backOnLeft: widget.backOnLeft,
     );
   }
 }
@@ -9721,6 +10212,50 @@ Widget _ganjoorError(String message, VoidCallback retry) {
 }
 
 // ================= راهنمای کیبورد =================
+class _ArioLearningPathPainter extends CustomPainter {
+  final List<Offset> points;
+  final Color color;
+  const _ArioLearningPathPainter({required this.points, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final previous = points[i - 1];
+      final next = points[i];
+      final middleY = (previous.dy + next.dy) / 2;
+      // Alternate stable straight and curved links for a varied winding trail.
+      final bendSeed = (i * 1664525 + 1013904223) & 0x7fffffff;
+      if (bendSeed % 3 == 0) {
+        path.lineTo(next.dx, next.dy);
+      } else {
+        final bend = (bendSeed % 2 == 0 ? 1.0 : -1.0) *
+            (size.width * (.08 + (bendSeed % 13) / 100));
+        path.cubicTo(
+          previous.dx + bend,
+          middleY - 18,
+          next.dx - bend,
+          middleY + 18,
+          next.dx,
+          next.dy,
+        );
+      }
+    }
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArioLearningPathPainter oldDelegate) =>
+      oldDelegate.points != points || oldDelegate.color != color;
+}
+
 class KeyboardGuidePage extends StatelessWidget {
   const KeyboardGuidePage({super.key});
   @override
