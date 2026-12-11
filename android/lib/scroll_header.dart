@@ -62,7 +62,7 @@ class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader>
   @override
   Widget build(BuildContext context) {
     final progress = _collapse.clamp(0.0, 1.0).toDouble();
-    final compactHeight = widget.headerHeight * 0.86;
+    final compactHeight = widget.headerHeight * 0.82;
     final content = Column(
       children: [
         ClipRect(
@@ -72,12 +72,12 @@ class _ScrollCollapsingHeaderState extends State<ScrollCollapsingHeader>
             child: Align(
               alignment: Alignment.center,
               child: Transform.translate(
-                offset: Offset(0, -5 * progress),
+                offset: Offset(0, -7 * progress),
                 child: Transform.scale(
-                  scale: 1 - 0.12 * progress,
+                  scale: 1 - 0.18 * progress,
                   alignment: Alignment.center,
                   child: Opacity(
-                    opacity: 1 - 0.10 * progress,
+                    opacity: 1 - 0.18 * progress,
                     child: widget.header,
                   ),
                 ),
