@@ -1235,22 +1235,74 @@ class ShareCardImage extends StatelessWidget {
           if (card.isProfile) ...[
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: pal.sel, borderRadius: BorderRadius.circular(capR(52))),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Container(width: 48, height: 48, decoration: BoxDecoration(color: card.profileAvatarColor ?? pal.bg.withValues(alpha: .16), borderRadius: BorderRadius.circular(capR(48)), border: Border.all(color: pal.bg.withValues(alpha: .35))), child: Icon(card.profileAvatarIcon ?? LucideIcons.user, color: pal.bg, size: 25)),
-                  const Spacer(),
-                  Icon(LucideIcons.sparkles, color: pal.bg.withValues(alpha: .8), size: 20),
-                ]),
-                const SizedBox(height: 18),
-                Text(card.title, style: TextStyle(color: pal.bg, fontSize: 22, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text(card.profileLevel ?? 'سطح آغازین', style: TextStyle(color: pal.bg.withValues(alpha: .8), fontSize: 13)),
-                const SizedBox(height: 16),
-                Text(faNum(card.profileScore ?? 0), style: TextStyle(color: pal.bg, fontSize: 38, fontWeight: FontWeight.w800)),
-                Text('امتیاز کل', style: TextStyle(color: pal.bg.withValues(alpha: .78), fontSize: 12)),
-              ]),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: pal.cardC,
+                borderRadius: BorderRadius.circular(capR(52)),
+                border: Border.all(color: pal.div),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: card.profileAvatarColor ?? pal.pillC,
+                          borderRadius: BorderRadius.circular(capR(46)),
+                        ),
+                        child: Icon(
+                          card.profileAvatarIcon ?? LucideIcons.user,
+                          color: pal.ink,
+                          size: 24,
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(LucideIcons.sparkles, color: pal.accent, size: 19),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    card.title,
+                    style: TextStyle(
+                      color: pal.ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    card.profileLevel ?? 'سطح آغازین',
+                    style: TextStyle(color: pal.muted, fontSize: 12),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Icon(LucideIcons.award, color: pal.accent, size: 19),
+                      const SizedBox(width: 8),
+                      Text(
+                        faNum(card.profileScore ?? 0),
+                        style: TextStyle(
+                          color: pal.ink,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Text(
+                          'امتیاز',
+                          style: TextStyle(color: pal.muted, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
           ] else
@@ -1443,78 +1495,104 @@ class _ShareSheetState extends State<_ShareSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 44,
-                height: 5,
+                width: 38,
+                height: 4,
                 decoration: BoxDecoration(
-                  color: pal.muted.withValues(alpha: .35),
-                  borderRadius: BorderRadius.circular(capR(7)),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'اشتراک‌گذاری',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: pal.ink,
-                  ),
+                  color: pal.div,
+                  borderRadius: BorderRadius.circular(capR(4)),
                 ),
               ),
               const SizedBox(height: 14),
-              capsuleGroup<ShareFormat>(
-                options: const [
-                  (ShareFormat.text, 'متن'),
-                  (ShareFormat.image, 'عکس'),
-                  (ShareFormat.textAndImage, 'متن و عکس'),
+              Row(
+                children: [
+                  Icon(LucideIcons.share2, color: pal.accent, size: 19),
+                  const SizedBox(width: 9),
+                  Text(
+                    'کارت نمایه',
+                    style: TextStyle(
+                      color: pal.ink,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'بستن',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _busy ? null : () => Navigator.pop(context),
+                    icon: Icon(LucideIcons.x, color: pal.muted, size: 19),
+                  ),
                 ],
-                value: _format,
-                onChanged: (v) {
-                  if (!_busy) setState(() => _format = v);
-                },
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _formatOption(
+                      ShareFormat.text,
+                      LucideIcons.fileText,
+                      'متن',
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: _formatOption(
+                      ShareFormat.image,
+                      LucideIcons.image,
+                      'عکس',
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: _formatOption(
+                      ShareFormat.textAndImage,
+                      LucideIcons.layers,
+                      'هر دو',
+                    ),
+                  ),
+                ],
               ),
               if (_format != ShareFormat.text) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 RepaintBoundary(
                   key: _cardKey,
                   child: ShareCardImage(card: widget.card),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: _shareActionButton(
-                      'اشتراک‌گذاری',
                       LucideIcons.share2,
+                      'ارسال',
+                      ShareAction.share,
                       filled: true,
-                      onTap: () => _run(ShareAction.share),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: _shareActionButton(
-                      'ذخیره در گوشی',
                       LucideIcons.download,
-                      onTap: () => _run(ShareAction.save),
+                      'ذخیره',
+                      ShareAction.save,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: _shareActionButton(
-                      'کپی',
                       LucideIcons.copy,
-                      onTap: () => _run(ShareAction.copy),
+                      'کپی',
+                      ShareAction.copy,
                     ),
                   ),
                 ],
               ),
               if (_busy) ...[
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 const SizedBox(
-                  height: 20,
-                  width: 20,
+                  height: 18,
+                  width: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               ],
@@ -1525,33 +1603,83 @@ class _ShareSheetState extends State<_ShareSheet> {
     );
   }
 
+  Widget _formatOption(ShareFormat format, IconData icon, String label) {
+    final selected = _format == format;
+    return Pressable(
+      onTap: _busy ? null : () => setState(() => _format = format),
+      child: AnimatedContainer(
+        duration: Motion.pressUp,
+        curve: Motion.spring,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          color: selected ? pal.cardC : pal.pillC,
+          borderRadius: BorderRadius.circular(capR(48)),
+          border: Border.all(
+            color: selected ? pal.accent : pal.div,
+            width: selected ? 1.4 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            AnimatedScale(
+              scale: selected ? 1.12 : 1,
+              duration: Motion.pressUp,
+              curve: Motion.spring,
+              child: AnimatedSlide(
+                offset: selected ? const Offset(0, -0.06) : Offset.zero,
+                duration: Motion.pressUp,
+                curve: Motion.spring,
+                child: Icon(
+                icon,
+                size: 21,
+                color: selected ? pal.accent : pal.muted,
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? pal.ink : pal.muted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _shareActionButton(
+    IconData icon,
     String label,
-    IconData icon, {
+    ShareAction action, {
     bool filled = false,
-    required VoidCallback onTap,
   }) {
     final foreground = filled ? pal.bg : pal.ink;
     return Pressable(
-      onTap: _busy ? null : onTap,
-      child: Material(
-        color: filled ? pal.accent : pal.pillC,
-        borderRadius: BorderRadius.circular(capR(46)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: _busy ? null : onTap,
+      onTap: _busy ? null : () => _run(action),
+      child: AnimatedContainer(
+        duration: Motion.pressUp,
+        curve: Motion.spring,
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          color: filled ? pal.accent : pal.cardC,
           borderRadius: BorderRadius.circular(capR(46)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 13),
-            child: Column(
-              children: [
-                Icon(icon, size: 19, color: foreground),
-                const SizedBox(height: 5),
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 12.5, color: foreground),
-                ),
-              ],
+          border: Border.all(color: filled ? pal.accent : pal.div),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 19, color: foreground),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: foreground,
+              ),
             ),
           ),
         ),
