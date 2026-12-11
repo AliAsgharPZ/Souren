@@ -6701,11 +6701,9 @@ class _ShellState extends State<Shell> {
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
         decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36)), border: Border.all(color: unlocked ? pal.sel : pal.div)),
         child: Row(children: [
-        Icon(unlocked ? LucideIcons.award : LucideIcons.lock, color: unlocked ? pal.sel : pal.muted, size: 22),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(achievement.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700)),
-        ])),
+          Icon(unlocked ? LucideIcons.award : LucideIcons.lock, color: unlocked ? pal.sel : pal.muted, size: 22),
+          const SizedBox(width: 10),
+          Expanded(child: Text(achievement.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
           if (unlocked) Text('دریافت‌شده', style: TextStyle(color: pal.sel, fontSize: 10.5, fontWeight: FontWeight.w700)),
         ]),
       ),
@@ -6724,14 +6722,14 @@ class _ShellState extends State<Shell> {
             decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(LucideIcons.calendar, color: pal.sel, size: 26),
-            const SizedBox(height: 10),
-            Text('رویداد هفتگی · ${event.title}', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: Text(event.metricLabel, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
-              Text('${faNum(event.progress)} / ${faNum(event.target)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w800)),
-            ]),
-            const SizedBox(height: 8),
+              const SizedBox(height: 10),
+              Text('رویداد هفتگی · ${event.title}', style: TextStyle(color: pal.ink, fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 14),
+              Row(children: [
+                Expanded(child: Text(event.metricLabel, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
+                Text('${faNum(event.progress)} / ${faNum(event.target)}', style: TextStyle(color: pal.sel, fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 8),
               ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: event.fraction, minHeight: 8, backgroundColor: pal.div, color: pal.sel)),
             ]),
           ),
