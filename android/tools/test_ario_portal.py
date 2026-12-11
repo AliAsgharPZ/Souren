@@ -36,15 +36,15 @@ class ArioPortalNavigationTests(unittest.TestCase):
         start = SOURCE.index("Widget _arioHome(Dictionary d)")
         end = SOURCE.index("Widget _arioLearning(Dictionary d)", start)
         home = SOURCE[start:end]
-        self.assertIn("\\u0645\\u0633\\u06cc\\u0631 \\u06cc\\u0627\\u062f\\u06af\\u06cc\\u0631\\u06cc", home)
+        self.assertIn("\u0645\u0633\u06cc\u0631 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc", home)
         self.assertIn("_nextArioLesson(lessonCount)", home)
         self.assertIn("_openArioLesson(d, currentLesson + i)", home)
-        self.assertIn("\\u0646\\u0645\\u0627\\u06cc\\u0634 \\u0647\\u0645\\u0647\\u0654 \\u0645\\u0631\\u062d\\u0644\\u0647\\u200c\\u0647\\u0627", home)
+        self.assertIn("\u0646\u0645\u0627\u06cc\u0634 \u0647\u0645\u0647\u0654 \u0645\u0631\u062d\u0644\u0647\u200c\u0647\u0627", home)
         workshop_start = SOURCE.index("Widget _arioWorkshop(Dictionary d)")
         workshop_end = SOURCE.index("List<Entry> _arioLabDictionary", workshop_start)
         workshop = SOURCE[workshop_start:workshop_end]
         self.assertIn("dailyWordFor(d.entries, DateTime.now())", workshop)
-        self.assertIn("\\u0648\\u0627\\u0698\\u0647\\u0654 \\u0627\\u0645\\u0631\\u0648\\u0632", workshop)
+        self.assertIn("\u0648\u0627\u0698\u0647\u0654 \u0627\u0645\u0631\u0648\u0632", workshop)
         self.assertIn("_showDailyWordSheet(d, daily)", workshop)
 
     def test_workshop_contains_independent_practice_and_review(self):
@@ -55,7 +55,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
         self.assertIn("\u0645\u0631\u0648\u0631 \u0622\u0645\u0648\u062e\u062a\u0647‌\u0647\u0627", workshop)
         for feature in (
             "\u0645\u0631\u0648\u0631 \u0647\u0648\u0634\u0645\u0646\u062f",
-            "\u0686\u0627\u0644\u0634 \u062a\u0631\u06a9\u06cc\u0628\u06cc",
+            "\u0622\u0632\u0645\u0648\u0646 \u062a\u0631\u06a9\u06cc\u0628\u06cc",
             "\u0641\u0644\u0634‌\u06a9\u0627\u0631\u062a \u0648\u0627\u0698\u06af\u0627\u0646",
             "\u06a9\u0627\u0648\u0634\u06af\u0631 \u0648\u0627\u0698\u06af\u0627\u0646",
             "\u06af\u0631\u0648\u0647‌\u0628\u0646\u062f\u06cc \u0645\u0648\u0636\u0648\u0639\u06cc",
@@ -86,7 +86,7 @@ class ArioPortalNavigationTests(unittest.TestCase):
         self.assertIn("_openArioGhostBattle", SOURCE)
         self.assertIn("initialBattleTrack: arioGame.battleBestTrack", SOURCE)
         self.assertIn("onBattleCompleted: _recordArioGhostBattle", SOURCE)
-        self.assertIn("\u0686\u0627\u0644\u0634 \u0634\u0628\u062d", SOURCE)
+        self.assertIn("\u0646\u0628\u0631\u062f \u0634\u0628\u062d", SOURCE)
         for forbidden in ("HttpClient", "AccountApi", "Uri.parse", "workers.dev", "http://", "https://"):
             self.assertNotIn(forbidden, model)
             self.assertNotIn(forbidden, challenge)
