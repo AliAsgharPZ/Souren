@@ -363,13 +363,19 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   Widget _modeChip(int value, String label) => ChoiceChip(
     label: Text(label),
     selected: _mode == value,
-    onSelected: (_) {
-      if (value == 3 && !widget.soundEnabled) return;
-      setState(() => _mode = value);
-    },
+    onSelected: value == 3 && !widget.soundEnabled
+        ? null
+        : (_) => setState(() => _mode = value),
     selectedColor: widget.selectedColor.withValues(alpha: .18),
     backgroundColor: widget.pillColor,
-    labelStyle: TextStyle(color: _mode == value ? widget.selectedColor : widget.textColor, fontWeight: FontWeight.w700),
+    labelStyle: TextStyle(
+      color: value == 3 && !widget.soundEnabled
+          ? widget.mutedColor
+          : _mode == value
+              ? widget.selectedColor
+              : widget.textColor,
+      fontWeight: FontWeight.w700,
+    ),
     side: BorderSide(color: _mode == value ? widget.selectedColor : widget.dividerColor),
   );
 }
