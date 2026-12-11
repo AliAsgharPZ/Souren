@@ -5834,7 +5834,15 @@ class _ShellState extends State<Shell> {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text('هنوز مرحله‌ای برای نمایش آماده نیست.', textAlign: TextAlign.center, style: TextStyle(color: pal.muted)),
               ),
-            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.center,
+              child: TextButton.icon(
+                onPressed: () => _open(_arioLearning(d)),
+                icon: Icon(LucideIcons.chevronLeft, color: pal.muted, size: 17),
+                label: Text('نمایش همهٔ مرحله‌ها', style: TextStyle(color: pal.muted, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
