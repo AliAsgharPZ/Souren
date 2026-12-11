@@ -4,13 +4,13 @@ import 'package:souren/data/store.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('bundled dictionary matches the canonical 552-word source', () async {
+  test('bundled dictionary matches the canonical 586-word source', () async {
     final dictionary = await Dictionary.load();
 
-    expect(dictionary.entries, hasLength(552));
+    expect(dictionary.entries, hasLength(586));
     expect(dictionary.pairCount, 552);
     expect(dictionary.entries.every((entry) => entry.level >= 1 && entry.level <= 100), isTrue);
-    expect(dictionary.entries.map((entry) => entry.ar).toSet(), hasLength(552));
+    expect(dictionary.entries.map((entry) => entry.ar).toSet(), hasLength(586));
 
     final byWord = {for (final entry in dictionary.entries) entry.ar: entry};
     expect(byWord['كتاب']?.fa, ['کتاب', 'دفتر']);
@@ -19,6 +19,12 @@ void main() {
     expect(byWord['معلم']?.fa, ['معلم', 'آموزگار']);
     expect(byWord['سلام']?.fa, ['سلام', 'درود', 'صلح']);
     expect(byWord['طیاره']?.fa, ['هواپیما']);
+    expect(byWord['شيء']?.fa, ['چیز']);
+    expect(byWord['أب']?.fa, ['پدر']);
+    expect(byWord['أم']?.fa, ['مادر']);
+    expect(byWord['بيت']?.fa, ['خانه']);
+    expect(byWord['وقت']?.fa, ['هنگام', 'گاه']);
+    expect(dictionary.entries.every((entry) => entry.fa.isNotEmpty), isTrue);
     expect(byWord['حرکت']?.fa, ['جنبش']);
     expect(byWord['كتاب']?.concept, isNotEmpty);
   });
