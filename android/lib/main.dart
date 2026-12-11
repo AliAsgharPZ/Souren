@@ -1591,8 +1591,8 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
   Entry get exerciseEntry => wordMap[activeExercises[exerciseIndex].entryId] ?? widget.words.first;
 
   String _normalizeRecallAnswer(String value) => value
-      .replaceAll('ي', 'ی')
-      .replaceAll('ك', 'ک')
+      .replaceAll('\u064a', '\u06cc')
+      .replaceAll('\u0643', '\u06a9')
       .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
       .replaceAll(RegExp(r'\s+'), '')
       .replaceAll(String.fromCharCode(0x200c), '')
@@ -3771,7 +3771,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       return _homeEntityList(_homeBooks ??= GanjoorData.bookCatalog(), poets: false);
     }
     final future = _homePoems ??= query.isEmpty
-        ? GanjoorData.searchPoemsForTerms(['عشق', 'دل', 'زندگی'])
+        ? GanjoorData.searchPoemsForTerms(['\u0639\u0634\u0642', '\u062f\u0644', '\u0632\u0646\u062f\u06af\u06cc'])
         : GanjoorData.searchPoems(query);
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: future,
@@ -6155,15 +6155,15 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         padding: const EdgeInsets.fromLTRB(20, 17, 20, 6),
         child: Row(children: [
           Expanded(
-            child: title == 'آریو'
+            child: title == 'home'
                 ? Align(alignment: Alignment.centerRight, child: ArioLogo(width: 78, color: pal.ink))
-                : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                : Text(title == 'profile' ? 'نمایه' : title, maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
           ),
           _arioResourcePill(icon: LucideIcons.heart, value: arioGame.lives, color: pal.accent),
           const SizedBox(width: 5),
           _arioResourcePill(icon: LucideIcons.zap, value: arioGame.energy, color: pal.sel),
-          if (title == 'نمایه')
+          if (title == 'profile')
             Pressable(
               onTap: accountBusy ? null : _showAccountDialog,
               child: Container(
@@ -6213,7 +6213,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     const pathStep = 112.0;
     final pathY = List<double>.generate(visibleCount, (i) => 42 + i * pathStep);
     return _arioPageShell(
-      'آریو',
+      'home',
       edgeFade(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
@@ -7667,7 +7667,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final nextLevel = levelIndex + 1 < levelThresholds.length ? levelThresholds[levelIndex + 1] : null;
     final levelStart = levelThresholds[levelIndex];
     final levelProgress = nextLevel == null ? 1.0 : ((arioGame.points - levelStart) / (nextLevel - levelStart)).clamp(0.0, 1.0).toDouble();
-    return _arioPageShell('نمایه', edgeFade(child: ListView(
+    return _arioPageShell('profile', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
       children: [
         Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: _arioCosmeticAccent, borderRadius: BorderRadius.circular(capR(46))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -8764,17 +8764,17 @@ class _PandvazhePageState extends State<PandvazhePage> {
       caption: 'ضرب‌المثل فارسی',
     );
     final tokens = normalizeLetters('$title $meaning')
-        .split(RegExp(r'[\s،,.؟!؛:()«»]+'))
+        .split(RegExp('[\\s\u060c,.\u061f!\u061b:()\u00ab\u00bb]+'))
         .where((word) => word.length > 1)
         .where((word) => !const {
-              'از', 'به', 'در', 'که', 'و', 'را', 'با', 'این', 'آن',
-              'هر', 'هم', 'تا', 'می', 'است', 'برای', 'بر', 'یک',
+              '\u0627\u0632', '\u0628\u0647', '\u062f\u0631', '\u06a9\u0647', '\u0648', '\u0631\u0627', '\u0628\u0627', '\u0627\u06cc\u0646', '\u0622\u0646',
+              '\u0647\u0631', '\u0647\u0645', '\u062a\u0627', '\u0645\u06cc', '\u0627\u0633\u062a', '\u0628\u0631\u0627\u06cc', '\u0628\u0631', '\u06cc\u06a9',
             }.contains(word))
         .toSet();
     final relatedEntries = widget.dict.entries.where((entry) {
       final terms = <String>[entry.ar, ...entry.fa]
           .expand((term) => normalizeLetters(term)
-              .split(RegExp(r'[\\s،,.؟!؛:()«»]+')));
+              .split(RegExp('[\\\\s\u060c,.\u061f!\u061b:()\u00ab\u00bb]+')));
       return terms.any(tokens.contains);
     }).take(8).toList();
     final relatedWords = relatedEntries
@@ -10477,8 +10477,8 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       GanjoorData.json(widget.path);
 
   String _normalizeVerseToken(String value) => value
-      .replaceAll('ي', 'ی')
-      .replaceAll('ك', 'ک')
+      .replaceAll('\u064a', '\u06cc')
+      .replaceAll('\u0643', '\u06a9')
       .replaceAll(String.fromCharCode(0x200c), '')
       .trim();
 
@@ -10486,7 +10486,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
     final dictionary = widget.dictionary;
     if (dictionary == null) return const [];
     final tokens = text
-        .split(RegExp(r'[\s،؛,.!?؟:()«»\[\]{}…]+'))
+        .split(RegExp('[\\s\u060c\u061b,.!?\u061f:()\u00ab\u00bb\\[\\]{}\u2026]+'))
         .map(_normalizeVerseToken)
         .where((word) => word.length >= 3)
         .toSet();
@@ -10497,7 +10497,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
         final normalized = _normalizeVerseToken(meaning);
         if (tokens.contains(normalized)) return true;
         return normalized
-            .split(RegExp(r'[\s،؛,.!?؟:()«»]+'))
+            .split(RegExp('[\\s\u060c\u061b,.!?\u061f:()\u00ab\u00bb]+'))
             .any(tokens.contains);
       });
     }).take(8).toList(growable: false);

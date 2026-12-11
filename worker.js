@@ -1,22 +1,22 @@
-// Worker سورن: بک‌اند پروژه روی Cloudflare —
-//  • GET  /api/dictionary   خواندن دیکشنری زنده از گیت‌هاب
-//  • POST /api/upload       آپلود پنل ادمین (توکن گیت‌هاب فقط Secret این‌جاست)
-//  • /api/auth/*            ورود و پروفایل کاربران — رایگان، روی Workers KV
-// سایت روی Cloudflare Pages میزبانی می‌شود؛ این ورکر فقط API است.
-// Binding لازم: KV namespace با نام متغیر USERS و Secret به نام GITHUB_TOKEN.
+// Souren Worker: the project's Cloudflare backend —
+//  • GET  /api/dictionary   read the live dictionary from GitHub
+//  • POST /api/upload       admin-panel uploads (the GitHub token is stored only as a Secret here)
+//  • /api/auth/*            user authentication and profiles — free, stored in Workers KV
+// The site is hosted on Cloudflare Pages; this Worker serves only the API.
+// Required bindings: a KV namespace bound as USERS and a Secret named GITHUB_TOKEN.
 const GH_USER = 'AliAsgharPZ';
 const GH_REPO = 'Souren';
 const GH_BRANCH = 'main';
 const ALLOWED_FILES = new Set(['dictionary.json']);
 const SESSION_COOKIE = 'souren_session';
-const SESSION_TTL = 60 * 60 * 24 * 30; // ۳۰ روز
+const SESSION_TTL = 60 * 60 * 24 * 30; // 30 days
 const ADMIN_SESSION_COOKIE = 'souren_admin';
 const ADMIN_SESSION_TTL = 60 * 60 * 8;
 const ADMIN_LOGIN_LIMIT = 5;
 const ADMIN_LOGIN_WINDOW = 900;
 const MAX_ADMIN_BODY_BYTES = 1_500_000;
 
-// ---------- CORS (سایت روی pages.dev است، API روی workers.dev) ----------
+// ---------- CORS (the site runs on pages.dev and the API on workers.dev) ----------
 function allowedOrigin(request) {
     const origin = request.headers.get('Origin') || '';
     try {
@@ -224,7 +224,7 @@ async function handleUpload(request, env) {
     if (!put.ok) return json(request, { success: false, error: 'github_write_failed' }, 502);
     return json(request, { success: true });
 }
-// ---------- Dictionary (منبع زنده: همان فایلی که ادمین آپدیت می‌کند) ----------
+// ---------- Dictionary (live source: the same file updated by the admin) ----------
 async function handleDictionary(request, env) {
     if (!env.GITHUB_TOKEN) return json(request, { error: 'server_token_missing' }, 500);
     const res = await gh(env, 'dictionary.json');
@@ -510,7 +510,7 @@ async function handleVerifyOtp(request, env) {
     return json(request, { user: publicUserForRequest(request, user) }, 200, { 'Set-Cookie': sessionCookie(token, SESSION_TTL) });
 }
 
-// ---------- Auth (KV) — هش PBKDF2 و نشست تصادفی ----------
+// ---------- Auth (KV) — PBKDF2 hashes and random sessions ----------
 function b64(bytes) {
     let bin = '';
     new Uint8Array(bytes).forEach((b) => { bin += String.fromCharCode(b); });
@@ -881,7 +881,7 @@ export default {
                 : methodNotAllowed();
             default: break;
         }
-        // سایت روی Pages میزبانی می‌شود؛ هر مسیر غیر API به همان مسیر در pages.dev ریدایرکت می‌شود.
+        // The site is hosted on Pages; redirect every non-API path to the matching path on pages.dev.
         return Response.redirect('https://souren.pages.dev' + url.pathname + url.search, 301);
     },
 };

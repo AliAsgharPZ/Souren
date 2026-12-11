@@ -163,7 +163,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
 
   List<String>? _listeningChoices(String word) {
     final value = word.trim();
-    if (value.isEmpty || !'سثص'.contains(value[0])) return null;
+    if (value.isEmpty || !'\u0633\u062b\u0635'.contains(value[0])) return null;
     return ['س', 'ث', 'ص']
         .map((letter) => '$letter${value.substring(1)}')
         .toList(growable: false);

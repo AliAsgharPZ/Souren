@@ -2,7 +2,7 @@
 """Persian equivalents for the 250 Arabic words that had NO equivalent in the base Persian word list in
 the owner's Persian_All v1.6 upload (original 216-word supplement plus 34 reviewed Task 75 additions). Authored to complete the dictionary so the
 keyboard's Arabic->Persian replacement also works for common words
-(سوال، جواب، کتاب…). Order MUST match the missing-words order; the
+(question, answer, book, etc.). Order MUST match the missing-words order; the
 dataset builder asserts it. Values: comma-separated equivalents."""
 PAIRS = [
 ("بشر","آدمیان, مردم"),("تاریخ","سرگذشت, پیشینه"),("تجارت","بازرگانی"),("تحقیق","پژوهش, بررسی"),
