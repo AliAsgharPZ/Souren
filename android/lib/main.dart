@@ -4746,34 +4746,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
 
   Widget _sectionsPage(Dictionary d) {
     final tiles = <(IconData, String, VoidCallback)>[
-      (
-        LucideIcons.notebookPen,
-        'گنجینهٔ واژه‌ها',
-        () => _open(LexiconPage(dict: d, onTapEntry: _showEntry)),
-      ),
-      (LucideIcons.type, 'درست‌نویسی', () => _open(CorrectorPage(dict: d))),
       (LucideIcons.alignLeft, 'نیم‌فاصله', () => _open(const NimeFaselePage())),
-      (LucideIcons.fileText, 'پندواژه', () => _open(_pandvazhePage(d))),
-      (
-        LucideIcons.gitBranch,
-        'ریشه‌شناسی',
-        () => _open(
-          EtymologyPage(
-            dict: d,
-            liked: liked,
-            favorites: favorites,
-            onToggleLike: _toggleLike,
-            onToggleBookmark: _toggleFav,
-          ),
-        ),
-      ),
-      (LucideIcons.sparkles, 'واژه‌های تازه', () => _open(_freshPage(d))),
-      (LucideIcons.star, 'واژهٔ روز', () => _pushPage(_dailyPage(d))),
-      (
-        LucideIcons.fileText,
-        'کتابخانهٔ شعر',
-        () => _open(_ganjoorPage(d)),
-      ),
       (LucideIcons.award, 'یادگیری من', () => _pushPage(_learningPage())),
       (
         LucideIcons.keyboard,
@@ -5285,11 +5258,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     ),
                   ],
                 )),
-                IconButton(
-                  tooltip: 'شخصی‌سازی پیکرک',
-                  onPressed: () => _open(_arioAvatarPicker()),
-                  icon: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
-                ),
               ]),
             ),
             const SizedBox(height: 14),
@@ -5418,12 +5386,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
               for (final achievement in earnedArioItems.take(3))
                 _arioAchievementItem(achievement),
             const SizedBox(height: 8),
-            _arioAction(
-              'نمایش همهٔ دستاوردها و گزارش‌ها',
-              'رکوردها و سابقهٔ آموزشی ذخیره‌شده روی دستگاه',
-              LucideIcons.award,
-              () => _open(_arioProfile(dict!)),
-            ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -6133,20 +6095,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           _arioResourcePill(icon: LucideIcons.heart, value: arioGame.lives, color: pal.accent),
           const SizedBox(width: 5),
           _arioResourcePill(icon: LucideIcons.zap, value: arioGame.energy, color: pal.sel),
-          if (title == 'نمایه')
-            Pressable(
-              onTap: accountBusy ? null : _showAccountDialog,
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: pal.cardC,
-                  borderRadius: BorderRadius.circular(capR(40)),
-                ),
-                alignment: Alignment.center,
-                child: Icon(LucideIcons.user, color: pal.ink, size: 19),
-              ),
-            ),
           if (headerAction != null)
             Pressable(
               onTap: headerAction,
@@ -7005,7 +6953,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         const SizedBox(height: 8),
         _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً بدون کلید ورودنت', LucideIcons.target, () => _openArioGhostBattle(entries)),
         _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
-        _arioAction('گزارش هفتگی و ماهانه', 'مرور تعداد درس‌ها، واژه‌ها و رکوردها', LucideIcons.chartBar, () => _open(_arioProfile(d))),
         _arioAction('رویدادهای بدون کلید ورودنت', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
       ],
     )));
@@ -7655,13 +7602,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             child: Row(
               textDirection: TextDirection.rtl,
               children: [
-                Pressable(
-                  onTap: () => _open(_arioAvatarPicker()),
-                  child: CircleAvatar(
-                    radius: 34,
-                    backgroundColor: _arioAvatarColor(arioGame.avatarTone),
-                    child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
-                  ),
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: _arioAvatarColor(arioGame.avatarTone),
+                  child: Icon(_arioAvatarIcon(arioGame.avatarId), color: pal.bg, size: 30),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -7691,39 +7635,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     ],
                   ),
                 ),
-                Pressable(
-                  onTap: () => _open(_arioAvatarPicker()),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Icon(LucideIcons.pencil, color: pal.muted, size: 19),
-                  ),
-                ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 12),
-        Pressable(
-          onTap: () => _open(_arioAvatarPicker()),
-          child: profileSurface(
-            Row(
-              textDirection: TextDirection.rtl,
-              children: [
-                Icon(LucideIcons.user, color: pal.ink, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'شخصی‌سازی پیکرک',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 14),
-                  ),
-                ),
-                Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
-          ),
-        ),
         sectionTitle('اطلاعات نمایه'),
         profileGrid(profileMetrics),
         sectionTitle('گزارش هفتگی'),
@@ -7732,53 +7648,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         profileGrid(monthlyMetrics),
         sectionTitle('دستاوردها'),
         profileGrid(achievementCapsules),
-        sectionTitle('حساب مشترک سورن و آریو'),
-        profileSurface(
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(textDirection: TextDirection.rtl, children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: pal.pillC,
-                  borderRadius: BorderRadius.circular(capR(38)),
-                ),
-                alignment: Alignment.center,
-                child: Icon(LucideIcons.user, color: pal.ink, size: 19),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text('حساب مشترک سورن و آریو', textAlign: TextAlign.right,
-                  style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
-              ),
-              Pressable(
-                onTap: accountBusy ? null : _showAccountDialog,
-                child: Padding(
-                  padding: const EdgeInsets.all(9),
-                  child: Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 6),
-            Text(
-              accountBusy
-                  ? 'در حال بررسی وضعیت حساب…'
-                  : accountUser == null
-                      ? 'برای اتصال حساب، وارد شوید یا حساب بسازید.'
-                      : (accountUser?['email']?.toString() ?? accountUser?['username']?.toString() ?? 'حساب متصل است'),
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(color: pal.muted, fontSize: 12, height: 1.6),
-            ),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, children: [
-              TextButton(onPressed: accountBusy ? null : _showAccountDialog, child: Text(accountUser == null ? 'ورود یا ثبت‌نام' : 'مدیریت حساب')),
-              if (accountUser != null) TextButton(onPressed: accountBusy ? null : () => _showAccountDialog(initialMode: accountUser?['passwordSetupRequired'] == true ? 'reset' : 'changePassword'), child: Text(accountUser?['passwordSetupRequired'] == true ? 'تنظیم گذرواژه' : 'تغییر گذرواژه')),
-              if (accountUser != null) TextButton(onPressed: accountBusy ? null : _logoutAccount, child: const Text('خروج')),
-            ]),
-          ]),
-          padding: const EdgeInsets.all(18),
-        ),
       ],
     )));
   }
@@ -7870,10 +7739,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  actionButton(
-                    accountUser == null ? 'ورود یا ثبت‌نام' : 'اتصال یا تغییر رایانامه',
-                    accountBusy ? null : _showAccountDialog,
-                  ),
                   if (accountUser != null)
                     actionButton(
                       accountUser?['passwordSetupRequired'] == true
