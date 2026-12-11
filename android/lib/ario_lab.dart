@@ -193,7 +193,7 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
   Widget _panel(Widget child) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(19),
-    decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(24)),
+    decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(25.2)),
     child: child,
   );
 
