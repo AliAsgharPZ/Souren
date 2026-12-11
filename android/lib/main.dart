@@ -2989,15 +2989,13 @@ class _ShellState extends State<Shell> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const logoGap = 116.0;
+        const topItemGap = 18.0;
         const searchH = 58.0;
-        const gapAfterSearch = 18.0;
-        const searchLift = searchH * 1.5;
-        // Keep the logo's original position; only the search and home content
-        // move down by half the search capsule's height.
-        const logoBottom = logoGap + searchH - searchLift;
-        const searchTop = logoBottom + searchH * 0.5;
-        const contentTop = searchTop + searchH + gapAfterSearch;
+        // Keep the logo, search capsule, and collection content on one
+        // consistent vertical rhythm.
+        const logoBottom = 104.0;
+        const searchTop = 116.0;
+        const contentTop = searchTop + searchH + topItemGap;
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
           child: Stack(
