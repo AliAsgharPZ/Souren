@@ -6298,7 +6298,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           )),
         ])),
         const SizedBox(height: 18),
-        _arioAction('فارسی‌نویسی و ادبیات', 'املا، هکسره، نیم‌فاصله و آرایه‌های ادبی', LucideIcons.notebookPen, _openArioWriting),
         const SizedBox(height: 10),
         _arioCurriculum(d, current),
       ],
@@ -6952,7 +6951,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         _statCard('تمرین‌های انجام‌شده', arioQuizIndex),
         const SizedBox(height: 8),
         _arioAction('نبرد شبح', 'در ۳۰ ثانیه با بهترین اجرای قبلی خودت رقابت کن؛ کاملاً بدون کلید ورودنت', LucideIcons.target, () => _openArioGhostBattle(entries)),
-        _arioAction('گروه‌بندی موضوعی', 'تمرین واژه‌ها بر اساس زمینه‌های معنایی', LucideIcons.folderOpen, () => _open(_arioTopics(d))),
         _arioAction('رویدادهای بدون کلید ورودنت', 'رویدادهای هفتگی با پیشرفت ذخیره‌شده روی دستگاه', LucideIcons.calendar, () => _open(_arioEvents())),
       ],
     )));
@@ -7126,7 +7124,6 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         if (arioReviewWords.isNotEmpty)
           _arioWorkshopAction('مرور واژه‌های دشوار', LucideIcons.refreshCw, () => _openArioWordReview(d)),
         _arioWorkshopAction('فارسی‌نویسی و ادبیات', LucideIcons.notebookPen, _openArioWriting),
-        _arioWorkshopAction('مسیر کامل درس‌ها', LucideIcons.compass, () => _open(_arioLearning(d))),
       ],
     )));
   }
@@ -10797,21 +10794,6 @@ class KeyboardGuidePage extends StatelessWidget {
               '• صفحه‌کلید از انتخاب‌های شما روی همین دستگاه یاد می‌گیرد.\n\n'
               'برای فعال‌کردن: نخست از دکمهٔ زیر تنظیمات صفحه‌کلید را باز کنید و «صفحه‌کلید سورن» را روشن کنید، سپس آن را به‌عنوان صفحه‌کلید کنونی برگزینید.',
               style: TextStyle(height: 2, fontSize: 15),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: pal.sel,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              onPressed: () => SharedFiles.openInputSettings(),
-              child: const Text('بازکردن تنظیمات صفحه‌کلید اندروید'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(side: BorderSide(color: pal.div)),
-              onPressed: () => SharedFiles.showKeyboardPicker(),
-              child: const Text('برگزیدن صفحه‌کلید کنونی'),
             ),
           ],
         ),
