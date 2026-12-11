@@ -5860,10 +5860,17 @@ class _ShellState extends State<Shell> {
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.center,
-              child: TextButton.icon(
+              child: TextButton(
                 onPressed: () => _open(_arioLearning(d)),
-                icon: Icon(LucideIcons.chevronLeft, color: pal.muted, size: 17),
-                label: Text('نمایش همهٔ مرحله‌ها', style: TextStyle(color: pal.muted, fontWeight: FontWeight.w700)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  textDirection: TextDirection.rtl,
+                  children: [
+                    Text('نمایش همهٔ مرحله‌ها', style: TextStyle(color: pal.muted, fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 6),
+                    Icon(LucideIcons.chevronLeft, color: pal.muted, size: 17),
+                  ],
+                ),
               ),
             ),
           ],
@@ -6427,7 +6434,7 @@ class _ShellState extends State<Shell> {
                         ]),
                       ),
                       const SizedBox(height: 16),
-                      FilledButton.icon(
+                      FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: pal.sel,
                           foregroundColor: pal.bg,
@@ -6446,8 +6453,14 @@ class _ShellState extends State<Shell> {
                             }
                           });
                         },
-                        icon: const Icon(LucideIcons.arrowLeft, size: 18),
-                        label: const Text('شروع تمرین این واژه'),
+                        child: Row(
+                          textDirection: TextDirection.rtl,
+                          children: [
+                            const Expanded(child: Text('شروع تمرین این واژه')),
+                            const SizedBox(width: 8),
+                            const Icon(LucideIcons.arrowLeft, size: 18),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -7416,7 +7429,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
               child: Row(children: [
                 Expanded(child: Text('آموزش شعر', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
-                Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 22)),
+                Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
               ]),
             ),
             const SizedBox(height: 10),
@@ -7464,7 +7477,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                                   Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 14)),
                                 ],
                               )),
-                              Icon(LucideIcons.arrowRight, color: pal.muted, size: 18),
+                              Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
                             ]),
                           ),
                         ),
@@ -7560,7 +7573,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
               children: [
                 Row(children: [
                   Expanded(child: Text('آموزش پندواژه', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
-                  Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 22)),
+                  Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
                 ]),
                 const SizedBox(height: 12),
                 if (!empty && !_finished)
