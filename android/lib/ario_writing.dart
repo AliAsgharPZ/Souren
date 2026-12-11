@@ -369,7 +369,7 @@ class _ArioWritingReviewPageState extends State<ArioWritingReviewPage> {
           Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: widget.cardColor, borderRadius: BorderRadius.circular(22)),
             child: Text(exercise.prompt, style: TextStyle(color: widget.textColor, fontSize: 17, fontWeight: FontWeight.w800, height: 1.8))),
           const SizedBox(height: 14),
-          for (final option in (List<String>.from(exercise.options)..shuffle(math.Random(exercise.id.hashCode)))) Padding(padding: const EdgeInsets.only(bottom: 9), child: InkWell(
+          for (final option in _optionsFor(exercise)) Padding(padding: const EdgeInsets.only(bottom: 9), child: InkWell(
             borderRadius: BorderRadius.circular(16), onTap: _selected == null ? () => _choose(option) : null,
             child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(
               color: _selected != option ? widget.pillColor : (_correct == true ? widget.selectedColor : widget.accentColor),
