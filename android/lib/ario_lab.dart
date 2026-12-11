@@ -114,13 +114,6 @@ class _ArioLabQuizPageState extends State<ArioLabQuizPage> {
               if (!_started)
                 _panel(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(widget.mixedChallenge ? 'چالش چندمهارته' : 'تمرین مستقل واژگان', style: TextStyle(color: widget.textColor, fontSize: 19, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.mixedChallenge
-                        ? '۱۲ پرسش با جابه‌جایی میان ترجمه، یادآوری معکوس و تشخیص واژه از روی تعریف. نتیجه فقط روی همین دستگاه ثبت می‌شود.'
-                        : 'یک دور ۱۰ پرسشی از واژه‌های پایگاه آفلاین. جهت پرسش را خودت انتخاب کن.',
-                    style: TextStyle(color: widget.mutedColor, height: 1.8, fontSize: 13),
-                  ),
                   if (!widget.mixedChallenge) ...[
                     const SizedBox(height: 18),
                     Text('شیوهٔ تمرین', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w700)),
@@ -244,13 +237,9 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
                   Icon(Icons.event_available_outlined, color: widget.selectedColor, size: 30),
                   const SizedBox(height: 9),
                   Text('برنامهٔ مرور', style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 5),
-                  Text(nextDue == null ? 'با یادگیری واژه‌ها، کارت‌های مرور در این بخش ساخته می‌شوند.' : 'نوبت بعدی: ${_formatDue(nextDue)}', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.7)),
                 ])),
                 const SizedBox(height: 12),
                 Text(_queue.isEmpty ? 'فعلاً واژهٔ سررسیدشده‌ای نداری.' : 'مرور این نوبت تمام شد.', textAlign: TextAlign.center, style: TextStyle(color: widget.textColor, fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Text('زمان‌بندی مرور به پاسخ‌های قبلی وابسته است و روی همین دستگاه نگهداری می‌شود.', textAlign: TextAlign.center, style: TextStyle(color: widget.mutedColor, height: 1.8)),
               ] else ...[
                 Row(children: [
                   Expanded(child: Text('کارت ${_index + 1} از ${_queue.length}', style: TextStyle(color: widget.mutedColor, fontWeight: FontWeight.w700))),
@@ -463,7 +452,6 @@ class _ArioLabExplorerPageState extends State<ArioLabExplorerPage> {
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     title: Text(entry.ar, style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w800)),
-                    subtitle: Text(entry.fa.join('، '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: widget.mutedColor)),
                     trailing: Icon(Icons.chevron_left, color: widget.mutedColor),
                     onTap: () => _showEntry(entry),
                   );
