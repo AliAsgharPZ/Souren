@@ -6737,62 +6737,6 @@ class _ShellState extends State<Shell> {
     ));
   }
 
-  Widget _arioReport() {
-    final week = arioGame.weeklySummary();
-    final month = arioGame.monthlySummary();
-    const achievements = ArioGamificationState.achievements;
-    return _arioPageShell('گزارش یادگیری', edgeFade(child: ListView(
-      padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
-      children: [
-        const SizedBox(height: 14),
-        Text('رکوردها و استریک', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        _statCard('استریک فعلی', arioGame.streakOn(DateTime.now())),
-        _statCard('بهترین استریک', arioGame.bestStreak),
-        _statCard('بهترین زنجیرهٔ پاسخ درست', arioBestStreak),
-        _statCard('رکورد نبرد شبح', arioGame.bestBattleScore),
-        const SizedBox(height: 12),
-        Text('گزارش هفتگی', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        _statCard('روزهای فعال', week.activeDays),
-        _statCard('درس‌های تکمیل‌شده', week.lessons),
-        _statCard('تمرین‌های پاسخ‌داده‌شده', week.answers),
-        _statCard('پاسخ‌های درست', week.correctAnswers),
-        _statCard('تمرین‌های موضوعی', week.topicAnswers),
-        _statCard('تعداد نبردهای شبح', week.battleAttempts),
-        const SizedBox(height: 12),
-        Text('گزارش ماهانه', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        _statCard('روزهای فعال', month.activeDays),
-        _statCard('درس‌های تکمیل‌شده', month.lessons),
-        _statCard('تمرین‌های پاسخ‌داده‌شده', month.answers),
-        _statCard('پاسخ‌های درست', month.correctAnswers),
-        _statCard('تمرین‌های موضوعی', month.topicAnswers),
-        _statCard('تعداد نبردهای شبح', month.battleAttempts),
-        const SizedBox(height: 16),
-        Text('دستاوردها', style: TextStyle(color: pal.ink, fontSize: 16, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        for (final achievement in achievements)
-          _arioAchievementItem(achievement),
-      ],
-    )));
-  }
-
-  Widget _arioAchievementItem(ArioAchievement achievement) {
-    final unlocked = arioGame.unlockedAchievements.contains(achievement.id);
-    return Pressable(
-      onTap: () => showTopBanner(context, title: achievement.title, message: achievement.description),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-        decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(36)), border: Border.all(color: unlocked ? pal.sel : pal.div)),
-        child: Row(children: [
-          Icon(unlocked ? LucideIcons.award : LucideIcons.lock, color: unlocked ? pal.sel : pal.muted, size: 22),
-          const SizedBox(width: 10),
-          Expanded(child: Text(achievement.title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700))),
-          if (unlocked) Text('دریافت‌شده', style: TextStyle(color: pal.sel, fontSize: 10.5, fontWeight: FontWeight.w700)),
-        ]),
-      ),
-    );
-  }
-
   Widget _arioEvents() {
     final event = arioGame.offlineEvent();
     return _arioPageShell('رویدادهای آفلاین', edgeFade(child: ListView(
@@ -6911,6 +6855,9 @@ class _ShellState extends State<Shell> {
   Widget _arioProfile(Dictionary d) {
     final words = d.entries.where((e) => e.hasFa).length;
     final completed = arioCompletedLessons.length;
+    final week = arioGame.weeklySummary();
+    final month = arioGame.monthlySummary();
+    const achievements = ArioGamificationState.achievements;
 
     Widget profileSurface(Widget child, {EdgeInsets padding = EdgeInsets.zero}) =>
         ClipPath(
@@ -6922,42 +6869,125 @@ class _ShellState extends State<Shell> {
           ),
         );
 
-    Widget profileStat(String title, int value) => Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+    Widget profileStat(String title, int value) => SizedBox(
+      height: 76,
       child: profileSurface(
         Row(
+          textDirection: TextDirection.rtl,
           children: [
-            Expanded(child: Text(title, style: TextStyle(color: pal.ink))),
-            Text(faNum(value), style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 18)),
+            Expanded(
+              child: Text(
+                title,
+                textAlign: TextAlign.right,
+                style: TextStyle(color: pal.muted, fontSize: 12.5, height: 1.5),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              faNum(value),
+              style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 19),
+            ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       ),
     );
 
-    Widget profileAction(String title, IconData icon, VoidCallback onTap) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Pressable(
-            onTap: onTap,
-            child: profileSurface(
-              Row(textDirection: TextDirection.rtl, children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(color: pal.pillC, borderRadius: BorderRadius.circular(capR(40))),
-                  child: Icon(icon, color: pal.ink, size: 20),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Text(title, style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 15)),
-                ),
-                Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
-              ]),
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-            ),
-          ),
+    Widget profileGrid(List<Widget> items) => LayoutBuilder(
+      builder: (context, constraints) {
+        final itemWidth = (constraints.maxWidth - 10) / 2;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 9,
+          children: [
+            for (final item in items) SizedBox(width: itemWidth, child: item),
+          ],
         );
+      },
+    );
+
+    Widget sectionTitle(String title) => Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 9),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Text(
+          title,
+          textDirection: TextDirection.rtl,
+          style: TextStyle(color: pal.ink, fontSize: 15, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+
+    final profileMetrics = <Widget>[
+      profileStat('امتیاز', arioGame.points),
+      profileStat('سکه', arioGame.coins),
+      profileStat('درس‌های گذرانده‌شده', completed),
+      profileStat('واژه‌های آموخته‌شده', arioKnownWords.length),
+      profileStat('درصد پیشرفت', completed),
+      profileStat('واژه‌های پایگاه آموزشی', words),
+      profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
+      profileStat('استریک روزانه', arioGame.streakOn(DateTime.now())),
+      profileStat('بهترین استریک', arioGame.bestStreak),
+      profileStat('رکورد نبرد شبح', arioGame.bestBattleScore),
+    ];
+
+    final weeklyMetrics = <Widget>[
+      profileStat('روزهای فعال', week.activeDays),
+      profileStat('درس‌های تکمیل‌شده', week.lessons),
+      profileStat('تمرین‌های پاسخ‌داده‌شده', week.answers),
+      profileStat('پاسخ‌های درست', week.correctAnswers),
+      profileStat('تمرین‌های موضوعی', week.topicAnswers),
+      profileStat('تعداد نبردهای شبح', week.battleAttempts),
+    ];
+
+    final monthlyMetrics = <Widget>[
+      profileStat('روزهای فعال', month.activeDays),
+      profileStat('درس‌های تکمیل‌شده', month.lessons),
+      profileStat('تمرین‌های پاسخ‌داده‌شده', month.answers),
+      profileStat('پاسخ‌های درست', month.correctAnswers),
+      profileStat('تمرین‌های موضوعی', month.topicAnswers),
+      profileStat('تعداد نبردهای شبح', month.battleAttempts),
+    ];
+
+    final achievementCapsules = achievements.map((achievement) {
+      final unlocked = arioGame.unlockedAchievements.contains(achievement.id);
+      return Pressable(
+        onTap: () => showTopBanner(
+          context,
+          title: achievement.title,
+          message: achievement.description,
+        ),
+        child: profileSurface(
+          Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(
+                unlocked ? LucideIcons.award : LucideIcons.lock,
+                color: unlocked ? pal.sel : pal.muted,
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  achievement.title,
+                  textAlign: TextAlign.right,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: pal.ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+        ),
+      );
+    }).toList(growable: false);
 
     return _arioPageShell('نمایه', edgeFade(child: ListView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 28 + kNavClearance),
@@ -7021,22 +7051,36 @@ class _ShellState extends State<Shell> {
           ),
         ),
         const SizedBox(height: 12),
-        profileAction('شخصی‌سازی آواتار', LucideIcons.user, () => _open(_arioAvatarPicker())),
-        const SizedBox(height: 2),
-        Row(children: [
-          Expanded(child: profileStat('امتیاز', arioGame.points)),
-          const SizedBox(width: 10),
-          Expanded(child: profileStat('سکه', arioGame.coins)),
-        ]),
-        const SizedBox(height: 3),
-        profileStat('درس‌های گذرانده‌شده', completed),
-        profileStat('واژه‌های آموخته‌شده', arioKnownWords.length),
-        profileStat('درصد پیشرفت', completed),
-        profileStat('واژه‌های پایگاه آموزشی', words),
-        profileStat('رکورد پاسخ درست متوالی', arioBestStreak),
-        profileStat('استریک روزانه', arioGame.streakOn(DateTime.now())),
-        profileStat('بهترین استریک', arioGame.bestStreak),
-        profileAction('نمایش ویترین نمایه', LucideIcons.award, () => _open(_arioReport())),
+        Pressable(
+          onTap: () => _open(_arioAvatarPicker()),
+          child: profileSurface(
+            Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Icon(LucideIcons.user, color: pal.ink, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'شخصی‌سازی آواتار',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: pal.ink, fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                ),
+                Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+          ),
+        ),
+        sectionTitle('اطلاعات نمایه'),
+        profileGrid(profileMetrics),
+        sectionTitle('گزارش هفتگی'),
+        profileGrid(weeklyMetrics),
+        sectionTitle('گزارش ماهانه'),
+        profileGrid(monthlyMetrics),
+        sectionTitle('دستاوردها'),
+        profileGrid(achievementCapsules),
+        sectionTitle('حساب مشترک سورن و آریو'),
         profileSurface(
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(textDirection: TextDirection.rtl, children: [
