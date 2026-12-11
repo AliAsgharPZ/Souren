@@ -101,7 +101,7 @@ class SeekablePackTests(unittest.TestCase):
             self.assertIn("literary-devices.json", index["files"])
             self.assertIn("literary-concepts.json", index["files"])
             self.assertIn("people.json", index["files"])
-            self.assertEqual(index["format"], 1)
+            self.assertEqual(index["format"], 2)
             self.assertEqual(index["schema_version"], 4)
             self.assertEqual(index["generated_at_utc"], "2026-11-20T14:18:42Z")
 
