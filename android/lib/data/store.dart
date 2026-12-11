@@ -452,10 +452,11 @@ class AccountApi {
   static Future<void> _loadCookie() async {
     if (_loaded) return;
     String? secure;
+    var secureStorageAvailable = true;
     try {
       secure = await SharedFiles.readSecureString(_secureCookieKey);
     } catch (_) {
-      await SharedFiles.deleteSecureString(_secureCookieKey);
+      secureStorageAvailable = false;
     }
     if (secure != null && secure.isNotEmpty) {
       _cookie = secure;
@@ -463,13 +464,20 @@ class AccountApi {
       return;
     }
     // One-time migration from older app builds that stored the opaque token
-    // in filesDir. Remove the plaintext copy immediately after encryption.
+    // in filesDir. Keep the legacy copy until its encrypted replacement is
+    // confirmed, so an interrupted migration cannot silently lose the session.
     final legacy = await SharedFiles.readJson('account_session.json');
     final oldCookie = legacy?['cookie'] as String?;
     if (oldCookie != null && oldCookie.isNotEmpty) {
-      await SharedFiles.writeSecureString(_secureCookieKey, oldCookie);
       _cookie = oldCookie;
-      await SharedFiles.writeJson('account_session.json', {'cookie': null});
+      if (secureStorageAvailable) {
+        try {
+          await SharedFiles.writeSecureString(_secureCookieKey, oldCookie);
+          await SharedFiles.writeJson('account_session.json', {'cookie': null});
+        } catch (_) {
+          // The session remains usable for this process; retry persistence later.
+        }
+      }
     }
     _loaded = true;
   }
@@ -498,22 +506,37 @@ class AccountApi {
       }
       final response = await request.close().timeout(const Duration(seconds: 20));
       final setCookies = response.headers[HttpHeaders.setCookieHeader] ?? const [];
+      var sessionPersistenceFailed = false;
       if (setCookies.isNotEmpty) {
         final first = setCookies.first;
-        if (first.contains('Max-Age=0')) {
+        if (first.toLowerCase().contains('max-age=0')) {
           _cookie = null;
-          await SharedFiles.deleteSecureString(_secureCookieKey);
-          await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          try {
+            await SharedFiles.deleteSecureString(_secureCookieKey);
+            await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          } catch (_) {
+            sessionPersistenceFailed = true;
+          }
         } else {
           _cookie = first.split(';').first.trim();
-          await SharedFiles.writeSecureString(_secureCookieKey, _cookie!);
-          await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          try {
+            await SharedFiles.writeSecureString(_secureCookieKey, _cookie!);
+            await SharedFiles.writeJson('account_session.json', {'cookie': null});
+          } catch (_) {
+            // Keep the in-memory session for this run, but tell the UI that
+            // the user may need to sign in again after restarting the app.
+            sessionPersistenceFailed = true;
+          }
         }
       }
       final text = await response.transform(utf8.decoder).join();
       final decoded = text.isEmpty ? <String, dynamic>{}
           : (jsonDecode(text) as Map<String, dynamic>);
-      return {'status': response.statusCode, ...decoded};
+      return {
+        'status': response.statusCode,
+        ...decoded,
+        if (sessionPersistenceFailed) 'sessionPersistenceFailed': true,
+      };
     } finally {
       client.close(force: true);
     }
