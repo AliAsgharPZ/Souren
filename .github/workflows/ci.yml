@@ -174,18 +174,18 @@ jobs:
             gh release create v0.4.7.10 Souren-v0.4.7.10.apk \
               --title "Souren v0.4.7.10" \
               --notes "Souren v0.4.7.10 brings the completed 88-task product and learning update.
-
-Highlights:
-- Apple-style spring motion and Liquid Glass surfaces throughout the apps.
-- A refreshed Pishgah learning path and progression experience.
-- Shop, lives, and energy systems.
-- Voice-exercise infrastructure.
-- Account login entry points in both Souren and Ario.
-- Expanded offline learning dataset: 616 entries, each with a Persian equivalent.
-- Notifications moved to the top, refined haptics, and celebration feedback.
-- Persian UI equivalents and localized learning surfaces.
-- Source comments standardized in English.
-
-This release packages the integrated Souren and Ario task batch." \
+          
+          Highlights:
+          - Apple-style spring motion and Liquid Glass surfaces throughout the apps.
+          - A refreshed Pishgah learning path and progression experience.
+          - Shop, lives, and energy systems.
+          - Voice-exercise infrastructure.
+          - Account login entry points in both Souren and Ario.
+          - Expanded offline learning dataset: 616 entries, each with a Persian equivalent.
+          - Notifications moved to the top, refined haptics, and celebration feedback.
+          - Persian UI equivalents and localized learning surfaces.
+          - Source comments standardized in English.
+          
+          This release packages the integrated Souren and Ario task batch." \
               --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
           fi
