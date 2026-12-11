@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -257,6 +258,7 @@ class Settings {
   /// Layout direction: 'rtl' | 'ltr'
   String direction;
   bool soundEnabled;
+  bool hapticsEnabled;
   Settings({
     this.replaceArabic = true,
     this.autoCorrect = true,
@@ -265,6 +267,7 @@ class Settings {
     this.textSize = 'normal',
     this.direction = 'rtl',
     this.soundEnabled = true,
+    this.hapticsEnabled = true,
   });
 
   bool get dark => theme == 'dark';
@@ -282,6 +285,7 @@ class Settings {
       textSize: (j['textSize'] as String?) ?? 'normal',
       direction: (j['direction'] as String?) ?? 'rtl',
       soundEnabled: j['soundEnabled'] != false,
+      hapticsEnabled: j['hapticsEnabled'] != false,
     );
   }
 
@@ -293,7 +297,28 @@ class Settings {
         'textSize': textSize,
         'direction': direction,
         'soundEnabled': soundEnabled,
+        'hapticsEnabled': hapticsEnabled,
       });
+}
+
+/// Centralized event haptics. Android's native haptic-feedback API observes
+/// the device's system haptic-feedback setting; this app preference adds
+/// an independent opt-out without generating feedback during frames/scrolls.
+class AppHaptics {
+  static bool get enabled => SettingsStore.current.hapticsEnabled;
+
+  static void _send(Future<void> Function() feedback) {
+    if (enabled) unawaited(feedback());
+  }
+
+  static void press() => _send(HapticFeedback.selectionClick);
+  static void selection() => _send(HapticFeedback.selectionClick);
+  static void sheetSettle() => _send(HapticFeedback.mediumImpact);
+  static void answer(bool correct) => _send(
+    correct ? HapticFeedback.mediumImpact : HapticFeedback.lightImpact,
+  );
+  static void reward() => _send(HapticFeedback.heavyImpact);
+  static void levelUp() => _send(HapticFeedback.vibrate);
 }
 
 /// Shared settings instance + revision bus so the app chrome (theme,
