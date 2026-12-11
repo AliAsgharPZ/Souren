@@ -72,23 +72,49 @@ Pal pal = Pal.light;
 /// Souren's own visual language with purposeful, restrained motion:
 /// short ease-out transitions, subtle press feedback and no decorative bounce.
 class Motion {
-  static const fast = Duration(milliseconds: 180);
-  static const base = Duration(milliseconds: 320);
-  static const slow = Duration(milliseconds: 420);
-  static const curve = Cubic(0.22, 1.0, 0.36, 1.0);
-  static const pop = Curves.easeOutBack;
+  static const fast = Duration(milliseconds: 220);
+  static const base = Duration(milliseconds: 420);
+  static const slow = Duration(milliseconds: 560);
+  static const curve = _SpringCurve(SpringDescription(mass: 1, stiffness: 157.9, damping: 25.1), 0.56);
+  static const snappy = _SpringCurve(SpringDescription(mass: 1, stiffness: 157.9, damping: 21.4), 0.52);
+  static const bouncy = _SpringCurve(SpringDescription(mass: 1, stiffness: 157.9, damping: 17.6), 0.62);
+  static const interactive = _SpringCurve(SpringDescription(mass: 1, stiffness: 1755, damping: 72), 0.24);
   static const staggerStep = Duration(milliseconds: 22);
-
-  /// Short, interrupt-friendly interaction timings inspired by Apple's
-  /// continuity-first motion guidance. Keep overshoot subtle and optional.
   static const pressDown = Duration(milliseconds: 100);
   static const pressUp = Duration(milliseconds: 300);
-  static const spring = Cubic(0.2, 1.08, 0.32, 1.0);
+  static const spring = bouncy;
 }
 
-/// Keep pushed pages on the known-good v0.4.1.1 route behavior.
-/// The app theme supplies the same restrained page transition; do not add
-/// a second custom fade/slide/scale layer here.
+class _SpringCurve extends Curve {
+  final SpringDescription description;
+  final double durationSeconds;
+  const _SpringCurve(this.description, this.durationSeconds);
+  @override
+  double transformInternal(double t) => SpringSimulation(description, 0, 1, 0).x(t * durationSeconds);
+}
+
+class SpringPageTransitionsBuilder extends PageTransitionsBuilder {
+  const SpringPageTransitionsBuilder();
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final incoming = CurvedAnimation(parent: animation, curve: Motion.curve);
+    final outgoing = CurvedAnimation(parent: secondaryAnimation, curve: Motion.snappy);
+    return SlideTransition(
+      position: Tween<Offset>(begin: const Offset(0.085, 0), end: Offset.zero).animate(incoming),
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.965, end: 1).animate(incoming),
+        child: SlideTransition(
+          position: Tween<Offset>(begin: Offset.zero, end: const Offset(-0.035, 0)).animate(outgoing),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 1, end: 0.985).animate(outgoing),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 PageRoute<T> _softRoute<T>(Widget page) =>
     MaterialPageRoute<T>(builder: (_) => page);
 
@@ -158,12 +184,9 @@ class _SwipePageTransition extends StatelessWidget {
       final progress = animation.value.clamp(0.0, 1.0).toDouble();
       final exiting = animation.status == AnimationStatus.reverse;
       final sign = direction.value * (exiting ? -1 : 1);
-      return Opacity(
-        opacity: progress,
-        child: FractionalTranslation(
-          translation: Offset(sign * 0.06 * (1 - progress), 0),
-          child: child,
-        ),
+      return Transform.translate(
+        offset: Offset(sign * 0.10 * (1 - progress) * MediaQuery.sizeOf(context).width, 0),
+        child: Transform.scale(scale: 0.975 + (0.025 * progress), child: child),
       );
     },
   );
@@ -178,35 +201,13 @@ const double kNavClearance = 116;
 /// auth form, settings switches) — the same entrance the routes use.
 Widget enterTransition(Widget child, Animation<double> animation) {
   final curved = CurvedAnimation(parent: animation, curve: Motion.curve);
-  return FadeTransition(
-    opacity: curved,
-    child: SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(0, 0.014),
-        end: Offset.zero,
-      ).animate(curved),
-      child: ScaleTransition(
-        scale: Tween<double>(begin: 0.985, end: 1.0).animate(curved),
-        child: child,
-      ),
+  return SlideTransition(
+    position: Tween<Offset>(begin: const Offset(0, 0.045), end: Offset.zero).animate(curved),
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 0.975, end: 1).animate(curved),
+      child: child,
     ),
   );
-}
-
-/// The ONE page-enter transition: fade + gentle rise, ~280ms easeOutCubic.
-/// Replaces the old FadeForwardsPageTransitionsBuilder.
-class FadeRisePageTransitionsBuilder extends PageTransitionsBuilder {
-  const FadeRisePageTransitionsBuilder();
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return enterTransition(child, animation);
-  }
 }
 
 /// A double that animates smoothly from its previous value (profile
@@ -537,11 +538,7 @@ class _PressableState extends State<Pressable>
       onLongPress: widget.onLongPress ?? widget.onTap,
       child: AnimatedBuilder(
         animation: _scaleController,
-        child: AnimatedOpacity(
-          opacity: reduceMotion ? 1.0 : (_pressed ? 0.84 : 1.0),
-          duration: duration,
-          child: widget.child,
-        ),
+        child: widget.child,
         builder: (context, child) => Transform.scale(
           scale: reduceMotion ? 1.0 : _scaleController.value,
           child: child,
@@ -2095,7 +2092,7 @@ class _SourenAppState extends State<SourenApp> {
         brightness: st.dark ? Brightness.dark : Brightness.light,
         scaffoldBackgroundColor: pal.bg,
         pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {TargetPlatform.android: FadeRisePageTransitionsBuilder()},
+          builders: {TargetPlatform.android: SpringPageTransitionsBuilder()},
         ),
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: pal.sel,
@@ -2903,11 +2900,15 @@ class _ShellState extends State<Shell> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            KeyedSubtree(
-              key: ValueKey(
-                '${tab}_${settings.direction}_${settings.textSize}',
+            AnimatedSwitcher(
+              duration: Motion.base,
+              switchInCurve: Motion.curve,
+              switchOutCurve: Motion.snappy,
+              transitionBuilder: enterTransition,
+              child: KeyedSubtree(
+                key: ValueKey('${tab}_${settings.direction}_${settings.textSize}'),
+                child: pages[tab],
               ),
-              child: pages[tab],
             ),
           ],
         ),
@@ -2996,10 +2997,11 @@ class _ShellState extends State<Shell> {
                 duration: Motion.fast,
                 switchInCurve: Motion.curve,
                 switchOutCurve: Motion.curve,
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
+                transitionBuilder: (child, anim) => SlideTransition(
+                  position: Tween<Offset>(begin: const Offset(0, 0.18), end: Offset.zero)
+                      .animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
                   child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.8, end: 1).animate(anim),
+                    scale: Tween<double>(begin: 0.82, end: 1).animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
                     child: child,
                   ),
                 ),
@@ -3015,11 +3017,11 @@ class _ShellState extends State<Shell> {
                 ),
               ),
               if (tab == i)
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
+                TweenAnimationBuilder<Offset>(
+                  tween: Tween(begin: const Offset(0, 0.16), end: Offset.zero),
                   duration: Motion.base,
                   curve: Motion.curve,
-                  builder: (_, v, c) => Opacity(opacity: v, child: c),
+                  builder: (_, offset, child) => FractionalTranslation(translation: offset, child: child),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -3146,12 +3148,16 @@ class _ShellState extends State<Shell> {
                                   _homeCollectionHeader(),
                                   const SizedBox(height: 6),
                                   Expanded(
+                                    child: AnimatedSwitcher(
+                                    duration: Motion.slow,
+                                    switchInCurve: Motion.curve,
+                                    switchOutCurve: Motion.snappy,
+                                    transitionBuilder: enterTransition,
                                     child: KeyedSubtree(
-                                      key: ValueKey(
-                                        'home-$_homeCollection-$_searchFocused',
-                                      ),
+                                      key: ValueKey('home-$_homeCollection-$_searchFocused'),
                                       child: _homeCollectionView(d, results),
                                     ),
+                                  ),
                                   ),
                                 ],
                               ),
@@ -3167,10 +3173,11 @@ class _ShellState extends State<Shell> {
                             curve: Motion.spring,
                             width: _searchFocused ? 0 : 124,
                             child: ClipRect(
-                              child: AnimatedOpacity(
-                                opacity: _searchFocused ? 0 : 1,
-                                duration: Motion.fast,
-                                child: FittedBox(
+                                child: AnimatedSlide(
+                                  offset: _searchFocused ? const Offset(-0.22, 0) : Offset.zero,
+                                  duration: Motion.slow,
+                                  curve: Motion.interactive,
+                                  child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.topCenter,
                                   child: SizedBox(
@@ -3262,10 +3269,11 @@ class _ShellState extends State<Shell> {
                 right: 0,
                 child: AnimatedSwitcher(
                   duration: Motion.fast,
-                  transitionBuilder: (child, anim) => FadeTransition(
-                    opacity: anim,
+                  transitionBuilder: (child, anim) => SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0.24, 0), end: Offset.zero)
+                        .animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
                     child: ScaleTransition(
-                      scale: Tween<double>(begin: 0.82, end: 1).animate(anim),
+                      scale: Tween<double>(begin: 0.86, end: 1).animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
                       child: child,
                     ),
                   ),
