@@ -8680,7 +8680,6 @@ class GanjoorPage extends StatefulWidget {
     this.onToggleLike,
     this.onToggleBookmark,
     this.onOpenEntry,
-    this.backOnLeft = false,
   });
   @override
   State<GanjoorPage> createState() => _GanjoorPageState();
@@ -9494,7 +9493,6 @@ class _GanjoorNodePageState extends State<GanjoorNodePage> {
           );
         },
       ),
-      backOnLeft: widget.backOnLeft,
     );
   }
 }
@@ -9520,6 +9518,7 @@ class GanjoorPoemPage extends StatefulWidget {
     this.onToggleLike,
     this.onToggleBookmark,
     this.onOpenEntry,
+    this.backOnLeft = false,
   });
   @override
   State<GanjoorPoemPage> createState() => _GanjoorPoemPageState();
@@ -9833,6 +9832,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
           );
         },
       ),
+      backOnLeft: widget.backOnLeft,
     );
   }
 }
