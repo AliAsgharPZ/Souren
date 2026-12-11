@@ -7255,7 +7255,7 @@ class _ShellState extends State<Shell> {
       ),
     );
 
-    Widget actionButton(String label, VoidCallback onPressed) => Pressable(
+    Widget actionButton(String label, VoidCallback? onPressed) => Pressable(
       child: FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: pal.pillC,
@@ -7323,7 +7323,7 @@ class _ShellState extends State<Shell> {
                 children: [
                   actionButton(
                     accountUser == null ? 'ورود یا ثبت‌نام' : 'اتصال یا تغییر ایمیل',
-                    accountBusy ? () {} : _showAccountDialog,
+                    accountBusy ? null : _showAccountDialog,
                   ),
                   if (accountUser != null)
                     actionButton(
@@ -7331,7 +7331,7 @@ class _ShellState extends State<Shell> {
                           ? 'تنظیم گذرواژه'
                           : 'تغییر گذرواژه',
                       accountBusy
-                          ? () {}
+                          ? null
                           : () => _showAccountDialog(
                                 initialMode: accountUser?['passwordSetupRequired'] == true
                                     ? 'reset'
@@ -7339,7 +7339,7 @@ class _ShellState extends State<Shell> {
                               ),
                     ),
                   if (accountUser != null)
-                    actionButton('خروج', accountBusy ? () {} : _logoutAccount),
+                    actionButton('خروج', accountBusy ? null : _logoutAccount),
                 ],
               ),
             ],
