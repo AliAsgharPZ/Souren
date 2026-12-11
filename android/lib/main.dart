@@ -5736,7 +5736,7 @@ class _ShellState extends State<Shell> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(color: pal.cardC, borderRadius: BorderRadius.circular(capR(32))),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(LucideIcons.zap, color: pal.ink, size: 16),
+                  Icon(LucideIcons.target, color: pal.ink, size: 16),
                   const SizedBox(width: 6),
                   Text('نبرد شبح', style: TextStyle(color: pal.ink, fontSize: 11.5, fontWeight: FontWeight.w800)),
                 ]),
