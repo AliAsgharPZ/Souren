@@ -34,9 +34,10 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
   @override
   void didUpdateWidget(covariant AnswerCelebration oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.trigger != oldWidget.trigger && widget.trigger > 0) {
-      if (_reduceMotion) {
-        _controller.value = 0;
+    if (widget.trigger != oldWidget.trigger) {
+      if (widget.trigger <= 0 || _reduceMotion) {
+        _controller.stop();
+        _controller.value = 1;
       } else {
         _controller.forward(from: 0);
       }
