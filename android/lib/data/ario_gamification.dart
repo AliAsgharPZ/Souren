@@ -385,7 +385,7 @@ class ArioGamificationState {
     final previous = DateTime.fromMillisecondsSinceEpoch(energyUpdatedAt);
     final elapsed = now.difference(previous).inSeconds;
     if (elapsed < energyInterval.inSeconds) return;
-    final restored = (elapsed ~/ energyInterval.inSeconds).clamp(0, maxEnergy - energy);
+    final restored = (elapsed ~/ energyInterval.inSeconds).clamp(0, maxEnergy - energy).toInt();
     if (restored <= 0) return;
     energy += restored;
     energyUpdatedAt = energy >= maxEnergy
