@@ -130,7 +130,7 @@ class ArioGamificationState {
     ArioAchievement(id: 'fifty-answers', title: 'دست‌گرم', description: 'به ۵۰ تمرین پاسخ بده.'),
     ArioAchievement(id: 'three-day-streak', title: 'سه روز پیوسته', description: 'سه روز پیاپی فعالیت آموزشی داشته باش.'),
     ArioAchievement(id: 'seven-day-streak', title: 'هفتهٔ منظم', description: 'هفت روز پیاپی فعالیت آموزشی داشته باش.'),
-    ArioAchievement(id: 'ghost-battle-ten', title: 'شبح‌شکن', description: 'در نبرد شبح به رکورد ۱۰ برس.'),
+    ArioAchievement(id: 'ghost-battle-ten', title: 'قهرمان نبرد شبح', description: 'در نبرد شبح به رکورد ۱۰ برس.'),
     ArioAchievement(id: 'topic-fifteen', title: 'کاوشگر موضوعی', description: '۱۵ تمرین از گروه‌های موضوعی انجام بده.'),
   ];
 
