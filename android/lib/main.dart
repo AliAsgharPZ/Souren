@@ -197,8 +197,7 @@ class _SwipePageTransition extends StatelessWidget {
 /// ~116px above the viewport floor to never hide behind the bar.
 const double kNavClearance = 116;
 
-/// Shared fade+rise transition for AnimatedSwitchers (tab switches,
-/// auth form, settings switches) — the same entrance the routes use.
+/// Shared spring-and-travel transition for tab and local content changes.
 Widget enterTransition(Widget child, Animation<double> animation) {
   final curved = CurvedAnimation(parent: animation, curve: Motion.curve);
   return SlideTransition(
@@ -501,8 +500,8 @@ class _PressableState extends State<Pressable>
       SpringSimulation(
         const SpringDescription(
           mass: 1,
-          stiffness: 420,
-          damping: 30,
+          stiffness: 1755,
+          damping: 72,
         ),
         _scaleController.value,
         target,
@@ -3047,8 +3046,8 @@ class _ShellState extends State<Shell> {
             clipBehavior: Clip.hardEdge,
             children: [
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
+                duration: Motion.base,
+                curve: Motion.curve,
                 left: _indLeft,
                 top: 0,
                 bottom: 0,
