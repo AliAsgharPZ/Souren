@@ -1693,8 +1693,8 @@ class _ArioLessonPageState extends State<ArioLessonPage> {
                     });
                   } : null,
                   child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                    decoration: BoxDecoration(color: selectedAnswer == choice ? (exerciseCorrect == true ? pal.sel : pal.accent) : pal.pillC, borderRadius: BorderRadius.circular(capR(28)), border: Border.all(color: pal.div)),
-                    child: Text(choice, textAlign: TextAlign.center, style: TextStyle(color: selectedAnswer == choice ? pal.bg : pal.ink, fontWeight: FontWeight.w600))),
+                    decoration: BoxDecoration(color: selectedAnswer == choice && exerciseCorrect == true ? pal.sel : pal.pillC, borderRadius: BorderRadius.circular(capR(28)), border: Border.all(color: selectedAnswer == choice && exerciseCorrect != true ? pal.accent : pal.div)),
+                    child: Text(choice, textAlign: TextAlign.center, style: TextStyle(color: selectedAnswer == choice ? (exerciseCorrect == true ? pal.bg : pal.accent) : pal.ink, fontWeight: FontWeight.w600))),
                 )),
               if (selectedAnswer != null)
                 Text(exerciseCorrect == true ? 'پاسخ درست است.' : 'پاسخ درست: ${reverse == true || meaningRecall == true ? entry.ar : entry.fa.first}', textAlign: TextAlign.center, style: TextStyle(color: exerciseCorrect == true ? pal.sel : pal.accent, fontWeight: FontWeight.w700)),
@@ -2006,10 +2006,10 @@ class _ArioSpeedChallengePageState extends State<ArioSpeedChallengePage> {
                           Padding(padding: const EdgeInsets.only(bottom: 8), child: Pressable(
                             onTap: _selected == null ? () => _answer(option) : null,
                             child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(
-                              color: _selected == option ? (_correct == true ? pal.sel : pal.accent) : pal.cardC,
+                              color: _selected == option && _correct == true ? pal.sel : pal.cardC,
                               borderRadius: BorderRadius.circular(capR(36)),
-                              border: Border.all(color: pal.div),
-                            ), child: Text(option, textAlign: TextAlign.center, style: TextStyle(color: _selected == option ? pal.bg : pal.ink, fontWeight: FontWeight.w700))),
+                              border: Border.all(color: _selected == option && _correct != true ? pal.accent : pal.div),
+                            ), child: Text(option, textAlign: TextAlign.center, style: TextStyle(color: _selected == option ? (_correct == true ? pal.bg : pal.accent) : pal.ink, fontWeight: FontWeight.w700))),
                           )),
                         if (_selected != null) ...[
                           const SizedBox(height: 4),
@@ -6935,8 +6935,8 @@ class _ShellState extends State<Shell> {
             );
           } : null, child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
-            decoration: BoxDecoration(color: arioSelectedAnswer == choice ? (arioAnswerCorrect == true ? pal.sel : pal.accent) : pal.cardC, borderRadius: BorderRadius.circular(capR(42))),
-            child: Text(choice, style: TextStyle(color: arioSelectedAnswer == choice ? pal.bg : pal.ink, fontWeight: FontWeight.w600)),
+            decoration: BoxDecoration(color: arioSelectedAnswer == choice && arioAnswerCorrect == true ? pal.sel : pal.cardC, borderRadius: BorderRadius.circular(capR(42)), border: Border.all(color: arioSelectedAnswer == choice && arioAnswerCorrect != true ? pal.accent : pal.div)),
+            child: Text(choice, style: TextStyle(color: arioSelectedAnswer == choice ? (arioAnswerCorrect == true ? pal.bg : pal.accent) : pal.ink, fontWeight: FontWeight.w600)),
           ))),
         if (arioSelectedAnswer != null) ...[
           const SizedBox(height: 8),
