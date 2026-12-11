@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fix/task76-ganjoor-compression
     paths:
       - 'android/tools/build_ganjoor_seekable_pack.py'
       - 'android/lib/data/ganjoor_pack.dart'
@@ -36,13 +37,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y zstd
-      - name: Build 64 MiB independently-decodable frames
+      - name: Build 8 MiB independently-decodable frames
         run: |
           export GANJOOR_SOURCE_SHA="$(git -C upstream/ganjoor-data rev-parse HEAD)"
           python3 android/tools/build_ganjoor_seekable_pack.py \
             --source upstream/ganjoor-data \
             --out dist/ganjoor-pack \
-            --chunk-mib 64 \
+            --chunk-mib 8 \
             --max-total-mib 200
       - name: Test seekable pack builder
         run: |
