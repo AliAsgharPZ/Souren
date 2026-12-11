@@ -303,8 +303,9 @@ class ArioLabReviewPage extends StatefulWidget {
   final List<Entry> entries;
   final ArioLabState reviewState;
   final ArioLabRatedCallback onRated;
+  final VoidCallback? onFinished;
   final Color backgroundColor, cardColor, textColor, mutedColor, selectedColor, accentColor, dividerColor;
-  const ArioLabReviewPage({super.key, required this.entries, required this.reviewState, required this.onRated, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
+  const ArioLabReviewPage({super.key, required this.entries, required this.reviewState, required this.onRated, this.onFinished, required this.backgroundColor, required this.cardColor, required this.textColor, required this.mutedColor, required this.selectedColor, required this.accentColor, required this.dividerColor});
   @override
   State<ArioLabReviewPage> createState() => _ArioLabReviewPageState();
 }
@@ -391,6 +392,7 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
       await widget.onRated(entry.ar, rating);
       if (!mounted) return;
       setState(() { _index++; _revealed = false; _busy = false; });
+      if (_index >= _queue.length) widget.onFinished?.call();
     },
     style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color.withValues(alpha: .65)), padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11)),
     child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
