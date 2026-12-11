@@ -222,7 +222,6 @@ class _ArioLabReviewPageState extends State<ArioLabReviewPage> {
   @override
   Widget build(BuildContext context) {
     final entry = _current;
-    final nextDue = widget.reviewState.nextDueAt(_byId.keys);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
