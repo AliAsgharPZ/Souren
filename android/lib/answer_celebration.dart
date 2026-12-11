@@ -55,7 +55,7 @@ class _AnswerCelebrationState extends State<AnswerCelebration>
     child: widget.child,
     builder: (context, child) {
       final t = _reduceMotion ? 1.0 : _controller.value;
-      final spring = _reduceMotion ? 1.0 : 1 + .13 * math.sin(math.pi * t) * (1 - t);
+      final spring = _reduceMotion ? 1.0 : 1 + .14 * math.exp(-5 * t) * math.sin(2.5 * math.pi * t);
       return Transform.scale(
         scale: spring,
         child: Stack(clipBehavior: Clip.none, children: [
