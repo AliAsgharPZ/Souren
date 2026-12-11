@@ -7452,7 +7452,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
               child: Row(children: [
                 Expanded(child: Text('آموزش شعر', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
-                Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
+                Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 22)),
               ]),
             ),
             Padding(
@@ -7515,7 +7515,7 @@ class ArioPoetryTeachingPage extends StatelessWidget {
                                   ],
                                 ],
                               )),
-                              Icon(LucideIcons.arrowLeft, color: pal.muted, size: 18),
+                              Icon(LucideIcons.arrowRight, color: pal.muted, size: 18),
                             ]),
                           ),
                         ),
@@ -7611,7 +7611,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
               children: [
                 Row(children: [
                   Expanded(child: Text('آموزش پندواژه', style: TextStyle(color: pal.ink, fontSize: 19, fontWeight: FontWeight.w800))),
-                  Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowLeft, color: pal.ink, size: 22)),
+                  Pressable(onTap: () => Navigator.of(context).pop(), child: Icon(LucideIcons.arrowRight, color: pal.ink, size: 22)),
                 ]),
                 const SizedBox(height: 12),
                 if (!empty && !_finished)
@@ -7659,7 +7659,7 @@ class _ArioProverbTeachingPageState extends State<ArioProverbTeachingPage> {
                                       Text('این دور به پایان رسید', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800, fontSize: 17)),
                                       const SizedBox(height: 8),
                                       Text(
-                                        '${faNum(_known)} پندواژه را بلدی و ${faNum(_review)} مورد را برای مرور گذاشتی.',
+                                        '${faNum(_known)} پندواژه را بلدی و ${faNum(_review)} مورد را نیازمند مرور تشخیص دادی.',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(color: pal.muted, height: 1.8),
                                       ),
