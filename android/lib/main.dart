@@ -6095,6 +6095,20 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
           _arioResourcePill(icon: LucideIcons.heart, value: arioGame.lives, color: pal.accent),
           const SizedBox(width: 5),
           _arioResourcePill(icon: LucideIcons.zap, value: arioGame.energy, color: pal.sel),
+          if (title == 'نمایه')
+            Pressable(
+              onTap: accountBusy ? null : _showAccountDialog,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: pal.cardC,
+                  borderRadius: BorderRadius.circular(capR(40)),
+                ),
+                alignment: Alignment.center,
+                child: Icon(LucideIcons.user, color: pal.ink, size: 19),
+              ),
+            ),
           if (headerAction != null)
             Pressable(
               onTap: headerAction,
@@ -10776,8 +10790,8 @@ class KeyboardGuidePage extends StatelessWidget {
       edgeFade(
         child: ListView(
           padding: const EdgeInsets.all(24),
-          children: [
-            const Text(
+          children: const [
+            Text(
               'چیدمان و بازخورد لمسی صفحه‌کلید سورن با الهام از Samsung Keyboard بازطراحی شده است:\n\n'
               '• نوار بالا هنگام نوشتن جای خود را به پیشنهادها می‌دهد و با پیکان برمی‌گردد.\n'
               '• هنگام زدن فاصله یا کلید ورود، اصلاح و جایگزینی خودکار انجام می‌شود: میخام ← می‌خوام، سوال ← پرسش.\n'
