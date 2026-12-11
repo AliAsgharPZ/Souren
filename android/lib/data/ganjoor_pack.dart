@@ -23,7 +23,6 @@ class GanjoorPack {
   static Map<String, dynamic>? _index;
   static int? _cachedChunkId;
   static Uint8List? _cachedChunk;
-  static const int _maxDecodedChunkBytes = 8 * 1024 * 1024;
 
   static Future<Map<String, dynamic>?> _loadIndex() async {
     if (_index != null) return _index;
@@ -224,6 +223,7 @@ class GanjoorPack {
       await file.close();
     }
     final decoded = await _zstandard.decompress(compressed);
+    final rawLength = (chunk['raw_length'] as num).toInt();
     if (decoded == null || decoded.length != rawLength) {
       throw const FormatException('Ganjoor frame decompression failed');
     }
