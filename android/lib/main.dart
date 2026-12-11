@@ -13,6 +13,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'lucide.dart';
 import 'share.dart';
+import 'scroll_header.dart';
 
 import 'data/store.dart';
 import 'data/ario_curriculum.dart';
@@ -397,9 +398,8 @@ class _ScrollFadeState extends State<ScrollFade> {
   }
 }
 
-/// Shared page scaffold: its header retracts on downward scroll and returns
-/// on upward scroll, with a short threshold to prevent direction jitter.
-class ScrollAwarePageShell extends StatefulWidget {
+/// Compatibility wrapper for the shared continuous collapsing header.
+class ScrollAwarePageShell extends StatelessWidget {
   final Widget header;
   final Widget body;
   final double headerHeight;
@@ -414,55 +414,11 @@ class ScrollAwarePageShell extends StatefulWidget {
   });
 
   @override
-  State<ScrollAwarePageShell> createState() => _ScrollAwarePageShellState();
-}
-
-class _ScrollAwarePageShellState extends State<ScrollAwarePageShell> {
-  bool _headerVisible = true;
-  double _directionDistance = 0;
-
-  bool _onScroll(ScrollNotification n) {
-    if (!widget.autoHide || n.depth != 0 || n is! ScrollUpdateNotification) return false;
-    final delta = n.scrollDelta ?? 0;
-    if (delta == 0) return false;
-    final toward = delta > 0; // down hides; up reveals
-    if ((!toward) == _headerVisible) {
-      _directionDistance = 0;
-      return false;
-    }
-    _directionDistance += delta.abs();
-    if (_directionDistance >= 7) {
-      setState(() {
-        _headerVisible = toward ? false : true;
-        _directionDistance = 0;
-      });
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      ClipRect(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 360),
-          curve: Curves.easeInOutQuart,
-          height: _headerVisible ? widget.headerHeight : 0,
-          child: AnimatedSlide(
-            duration: Motion.slow,
-            curve: Motion.curve,
-            offset: Offset(0, _headerVisible ? 0 : -0.10),
-            child: widget.header,
-          ),
-        ),
-      ),
-      Expanded(
-        child: NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
-          child: widget.body,
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => ScrollCollapsingHeader(
+    header: header,
+    body: body,
+    headerHeight: headerHeight,
+    enabled: autoHide,
   );
 }
 
