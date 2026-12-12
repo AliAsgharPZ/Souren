@@ -1808,7 +1808,7 @@ void _installVisibleErrorHandling() {
 void _runApplication(Widget Function() appBuilder) {
   _installVisibleErrorHandling();
   runZonedGuarded(
-    () => runApp(_VisibleErrorHost(child: appBuilder())),
+    () => runApp(appBuilder()),
     (error, stack) {
       _showRuntimeError(error, stack, library: 'Uncaught Dart zone error');
       FlutterError.presentError(
@@ -2575,21 +2575,23 @@ class _SourenAppState extends State<SourenApp> {
           ),
         ),
       ),
-      home: AnimatedSwitcher(
-        duration: Motion.base,
-        transitionBuilder: enterTransition,
-        child: ready
-            ? KeyedSubtree(key: const ValueKey('shell'), child: Shell(initialArioMode: widget.initialArioMode))
-            : KeyedSubtree(
-                key: const ValueKey('loading'),
-                child: Scaffold(
-                  body: Center(
-                    child: widget.initialArioMode
-                        ? ArioLogo(width: 190, color: pal.ink)
-                        : const SourenLogo(width: 190),
+      home: _VisibleErrorHost(
+        child: AnimatedSwitcher(
+          duration: Motion.base,
+          transitionBuilder: enterTransition,
+          child: ready
+              ? KeyedSubtree(key: const ValueKey('shell'), child: Shell(initialArioMode: widget.initialArioMode))
+              : KeyedSubtree(
+                  key: const ValueKey('loading'),
+                  child: Scaffold(
+                    body: Center(
+                      child: widget.initialArioMode
+                          ? ArioLogo(width: 190, color: pal.ink)
+                          : const SourenLogo(width: 190),
+                    ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }
