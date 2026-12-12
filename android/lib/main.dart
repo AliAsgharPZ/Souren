@@ -1805,10 +1805,10 @@ void _installVisibleErrorHandling() {
   };
 }
 
-void _runApplication(Widget app) {
+void _runApplication(Widget Function() appBuilder) {
   _installVisibleErrorHandling();
   runZonedGuarded(
-    () => runApp(_VisibleErrorHost(child: app)),
+    () => runApp(_VisibleErrorHost(child: appBuilder())),
     (error, stack) {
       _showRuntimeError(error, stack, library: 'Uncaught Dart zone error');
       FlutterError.presentError(
@@ -1903,7 +1903,7 @@ class _DiagnosticErrorScreen extends StatelessWidget {
   }
 }
 
-void main() => _runApplication(const SourenApp());
+void main() => _runApplication(() => const SourenApp());
 
 /// Independent Ario application entrypoint. Android launches this in a
 /// dedicated FlutterActivity/FlutterEngine and task, not inside Souren.
@@ -1913,7 +1913,7 @@ void arioMain() {
     SettingsStore.fileName = 'ario_settings.json';
     AccountApi.identityScope = true;
     return const SourenApp(initialArioMode: true);
-  }());
+  });
 }
 
 
