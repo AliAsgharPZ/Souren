@@ -69,9 +69,19 @@ class AccountSecurityTests(unittest.TestCase):
         self.assertIn("Dictionary.load(allowLocalUpdate: !widget.initialArioMode)", MAIN)
         self.assertIn("if (!widget.initialArioMode) _syncDictionary(d)", MAIN)
         self.assertIn("final ario = await SharedFiles.readJson('ario_learning.json')", MAIN)
-        self.assertIn("final fav = widget.initialArioMode ? null : await SharedFiles.readJson('favorites.json')", MAIN)
-        self.assertIn("final lk = widget.initialArioMode ? null : await SharedFiles.readJson('liked.json')", MAIN)
-        self.assertIn("final learned = widget.initialArioMode ? null : await SharedFiles.readJson('learned.json')", MAIN)
+        # Normal Souren preferences are strictly isolated from Ario startup.
+        # The reads may fail independently, but all three must remain inside
+        # the explicit non-Ario guard; Ario mode must never touch these files.
+        guard_start = MAIN.index("if (!widget.initialArioMode) {", MAIN.index("Future<void> _load()"))
+        guard_end = MAIN.index("if (!mounted) return;", guard_start)
+        guarded_reads = MAIN[guard_start:guard_end]
+        for filename in ("favorites.json", "liked.json", "learned.json"):
+            read = f"SharedFiles.readJson('{filename}')"
+            self.assertIn(read, guarded_reads)
+            self.assertEqual(MAIN.count(read), 1, f"{filename} must only be read in the guarded block")
+        self.assertIn("try { fav = await SharedFiles.readJson('favorites.json'); } catch (_) {}", guarded_reads)
+        self.assertIn("try { lk = await SharedFiles.readJson('liked.json'); } catch (_) {}", guarded_reads)
+        self.assertIn("try { learned = await SharedFiles.readJson('learned.json'); } catch (_) {}", guarded_reads)
         self.assertIn("allowLocalUpdate = true", STORE)
         self.assertIn("AccountApi.me(identityOnly: widget.initialArioMode)", MAIN)
         self.assertIn("/api/auth/me?scope=identity", STORE)
