@@ -13,7 +13,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'lucide.dart';
 import 'share.dart';
-import 'scroll_header.dart';
 import 'liquid_glass.dart';
 import 'popup_sheet.dart';
 import 'answer_celebration.dart';
@@ -117,6 +116,39 @@ class SpringPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
+/// Solid, opaque popup surface. Popup cards intentionally do not use blur,
+/// backdrop sampling, or the Liquid Glass shader.
+class OpaquePopupCard extends StatelessWidget {
+  final Widget child;
+  final double radius;
+  final Color tint;
+  final double refraction;
+
+  const OpaquePopupCard({
+    super.key,
+    required this.child,
+    this.radius = 28,
+    this.tint = const Color(0xFFEFE7D4),
+    this.refraction = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = tint.withValues(alpha: 1);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: pal.div.withValues(alpha: 0.65)),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 Future<T?> showSpringBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -136,7 +168,7 @@ Future<T?> showSpringBottomSheet<T>({
       duration: Motion.slow,
       reverseDuration: Motion.base,
     ),
-    builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+    builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
       radius: capR(56),
       refraction: 2.6,
       child: ConstrainedBox(
@@ -554,8 +586,9 @@ class _LevelProgressionStripState extends State<_LevelProgressionStrip> {
 }
 
 
-/// Compatibility wrapper for the shared continuous collapsing header.
-class ScrollAwarePageShell extends StatelessWidget {
+/// Shared page scaffold: its header retracts on downward scroll and returns
+/// on upward scroll, with a short threshold to prevent direction jitter.
+class ScrollAwarePageShell extends StatefulWidget {
   final Widget header;
   final Widget body;
   final double headerHeight;
@@ -570,11 +603,60 @@ class ScrollAwarePageShell extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => ScrollCollapsingHeader(
-    header: header,
-    body: body,
-    headerHeight: headerHeight,
-    enabled: autoHide,
+  State<ScrollAwarePageShell> createState() => _ScrollAwarePageShellState();
+}
+
+class _ScrollAwarePageShellState extends State<ScrollAwarePageShell> {
+  bool _headerVisible = true;
+  double _directionDistance = 0;
+
+  bool _onScroll(ScrollNotification n) {
+    if (!widget.autoHide || n.depth != 0 || n is! ScrollUpdateNotification) return false;
+    final delta = n.scrollDelta ?? 0;
+    if (delta == 0) return false;
+    final toward = delta > 0; // down hides; up reveals
+    if ((!toward) == _headerVisible) {
+      _directionDistance = 0;
+      return false;
+    }
+    _directionDistance += delta.abs();
+    if (_directionDistance >= 7) {
+      setState(() {
+        _headerVisible = toward ? false : true;
+        _directionDistance = 0;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      ClipRect(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeInOutQuart,
+          height: _headerVisible ? widget.headerHeight : 0,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOutCubic,
+            opacity: _headerVisible ? 1 : 0,
+            child: AnimatedSlide(
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeInOutQuart,
+              offset: Offset(0, _headerVisible ? 0 : -0.08),
+              child: widget.header,
+            ),
+          ),
+        ),
+      ),
+      Expanded(
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: widget.body,
+        ),
+      ),
+    ],
   );
 }
 
@@ -1172,7 +1254,7 @@ class _DetailSheetState extends State<DetailSheet> {
                           top: Radius.circular(26),
                         ),
                       ),
-                      builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: widget.card)))),
+                      builder: (_) => PopupSheetFrame(child: (OpaquePopupCard(radius: capR(52), child: _ShareSheet(card: widget.card)))),
                     );
                   },
                   child: Container(
@@ -3732,14 +3814,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
     return Container(
       margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-      child: LiquidGlass(
-        radius: capR(63),
-        refraction: 3.2,
-        tint: pal.cardC.withValues(alpha: 0.12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(capR(63)),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: pal.cardC.withValues(alpha: 0.14),
+            color: pal.cardC,
             borderRadius: BorderRadius.circular(capR(63)),
             border: Border.all(color: pal.div.withValues(alpha: 0.6)),
           ),
@@ -4528,7 +4608,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -4576,7 +4656,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -4627,7 +4707,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -5771,7 +5851,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       ),
       isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (_) => PopupSheetFrame(child: (LiquidGlass(radius: capR(52), child: _ShareSheet(card: profileCard)))),
+                  builder: (_) => PopupSheetFrame(child: (OpaquePopupCard(radius: capR(52), child: _ShareSheet(card: profileCard)))),
                 ),
               ),
             ),
@@ -7364,7 +7444,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       barrierColor: Colors.black.withValues(alpha: .28),
       builder: (sheetContext) {
         final bottomInset = MediaQuery.viewPaddingOf(sheetContext).bottom;
-        return PopupSheetFrame(child: LiquidGlass(
+        return PopupSheetFrame(child: OpaquePopupCard(
           radius: capR(120),
           tint: pal.cardC.withValues(alpha: 0.12),
           child: SafeArea(
@@ -9132,7 +9212,7 @@ class _PandvazhePageState extends State<PandvazhePage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -9524,7 +9604,7 @@ class _EtymologyPageState extends State<EtymologyPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
@@ -10921,7 +11001,7 @@ class _GanjoorPoemPageState extends State<GanjoorPoemPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (sheetContext) => PopupSheetFrame(child: (LiquidGlass(
+      builder: (sheetContext) => PopupSheetFrame(child: (OpaquePopupCard(
         radius: capR(56),
         tint: pal.cardC.withValues(alpha: 0.12),
         child: ConstrainedBox(
