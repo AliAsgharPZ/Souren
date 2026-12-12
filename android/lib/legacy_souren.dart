@@ -16,7 +16,7 @@ import 'share.dart';
 
 import 'data/store.dart';
 import 'data/ario_curriculum.dart';
-import 'data/legacy_ario_gamification.dart';
+import 'data/ario_gamification.dart';
 import 'data/ario_lab.dart';
 import 'ario_writing.dart';
 import 'ario_lab.dart';
