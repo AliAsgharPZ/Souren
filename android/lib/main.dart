@@ -13,7 +13,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'lucide.dart';
 import 'share.dart';
-import 'scroll_header.dart';
+import 'legacy_souren.dart' as legacy;
 import 'liquid_glass.dart';
 import 'popup_sheet.dart';
 import 'answer_celebration.dart';
@@ -570,11 +570,11 @@ class ScrollAwarePageShell extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => ScrollCollapsingHeader(
+  Widget build(BuildContext context) => legacy.ScrollAwarePageShell(
     header: header,
     body: body,
     headerHeight: headerHeight,
-    enabled: autoHide,
+    autoHide: autoHide,
   );
 }
 
@@ -1775,7 +1775,7 @@ String faNum(Object n) {
   }).join();
 }
 
-void main() => runApp(const SourenApp());
+void main() => runApp(const legacy.SourenApp());
 
 /// Independent Ario application entrypoint. Android launches this in a
 /// dedicated FlutterActivity/FlutterEngine and task, not inside Souren.
@@ -3294,11 +3294,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     await SharedFiles.writeJson('liked.json', {'words': liked.toList()});
   }
 
-  void _go(int i) {
-    if (tab == i) return;
-    AppHaptics.selection();
-    setState(() => tab = i);
-  }
+  void _go(int i) => setState(() => tab = i);
 
   @override
   Widget build(BuildContext context) {
@@ -3317,15 +3313,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            AnimatedSwitcher(
-              duration: Motion.base,
-              switchInCurve: Motion.curve,
-              switchOutCurve: Motion.snappy,
-              transitionBuilder: enterTransition,
-              child: KeyedSubtree(
-                key: ValueKey('${tab}_${settings.direction}_${settings.textSize}'),
-                child: pages[tab],
+            KeyedSubtree(
+              key: ValueKey(
+                '${tab}_${settings.direction}_${settings.textSize}',
               ),
+              child: pages[tab],
             ),
           ],
         ),
@@ -3415,11 +3407,10 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 duration: Motion.fast,
                 switchInCurve: Motion.curve,
                 switchOutCurve: Motion.curve,
-                transitionBuilder: (child, anim) => SlideTransition(
-                  position: Tween<Offset>(begin: const Offset(0, 0.18), end: Offset.zero)
-                      .animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
                   child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.82, end: 1).animate(CurvedAnimation(parent: anim, curve: Motion.snappy)),
+                    scale: Tween<double>(begin: 0.8, end: 1).animate(anim),
                     child: child,
                   ),
                 ),
@@ -3435,11 +3426,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                 ),
               ),
               if (tab == i)
-                TweenAnimationBuilder<Offset>(
-                  tween: Tween(begin: const Offset(0, 0.16), end: Offset.zero),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
                   duration: Motion.base,
                   curve: Motion.curve,
-                  builder: (_, offset, child) => FractionalTranslation(translation: offset, child: child),
+                  builder: (_, v, c) => Opacity(opacity: v, child: c),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -3465,14 +3456,12 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     final selSoft = Color.lerp(pal.sel, pal.bg, 0.38)!;
     return Container(
       margin: const EdgeInsets.fromLTRB(22, 6, 22, 14),
-      child: LiquidGlass(
-        radius: capR(63),
-        refraction: 3.2,
-        tint: pal.cardC.withValues(alpha: 0.12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(capR(63)),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: pal.cardC.withValues(alpha: 0.14),
+            color: pal.cardC,
             borderRadius: BorderRadius.circular(capR(63)),
             border: Border.all(color: pal.div.withValues(alpha: 0.6)),
           ),
@@ -3481,8 +3470,8 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
             clipBehavior: Clip.hardEdge,
             children: [
               AnimatedPositioned(
-                duration: Motion.base,
-                curve: Motion.curve,
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
                 left: _indLeft,
                 top: 0,
                 bottom: 0,
