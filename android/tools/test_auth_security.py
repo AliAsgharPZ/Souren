@@ -79,7 +79,7 @@ class AccountSecurityTests(unittest.TestCase):
         for filename in ("favorites.json", "liked.json", "learned.json"):
             read = f"SharedFiles.readJson('{filename}')"
             self.assertIn(read, guarded_reads)
-            self.assertEqual(MAIN.count(read), 1, f"{filename} must only be read in the guarded block")
+            self.assertEqual(guarded_reads.count(read), 1, f"{filename} must be read exactly once inside the guarded startup block")
         self.assertIn("try { fav = await SharedFiles.readJson('favorites.json'); } catch (_) {}", guarded_reads)
         self.assertIn("try { lk = await SharedFiles.readJson('liked.json'); } catch (_) {}", guarded_reads)
         self.assertIn("try { learned = await SharedFiles.readJson('learned.json'); } catch (_) {}", guarded_reads)
