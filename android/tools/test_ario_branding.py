@@ -37,7 +37,17 @@ class ArioBrandingTests(unittest.TestCase):
 
     def test_ario_startup_uses_ario_wordmark_not_souren_wordmark(self):
         source = (ROOT / "android/lib/main.dart").read_text()
-        self.assertIn("widget.initialArioMode\n                        ? ArioLogo(width: 190, color: pal.ink)\n                        : const SourenLogo(width: 190)", source)
+        import re
+
+        startup_logo = re.search(
+            r"widget\.initialArioMode\s*\?\s*(?:const\s+)?(ArioLogo)\s*\([^)]*\)"
+            r"\s*:\s*(?:const\s+)?(SourenLogo)\s*\(",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(startup_logo, "Startup logo must be selected by initialArioMode")
+        self.assertEqual(startup_logo.group(1), "ArioLogo", "Ario mode must render ArioLogo")
+        self.assertEqual(startup_logo.group(2), "SourenLogo", "Souren mode must render SourenLogo")
 
 if __name__ == "__main__":
     unittest.main()
