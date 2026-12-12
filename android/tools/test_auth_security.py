@@ -72,7 +72,8 @@ class AccountSecurityTests(unittest.TestCase):
         # Normal Souren preferences are strictly isolated from Ario startup.
         # The reads may fail independently, but all three must remain inside
         # the explicit non-Ario guard; Ario mode must never touch these files.
-        guard_start = MAIN.index("if (!widget.initialArioMode) {", MAIN.index("Future<void> _load()"))
+        favorites_declaration = MAIN.index("Map<String, dynamic>? fav;", MAIN.index("Future<void> _load()"))
+        guard_start = MAIN.index("if (!widget.initialArioMode) {", favorites_declaration)
         guard_end = MAIN.index("if (!mounted) return;", guard_start)
         guarded_reads = MAIN[guard_start:guard_end]
         for filename in ("favorites.json", "liked.json", "learned.json"):
