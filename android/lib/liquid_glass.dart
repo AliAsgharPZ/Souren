@@ -50,14 +50,25 @@ class _LiquidGlassState extends State<LiquidGlass> {
     _programFuture = _loadProgram();
     _programFuture.then((program) {
       if (!mounted || program == null) return;
-      final shader = program.fragmentShader();
-      _shader = shader;
-      _touchX = shader.getUniformFloat('u_touch', 0);
-      _touchY = shader.getUniformFloat('u_touch', 1);
-      _pressedUniform = shader.getUniformFloat('u_pressed');
-      _radiusUniform = shader.getUniformFloat('u_radius');
-      _refractionUniform = shader.getUniformFloat('u_refraction');
-      setState(() {});
+      ui.FragmentShader? shader;
+      try {
+        shader = program.fragmentShader();
+        _touchX = shader.getUniformFloat('u_touch', 0);
+        _touchY = shader.getUniformFloat('u_touch', 1);
+        _pressedUniform = shader.getUniformFloat('u_pressed');
+        _radiusUniform = shader.getUniformFloat('u_radius');
+        _refractionUniform = shader.getUniformFloat('u_refraction');
+        _shader = shader;
+      } catch (_) {
+        shader?.dispose();
+        _shader = null;
+        _touchX = null;
+        _touchY = null;
+        _pressedUniform = null;
+        _radiusUniform = null;
+        _refractionUniform = null;
+      }
+      if (mounted) setState(() {});
     });
   }
 
@@ -89,20 +100,27 @@ class _LiquidGlassState extends State<LiquidGlass> {
   @override
   Widget build(BuildContext context) {
     final shader = _shader;
-    final ui.ImageFilter glassFilter;
-    if (ui.ImageFilter.isShaderFilterSupported && shader != null) {
-      final dpr = MediaQuery.devicePixelRatioOf(context);
-      _touchX!.set(_touch.dx);
-      _touchY!.set(_touch.dy);
-      _pressedUniform!.set(_pressed);
-      _radiusUniform!.set(widget.radius * dpr);
-      _refractionUniform!.set(widget.refraction * dpr);
-      glassFilter = ui.ImageFilter.shader(shader);
-    } else {
-      glassFilter = ui.ImageFilter.blur(
-        sigmaX: widget.fallbackSigma,
-        sigmaY: widget.fallbackSigma,
-      );
+    ui.ImageFilter glassFilter = ui.ImageFilter.blur(
+      sigmaX: widget.fallbackSigma,
+      sigmaY: widget.fallbackSigma,
+    );
+    final uniformsReady = _touchX != null &&
+        _touchY != null &&
+        _pressedUniform != null &&
+        _radiusUniform != null &&
+        _refractionUniform != null;
+    if (ui.ImageFilter.isShaderFilterSupported && shader != null && uniformsReady) {
+      try {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        _touchX!.set(_touch.dx);
+        _touchY!.set(_touch.dy);
+        _pressedUniform!.set(_pressed);
+        _radiusUniform!.set(widget.radius * dpr);
+        _refractionUniform!.set(widget.refraction * dpr);
+        glassFilter = ui.ImageFilter.shader(shader);
+      } catch (_) {
+        // Shader filters are renderer/device dependent; retain the blur surface.
+      }
     }
 
     final surface = DecoratedBox(
