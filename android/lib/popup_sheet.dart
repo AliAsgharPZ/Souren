@@ -1,23 +1,8 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
 
 import 'data/store.dart';
 
-const MethodChannel _deviceShapeChannel = MethodChannel('souren/device');
-
-Future<double> _readBottomDisplayCornerRadius() async {
-  try {
-    final radius = await _deviceShapeChannel
-        .invokeMethod<double>('bottomDisplayCornerRadiusDp');
-    if (radius != null && radius.isFinite && radius > 0) return radius;
-  } catch (_) {
-    // Older Android versions and platforms without a public API use fallback.
-  }
-  return 28;
-}
-
-/// Gives every popup the same 16dp screen inset and follows the physical
-/// display's lower corner curve when Android exposes its rounded-corner data.
+/// Keeps Ario's sheet-settle haptic without changing the legacy sheet frame.
 class PopupSheetFrame extends StatefulWidget {
   final Widget child;
 
@@ -28,14 +13,15 @@ class PopupSheetFrame extends StatefulWidget {
 }
 
 class _PopupSheetFrameState extends State<PopupSheetFrame> {
-  late final Future<double> _cornerRadius = _readBottomDisplayCornerRadius();
   Animation<double>? _routeAnimation;
   bool _settleHapticSent = false;
 
   void _routeAnimationStatusChanged(AnimationStatus _) => _onRouteAnimation();
 
   void _onRouteAnimation() {
-    if (_settleHapticSent || _routeAnimation?.status != AnimationStatus.completed) return;
+    if (_settleHapticSent || _routeAnimation?.status != AnimationStatus.completed) {
+      return;
+    }
     _settleHapticSent = true;
     AppHaptics.sheetSettle();
   }
@@ -58,32 +44,5 @@ class _PopupSheetFrameState extends State<PopupSheetFrame> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<double>(
-      future: _cornerRadius,
-      builder: (context, snapshot) {
-        final displayRadius = snapshot.data ?? 28;
-        // The popup is inset by 16dp on both axes, so reduce the display
-        // radius by that same inset to keep both arcs concentric.
-        final bottomRadius = (displayRadius - 16).clamp(0.0, 56.0).toDouble();
-        const topRadius = 56 * 0.45;
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(topRadius),
-              topRight: Radius.circular(topRadius),
-            ).copyWith(
-              bottomLeft: Radius.circular(bottomRadius),
-              bottomRight: Radius.circular(bottomRadius),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: widget.child,
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => widget.child;
 }
