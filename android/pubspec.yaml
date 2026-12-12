@@ -1,7 +1,7 @@
 name: souren
 description: «سورن» — دیکشنری عربی به فارسی و کیبورد فارسیِ درست‌نویس (اندروید)
 publish_to: 'none'
-version: 0.4.7+34 # Souren v0.4.7.10
+version: 0.4.7+35 # Souren v0.4.7.11
 
 environment:
   sdk: ^3.13.5
@@ -30,10 +30,7 @@ flutter:
     - assets/branding/souren-logo.svg
     - assets/branding/ario-logo.svg
     - assets/branding/ario-app-icon.svg
-    - assets/audio/words/
-  shaders:
-    - shaders/liquid_glass.frag
-  fonts:
+    - assets/audio/words/  fonts:
     - family: Abar
       fonts:
         - asset: assets/fonts/abar/AbarMidFaNum-Regular.ttf
