@@ -9,7 +9,7 @@ STORE = ROOT / "lib" / "data" / "store.dart"
 
 def _string_list(source: str, name: str) -> list[str]:
     match = re.search(
-        rf"const\\s+{re.escape(name)}\\s*=\\s*<String>\\s*\\[(.*?)\\];",
+        rf"const\s+{re.escape(name)}\s*=\s*<String>\s*\[(.*?)\];",
         source,
         re.DOTALL,
     )
@@ -20,14 +20,14 @@ def _string_list(source: str, name: str) -> list[str]:
 
 def _string_map_keys(source: str, name: str) -> set[str]:
     match = re.search(
-        rf"(?:static\\s+)?const\\s+{re.escape(name)}\\s*=\\s*"
-        rf"<String,\\s*[^>]+>\\s*\\{{(.*?)^\\s*\\}};",
+        rf"(?:static\s+)?const\s+{re.escape(name)}\s*=\s*"
+        rf"<String,\s*[^>]+>\s*\{{(.*?)^\s*\}};",
         source,
         re.DOTALL | re.MULTILINE,
     )
     if match is None:
         raise AssertionError(f"Could not find String-keyed map declaration: {name}")
-    return set(re.findall(r"^\\s*'([^']+)'\\s*:", match.group(1), re.MULTILINE))
+    return set(re.findall(r"^\s*'([^']+)'\s*:", match.group(1), re.MULTILINE))
 
 
 class BadgeMetadataTests(unittest.TestCase):
