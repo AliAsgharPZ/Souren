@@ -9,7 +9,7 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
-    branches: [main]
+    branches: [main, fix/task94-souren-0479-ario-04710]
   workflow_dispatch:
 
 permissions:
