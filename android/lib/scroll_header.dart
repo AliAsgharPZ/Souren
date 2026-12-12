@@ -8,6 +8,7 @@ class ScrollCollapsingHeader extends StatelessWidget {
   final Widget body;
   final double headerHeight;
   final bool enabled;
+  final bool safeArea;
 
   const ScrollCollapsingHeader({
     super.key,
@@ -15,13 +16,17 @@ class ScrollCollapsingHeader extends StatelessWidget {
     required this.body,
     this.headerHeight = 120,
     this.enabled = true,
+    this.safeArea = false,
   });
 
   @override
-  Widget build(BuildContext context) => legacy.ScrollAwarePageShell(
-    header: header,
-    body: body,
-    headerHeight: headerHeight,
-    autoHide: enabled,
-  );
+  Widget build(BuildContext context) {
+    final child = legacy.ScrollAwarePageShell(
+      header: header,
+      body: body,
+      headerHeight: headerHeight,
+      autoHide: enabled,
+    );
+    return safeArea ? SafeArea(child: child) : child;
+  }
 }
