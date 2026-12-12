@@ -30,7 +30,8 @@ flutter:
     - assets/branding/souren-logo.svg
     - assets/branding/ario-logo.svg
     - assets/branding/ario-app-icon.svg
-    - assets/audio/words/  fonts:
+    - assets/audio/words/
+  fonts:
     - family: Abar
       fonts:
         - asset: assets/fonts/abar/AbarMidFaNum-Regular.ttf
