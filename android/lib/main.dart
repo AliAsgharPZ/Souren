@@ -1849,12 +1849,11 @@ class _DiagnosticErrorScreen extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: ColoredBox(
         color: const Color(0xFF242424),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
                 const SelectableText(
                   'Souren runtime error',
                   style: TextStyle(
@@ -1894,8 +1893,7 @@ class _DiagnosticErrorScreen extends StatelessWidget {
                     style: const TextStyle(color: Color(0xFFBDBDBD), fontSize: 11),
                   ),
                 ],
-              ],
-            ),
+            ],
           ),
         ),
       ),
