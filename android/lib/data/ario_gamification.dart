@@ -29,6 +29,11 @@ class ArioDayRecord {
         ].reduce((a, b) => a > b ? a : b),
       );
 
+  int get bossAttempts => battleAttempts;
+  int get dailyBossBest => battleBest;
+  int get ghostAttempts => 0;
+  int get ghostBest => 0;
+
   Map<String, dynamic> toJson() => {
         'lessons': lessons,
         'answers': answers,
@@ -87,6 +92,7 @@ class ArioPeriodSummary {
   });
 
   double get accuracy => answers == 0 ? 0 : correctAnswers / answers;
+  int get bossAttempts => battleAttempts;
 }
 
 class ArioOfflineEvent {
@@ -356,6 +362,17 @@ class ArioGamificationState {
     _trimHistory(date);
     refreshAchievements(knownWords: 0);
   }
+
+  // Compatibility accessors for the isolated v0.4.7.9 Souren shell.
+  int get bestDailyBossScore => bestBattleScore;
+  int get bestGhostScore => bestBattleScore;
+  List<int> get ghostBestTrack => battleBestTrack;
+
+  void recordDailyBoss(DateTime date, int score) =>
+      recordGhostBattle(date, <int>[score]);
+
+  void recordGhostRun(DateTime date, List<int> scoreTrack) =>
+      recordGhostBattle(date, scoreTrack);
 
   bool get doublePointsActive => doublePointsUntil > DateTime.now().millisecondsSinceEpoch;
 
