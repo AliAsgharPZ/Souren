@@ -121,20 +121,20 @@ class SpringPageTransitionsBuilder extends PageTransitionsBuilder {
 class OpaquePopupCard extends StatelessWidget {
   final Widget child;
   final double radius;
-  final Color tint;
+  final Color? tint;
   final double refraction;
 
   const OpaquePopupCard({
     super.key,
     required this.child,
     this.radius = 28,
-    this.tint = const Color(0xFFEFE7D4),
+    this.tint,
     this.refraction = 0,
   });
 
   @override
   Widget build(BuildContext context) {
-    final surface = tint.withValues(alpha: 1);
+    final surface = (tint ?? pal.cardC).withValues(alpha: 1);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
