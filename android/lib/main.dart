@@ -5246,14 +5246,14 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
                     child: Row(
                       children: [
                         Icon(
-                          catMeta[catOrder[i]]!.$1,
+                          (catMeta[catOrder[i]] ?? (LucideIcons.bookmark, catOrder[i])).$1,
                           size: 27,
                           color: pal.ink,
                         ),
                         const SizedBox(width: 15),
                         Expanded(
                           child: Text(
-                            catMeta[catOrder[i]]!.$2,
+                            (catMeta[catOrder[i]] ?? (LucideIcons.bookmark, catOrder[i])).$2,
                             style: TextStyle(fontSize: 16, color: pal.ink),
                           ),
                         ),
@@ -5276,7 +5276,7 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
   Widget _categoryWordsPage(Dictionary d, String catId) {
     final items = categories.inCategory(d, catId);
     return _pageShell(
-      catMeta[catId]!.$2,
+      catMeta[catId]?.$2 ?? catId,
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: items.isEmpty
@@ -5437,6 +5437,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
     ),
     'hundred': (LucideIcons.star, 'باشگاه صدتایی‌ها', 'به ۱۰۰ امتیاز برسید'),
     'collector': (LucideIcons.archive, 'گنجینه‌دار', '۲۵ واژه نشان کنید'),
+    'fiftyBookmarks': (
+      LucideIcons.bookmark,
+      'نشان‌گذار پنجاه‌تایی',
+      '۵۰ واژه را نشان کنید',
+    ),
   };
 
   /// One badge tile: full-width row cell, earned = filled with a
@@ -5458,7 +5463,11 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin {
       corrections: corrections,
       score: score,
     );
-    final meta = _badgeMeta[id]!;
+    final meta = _badgeMeta[id] ?? (
+      LucideIcons.award,
+      'نشان',
+      'دستاورد ثبت‌شده',
+    );
     return Pressable(
       onTap: () => showTopBanner(context, title: meta.$2, message: meta.$3),
       child: Container(
@@ -8324,7 +8333,7 @@ class _LexiconPageState extends State<LexiconPage> {
     var offset = 0.0;
 
     for (final letter in _letters) {
-      final section = grouped[letter]!
+      final section = (grouped[letter] ?? <Entry>[])
         ..sort((a, b) => a.ar.compareTo(b.ar));
 
       _offsets[letter] = offset;
@@ -9279,10 +9288,10 @@ class _FreshPageState extends State<FreshPage> {
       } catch (_) {}
     }
     final byAr = {for (final e in widget.dict.entries) e.ar: e};
-    final items = [
-      for (final w in words)
-        if (byAr[w] != null) byAr[w]!,
-    ];
+    final items = words
+        .map((word) => byAr[word])
+        .whereType<Entry>()
+        .toList(growable: false);
     if (mounted) {
       setState(() {
         _fresh = items;
