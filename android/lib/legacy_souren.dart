@@ -2268,6 +2268,7 @@ class _ShellState extends State<Shell> {
   bool _searchFocused = false;
   Map<String, dynamic>? accountUser;
   bool accountBusy = false;
+  String? _loadError;
 
   bool arioEnabled = false;
   bool dbSyncing = false;
@@ -2331,97 +2332,200 @@ class _ShellState extends State<Shell> {
   }
 
   Future<void> _load() async {
-    final d = await Dictionary.load(allowLocalUpdate: !widget.initialArioMode);
-    final curriculum = await ArioCurriculum.load();
-    final s = await SettingsStore.ensureLoaded();
-    final cats = await Categories.load();
-    final loadedProverbs = widget.initialArioMode ? null : await Proverbs.load();
-    final fav = widget.initialArioMode ? null : await SharedFiles.readJson('favorites.json');
-    final lk = widget.initialArioMode ? null : await SharedFiles.readJson('liked.json');
-    final learned = widget.initialArioMode ? null : await SharedFiles.readJson('learned.json');
-    final ario = await SharedFiles.readJson('ario_learning.json');
-    final savedGame = ArioGamificationState.fromJson(ario?['gamification']);
-    final savedLab = ArioLabState.fromJson(ario?['lab']);
-    if (!mounted) return;
-    setState(() {
-      dict = d;
-      arioGame = savedGame;
-      arioLab = savedLab;
-      arioCurriculum = curriculum;
-      settings = s;
-      categories = cats;
-      if (loadedProverbs != null) proverbs = loadedProverbs;
-      if (fav != null && fav['words'] is List) {
-        favorites = (fav['words'] as List).map((e) => e.toString()).toSet();
+    try {
+      final d = await Dictionary.load(allowLocalUpdate: !widget.initialArioMode);
+      Settings s;
+      try {
+        s = await SettingsStore.ensureLoaded();
+      } catch (_) {
+        s = SettingsStore.current;
       }
-      if (lk != null && lk['words'] is List) {
-        liked = (lk['words'] as List).map((e) => e.toString()).toSet();
+      Categories cats;
+      try {
+        cats = await Categories.load();
+      } catch (_) {
+        cats = const Categories({});
       }
-      if (learned != null) {
-        learnedWords = ((learned['counts'] as Map?) ?? {}).length;
-        learnedCorrections = ((learned['history'] as List?) ?? []).length;
-      }
-      if (ario != null) {
-        arioCompletedLessons.clear();
-        final savedLessons = ((ario['completedLessons'] as List?) ?? []).map((e) => (e as num).toInt()).toSet();
-        if (ario['curriculumVersion'] == 4) {
-          final savedStages = ((ario['completedStages'] as List?) ?? []).map((e) => (e as num).toInt()).toSet();
-          arioCompletedLessons.addAll(savedStages.where((stage) => stage >= 1 && stage <= curriculum.stages.length).map((stage) => stage - 1));
-        } else if (ario['curriculumVersion'] == 3) {
-          final savedDifficultyLevels = ((ario['completedStages'] as List?) ?? []).map((e) => (e as num).toInt()).toSet();
-          for (final stage in curriculum.stages) {
-            final covered = List<int>.generate(stage.difficultyMax - stage.difficultyMin + 1, (i) => stage.difficultyMin + i).every(savedDifficultyLevels.contains);
-            if (covered) arioCompletedLessons.add(stage.level - 1);
-          }
-        } else if (ario['curriculumVersion'] == 2) {
-          arioCompletedLessons.addAll(savedLessons.where((level) => level >= 0 && level < 100));
-        } else {
-          final totalWords = d.entries.where((entry) => entry.hasFa).length;
-          for (var level = 0; level < 100; level++) {
-            final start = (level * totalWords / 100).floor();
-            final end = ((level + 1) * totalWords / 100).ceil();
-            final fullyCovered = start < end && List<int>.generate(end - start, (i) => start + i).every((wordIndex) => savedLessons.contains(wordIndex ~/ 12));
-            if (fullyCovered) arioCompletedLessons.add(level);
-          }
-          final oldLast = (ario['lastLesson'] as num?)?.toInt() ?? 0;
-          arioLastLesson = totalWords == 0 ? 0 : ((oldLast * 12 * 100) / totalWords).floor().clamp(0, 99).toInt();
+      List<(String, String)> loadedProverbs = const [];
+      if (!widget.initialArioMode) {
+        try {
+          loadedProverbs = await Proverbs.load();
+        } catch (_) {
+          loadedProverbs = const [];
         }
-        arioKnownWords..clear()..addAll(((ario['knownWords'] as List?) ?? []).map((e) => e.toString()));
-        arioReviewWords..clear()..addAll(((ario['reviewWords'] as List?) ?? []).map((e) => e.toString()));
-        arioCompletedWritingLessons..clear()..addAll(((ario['completedWritingLessons'] as List?) ?? []).map((e) => e.toString()));
-        arioWritingReviewDue
-          ..clear()
-          ..addEntries((((ario['writingReviewDue'] as Map?) ?? {}).entries).map(
-            (entry) => MapEntry(entry.key.toString(), (entry.value as num).toInt()),
-          ));
-        if (ario['curriculumVersion'] == 2) {
-          arioLastLesson = ((ario['lastLesson'] as num?)?.toInt() ?? 0).clamp(0, (curriculum.stages.length - 1).clamp(0, 999999)).toInt();
-        } else if (ario['curriculumVersion'] == 3) {
-          final oldLast = (ario['lastLesson'] as num?)?.toInt() ?? 0;
-          arioLastLesson = curriculum.stages.isEmpty ? 0 : ((oldLast * curriculum.stages.length) / 100).floor().clamp(0, curriculum.stages.length - 1).toInt();
-        } else if (ario['curriculumVersion'] == 4) {
-          arioLastLesson = ((ario['lastLesson'] as num?)?.toInt() ?? 0).clamp(0, (curriculum.stages.length - 1).clamp(0, 999999)).toInt();
-        }
-        arioQuizIndex = (ario['quizIndex'] as num?)?.toInt() ?? 0;
-        arioBestStreak = (ario['bestStreak'] as num?)?.toInt() ?? 0;
       }
-      arioLab.ensureWords({...arioKnownWords, ...arioReviewWords});
-      arioGame.refreshAchievements(
-        knownWords: arioKnownWords.length,
-        completedLessons: arioCompletedLessons.length + arioCompletedWritingLessons.length,
-      );
-    });
-    if (!widget.initialArioMode) _syncDictionary(d);
-    await _refreshWidgetSnapshot(d);
-    if (!mounted) return;
-    final initialWidgetAction = await SharedFiles.consumeWidgetAction();
-    if (!mounted) return;
-    if (initialWidgetAction != null) _handleWidgetAction(initialWidgetAction);
-    final pendingWidgetAction = _pendingWidgetAction;
-    _pendingWidgetAction = null;
-    if (pendingWidgetAction != null) _handleWidgetAction(pendingWidgetAction);
-    // Widget launches use only the saved local snapshot and never trigger account/network work.
-    if (initialWidgetAction == null && pendingWidgetAction == null) _restoreAccount();
+      final fav = widget.initialArioMode ? null : await SharedFiles.readJson('favorites.json');
+      final lk = widget.initialArioMode ? null : await SharedFiles.readJson('liked.json');
+      final learned = widget.initialArioMode ? null : await SharedFiles.readJson('learned.json');
+      if (!mounted) return;
+      setState(() {
+        _loadError = null;
+        dict = d;
+        settings = s;
+        categories = cats;
+        if (!widget.initialArioMode) proverbs = loadedProverbs;
+        if (fav?['words'] is List) {
+          favorites = (fav!['words'] as List).map((e) => e.toString()).toSet();
+        }
+        if (lk?['words'] is List) {
+          liked = (lk!['words'] as List).map((e) => e.toString()).toSet();
+        }
+        if (learned != null) {
+          final counts = learned['counts'];
+          final history = learned['history'];
+          learnedWords = counts is Map ? counts.length : 0;
+          learnedCorrections = history is List ? history.length : 0;
+        }
+      });
+
+      // Ario's curriculum and saved progress are supplemental to Souren.
+      // They must never gate the dictionary shell from becoming visible.
+      try {
+        final curriculum = await ArioCurriculum.load();
+        final ario = await SharedFiles.readJson('ario_learning.json');
+        ArioGamificationState savedGame;
+        ArioLabState savedLab;
+        try {
+          savedGame = ArioGamificationState.fromJson(ario?['gamification']);
+        } catch (_) {
+          savedGame = ArioGamificationState();
+        }
+        try {
+          savedLab = ArioLabState.fromJson(ario?['lab']);
+        } catch (_) {
+          savedLab = ArioLabState();
+        }
+
+        int readInt(Object? value, [int fallback = 0]) =>
+            value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? fallback;
+        Set<int> readIntSet(Object? value) => value is List
+            ? value.whereType<num>().map((item) => item.toInt()).toSet()
+            : <int>{};
+        Set<String> readStringSet(Object? value) => value is List
+            ? value.map((item) => item.toString()).toSet()
+            : <String>{};
+
+        final completed = <int>{};
+        final known = <String>{};
+        final review = <String>{};
+        final completedWriting = <String>{};
+        final reviewDue = <String, int>{};
+        var lastLesson = 0;
+        var quizIndex = 0;
+        var bestStreak = 0;
+        final version = readInt(ario?['curriculumVersion']);
+        if (ario != null) {
+          final savedLessons = readIntSet(ario['completedLessons']);
+          final savedStages = readIntSet(ario['completedStages']);
+          if (version == 4) {
+            completed.addAll(savedStages
+                .where((stage) => stage >= 1 && stage <= curriculum.stages.length)
+                .map((stage) => stage - 1));
+          } else if (version == 3) {
+            for (final stage in curriculum.stages) {
+              final covered = List<int>.generate(
+                stage.difficultyMax - stage.difficultyMin + 1,
+                (i) => stage.difficultyMin + i,
+              ).every(savedStages.contains);
+              if (covered) completed.add(stage.level - 1);
+            }
+          } else if (version == 2) {
+            completed.addAll(savedLessons.where((level) => level >= 0 && level < 100));
+          } else {
+            final totalWords = d.entries.where((entry) => entry.hasFa).length;
+            for (var level = 0; level < 100; level++) {
+              final start = (level * totalWords / 100).floor();
+              final end = ((level + 1) * totalWords / 100).ceil();
+              final fullyCovered = start < end &&
+                  List<int>.generate(end - start, (i) => start + i)
+                      .every((wordIndex) => savedLessons.contains(wordIndex ~/ 12));
+              if (fullyCovered) completed.add(level);
+            }
+            final oldLast = readInt(ario['lastLesson']);
+            lastLesson = totalWords == 0
+                ? 0
+                : ((oldLast * 12 * 100) / totalWords).floor().clamp(0, 99).toInt();
+          }
+          known.addAll(readStringSet(ario['knownWords']));
+          review.addAll(readStringSet(ario['reviewWords']));
+          completedWriting.addAll(readStringSet(ario['completedWritingLessons']));
+          final rawReviewDue = ario['writingReviewDue'];
+          if (rawReviewDue is Map) {
+            for (final entry in rawReviewDue.entries) {
+              final value = entry.value;
+              if (value is num || int.tryParse(value?.toString() ?? '') != null) {
+                reviewDue[entry.key.toString()] = readInt(value);
+              }
+            }
+          }
+          if (version == 2) {
+            lastLesson = readInt(ario['lastLesson'])
+                .clamp(0, (curriculum.stages.length - 1).clamp(0, 999999)).toInt();
+          } else if (version == 3) {
+            final oldLast = readInt(ario['lastLesson']);
+            lastLesson = curriculum.stages.isEmpty
+                ? 0
+                : ((oldLast * curriculum.stages.length) / 100)
+                    .floor().clamp(0, curriculum.stages.length - 1).toInt();
+          } else if (version == 4) {
+            lastLesson = readInt(ario['lastLesson'])
+                .clamp(0, (curriculum.stages.length - 1).clamp(0, 999999)).toInt();
+          }
+          quizIndex = readInt(ario['quizIndex']);
+          bestStreak = readInt(ario['bestStreak']);
+        }
+
+        savedLab.ensureWords({...known, ...review});
+        savedGame.refreshAchievements(
+          knownWords: known.length,
+          completedLessons: completed.length + completedWriting.length,
+        );
+        if (!mounted) return;
+        setState(() {
+          arioCurriculum = curriculum;
+          arioGame = savedGame;
+          arioLab = savedLab;
+          arioCompletedLessons
+            ..clear()
+            ..addAll(completed);
+          arioKnownWords
+            ..clear()
+            ..addAll(known);
+          arioReviewWords
+            ..clear()
+            ..addAll(review);
+          arioCompletedWritingLessons
+            ..clear()
+            ..addAll(completedWriting);
+          arioWritingReviewDue
+            ..clear()
+            ..addAll(reviewDue);
+          arioLastLesson = lastLesson;
+          arioQuizIndex = quizIndex;
+          arioBestStreak = bestStreak;
+        });
+        try {
+          await _refreshWidgetSnapshot(d);
+        } catch (_) {
+          // A stale widget snapshot must not prevent the main app from opening.
+        }
+      } catch (_) {
+        // Preserve the original Ario progress file and keep Souren available.
+      }
+
+      if (!widget.initialArioMode) _syncDictionary(d);
+      if (!mounted) return;
+      final initialWidgetAction = await SharedFiles.consumeWidgetAction();
+      if (!mounted) return;
+      if (initialWidgetAction != null) _handleWidgetAction(initialWidgetAction);
+      final pendingWidgetAction = _pendingWidgetAction;
+      _pendingWidgetAction = null;
+      if (pendingWidgetAction != null) _handleWidgetAction(pendingWidgetAction);
+      if (initialWidgetAction == null && pendingWidgetAction == null) _restoreAccount();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loadError = error.toString());
+    }
   }
 
   bool _dictSyncDone = false;
@@ -2766,7 +2870,35 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final d = dict;
     if (d == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      final error = _loadError;
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 34),
+                const SizedBox(height: 16),
+                Text(
+                  error == null ? 'در حال بارگذاری سورن…' : 'بارگذاری سورن ناموفق بود',
+                  textAlign: TextAlign.center,
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(error, textAlign: TextAlign.center, style: TextStyle(color: pal.muted, fontSize: 12)),
+                  const SizedBox(height: 18),
+                  TextButton(onPressed: _load, child: const Text('تلاش دوباره')),
+                ] else
+                  const Padding(
+                    padding: EdgeInsets.only(top: 18),
+                    child: CircularProgressIndicator(),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     final pages = arioMode
         ? <Widget>[_arioHome(d), _arioActivities(d), _arioWorkshop(d), _arioProfile(d), _arioSettings()]
