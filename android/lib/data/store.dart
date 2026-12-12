@@ -280,10 +280,10 @@ class Settings {
     return Settings(
       replaceArabic: j['replaceArabic'] != false,
       autoCorrect: j['autoCorrect'] != false,
-      kbHeight: (j['kbHeight'] as String?) ?? 'tall',
-      theme: (j['theme'] as String?) ?? 'light',
-      textSize: (j['textSize'] as String?) ?? 'normal',
-      direction: (j['direction'] as String?) ?? 'rtl',
+      kbHeight: j['kbHeight'] is String ? j['kbHeight'] as String : 'tall',
+      theme: j['theme'] is String ? j['theme'] as String : 'light',
+      textSize: j['textSize'] is String ? j['textSize'] as String : 'normal',
+      direction: j['direction'] is String ? j['direction'] as String : 'rtl',
       soundEnabled: j['soundEnabled'] != false,
       hapticsEnabled: j['hapticsEnabled'] != false,
     );
@@ -331,7 +331,13 @@ class SettingsStore {
 
   static Future<Settings> ensureLoaded() async {
     if (!_loaded) {
-      current = await Settings.load(fileName: fileName);
+      try {
+        current = await Settings.load(fileName: fileName);
+      } catch (_) {
+        // A legacy or partially written preferences file must never block app startup.
+        // Keep the file untouched so a later migration can still inspect it.
+        current = Settings();
+      }
       _loaded = true;
     }
     return current;
