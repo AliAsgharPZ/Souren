@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/task95-gray-screen-root-cause]
     tags: ['v*']
   pull_request:
     branches: [main, fix/task94-souren-0479-ario-04710]
