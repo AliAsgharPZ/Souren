@@ -1775,15 +1775,145 @@ String faNum(Object n) {
   }).join();
 }
 
-void main() => runApp(const SourenApp());
+final ValueNotifier<FlutterErrorDetails?> _visibleRuntimeError =
+    ValueNotifier<FlutterErrorDetails?>(null);
+
+void _showRuntimeError(Object error, StackTrace stack, {String? library}) {
+  _visibleRuntimeError.value = FlutterErrorDetails(
+    exception: error,
+    stack: stack,
+    library: library ?? 'Uncaught application error',
+  );
+}
+
+void _installVisibleErrorHandling() {
+  ErrorWidget.builder = (details) => _DiagnosticErrorScreen(details: details);
+
+  final previousFlutterErrorHandler = FlutterError.onError;
+  FlutterError.onError = (details) {
+    if (previousFlutterErrorHandler != null) {
+      previousFlutterErrorHandler(details);
+    } else {
+      FlutterError.presentError(details);
+    }
+    _visibleRuntimeError.value = details;
+  };
+
+  ui.PlatformDispatcher.instance.onError = (error, stack) {
+    _showRuntimeError(error, stack, library: 'Uncaught platform error');
+    return true;
+  };
+}
+
+void _runApplication(Widget app) {
+  _installVisibleErrorHandling();
+  runZonedGuarded(
+    () => runApp(_VisibleErrorHost(child: app)),
+    (error, stack) {
+      _showRuntimeError(error, stack, library: 'Uncaught Dart zone error');
+      FlutterError.presentError(
+        FlutterErrorDetails(exception: error, stack: stack),
+      );
+    },
+  );
+}
+
+class _VisibleErrorHost extends StatelessWidget {
+  final Widget child;
+  const _VisibleErrorHost({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      child,
+      ValueListenableBuilder<FlutterErrorDetails?>(
+        valueListenable: _visibleRuntimeError,
+        builder: (context, details, _) => details == null
+            ? const SizedBox.shrink()
+            : Positioned.fill(child: _DiagnosticErrorScreen(details: details)),
+      ),
+    ],
+  );
+}
+
+class _DiagnosticErrorScreen extends StatelessWidget {
+  final FlutterErrorDetails details;
+  const _DiagnosticErrorScreen({required this.details});
+
+  @override
+  Widget build(BuildContext context) {
+    final exception = details.exceptionAsString();
+    final stack = details.stack?.toString() ?? 'No stack trace was supplied.';
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: const Color(0xFF242424),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SelectableText(
+                  'Souren runtime error',
+                  style: TextStyle(
+                    color: Color(0xFFFFB36B),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const SelectableText(
+                  'Exception',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                SelectableText(
+                  exception,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                const SizedBox(height: 16),
+                const SelectableText(
+                  'Stack trace',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                SelectableText(
+                  stack,
+                  style: const TextStyle(
+                    color: Color(0xFFD0D0D0),
+                    fontSize: 11,
+                    height: 1.35,
+                  ),
+                ),
+                if (details.library != null) ...[
+                  const SizedBox(height: 16),
+                  SelectableText(
+                    'Library: ${details.library}',
+                    style: const TextStyle(color: Color(0xFFBDBDBD), fontSize: 11),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() => _runApplication(const SourenApp());
 
 /// Independent Ario application entrypoint. Android launches this in a
 /// dedicated FlutterActivity/FlutterEngine and task, not inside Souren.
 @pragma('vm:entry-point')
 void arioMain() {
-  SettingsStore.fileName = 'ario_settings.json';
-  AccountApi.identityScope = true;
-  runApp(const SourenApp(initialArioMode: true));
+  _runApplication(() {
+    SettingsStore.fileName = 'ario_settings.json';
+    AccountApi.identityScope = true;
+    return const SourenApp(initialArioMode: true);
+  }());
 }
 
 
