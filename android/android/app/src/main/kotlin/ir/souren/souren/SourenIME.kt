@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -1047,10 +1048,15 @@ class SourenIME : InputMethodService() {
 
     private fun moveCursor(delta: Int) {
         val ic = currentInputConnection ?: return
-        val before = ic.getTextBeforeCursor(500, 0)?.length ?: return
-        val after = ic.getTextAfterCursor(500, 0)?.length ?: 0
-        val position = (before + delta).coerceIn(0, before + after)
-        ic.setSelection(position, position)
+        // InputConnection.setSelection expects offsets in the complete editor,
+        // not lengths relative to getTextBeforeCursor()/getTextAfterCursor().
+        val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
+        val text = extracted.text ?: return
+        val relativeSelection = extracted.selectionStart
+        if (extracted.startOffset < 0 || relativeSelection !in 0..text.length) return
+        val absolutePosition = extracted.startOffset +
+            (relativeSelection + delta).coerceIn(0, text.length)
+        ic.setSelection(absolutePosition, absolutePosition)
     }
 
     private fun openApp() {
