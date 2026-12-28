@@ -1053,9 +1053,12 @@ class SourenIME : InputMethodService() {
         val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
         val text = extracted.text ?: return
         val relativeSelection = extracted.selectionStart
-        if (extracted.startOffset < 0 || relativeSelection !in 0..text.length) return
-        val absolutePosition = extracted.startOffset +
-            (relativeSelection + delta).coerceIn(0, text.length)
+        val absolutePosition = CursorMath.targetOffset(
+            startOffset = extracted.startOffset,
+            selectionStart = relativeSelection,
+            extractedLength = text.length,
+            delta = delta
+        ) ?: return
         ic.setSelection(absolutePosition, absolutePosition)
     }
 
