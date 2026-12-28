@@ -28,36 +28,51 @@ object KbData {
 
     @Synchronized
     fun load(ctx: Context) {
-        if (loaded) return
-        loaded = true
-        // Dataset: updated file wins, else the bundled asset.
-        val jsonText: String? = try {
-            val upd = File(ctx.filesDir, "dataset_updated.json")
-            if (upd.exists()) upd.readText()
-            else ctx.assets.open("flutter_assets/assets/db/dataset.json")
-                .bufferedReader().readText()
-        } catch (e: Exception) { null }
-        if (jsonText != null) {
+        if (!loaded) loaded = loadDataset(ctx)
+        readSettings(ctx)
+        readLearned(ctx)
+    }
+
+    /** Load a validated update when possible; otherwise retain a usable bundled dataset.
+     *  A failed parse is not cached, so a later IME activation can retry the update. */
+    private fun loadDataset(ctx: Context): Boolean {
+        val updated = File(ctx.filesDir, "dataset_updated.json")
+        val candidates = buildList {
+            if (updated.exists()) add { updated.readText() }
+            add {
+                ctx.assets.open("flutter_assets/assets/db/dataset.json")
+                    .bufferedReader().use { it.readText() }
+            }
+        }
+        for (readCandidate in candidates) {
             try {
-                val root = JSONObject(jsonText)
-                val arr = root.getJSONArray("entries")
+                val root = JSONObject(readCandidate())
+                val entries = root.getJSONArray("entries")
+                require(entries.length() > 0) { "Dataset entries must not be empty" }
                 val map = HashMap<String, List<String>>()
                 val words = ArrayList<String>()
-                for (i in 0 until arr.length()) {
-                    val e = arr.getJSONObject(i)
-                    val ar = e.getString("ar")
-                    words.add(ar)
-                    val faArr = e.optJSONArray("fa") ?: JSONArray()
-                    val fa = List(faArr.length()) { faArr.getString(it) }
-                    if (fa.isNotEmpty()) map[ar] = fa
-                    for (f in fa) words.add(f)
+                for (i in 0 until entries.length()) {
+                    val entry = entries.getJSONObject(i)
+                    val arabic = entry.getString("ar").takeIf { it.isNotBlank() }
+                        ?: error("Dataset entry $i has an empty ar value")
+                    words.add(arabic)
+                    val translations = entry.optJSONArray("fa") ?: JSONArray()
+                    val persian = List(translations.length()) { index ->
+                        translations.getString(index).also {
+                            require(it.isNotBlank()) { "Dataset entry $i has an empty fa value" }
+                        }
+                    }
+                    if (persian.isNotEmpty()) map[arabic] = persian
+                    words.addAll(persian)
                 }
                 dictionary = map
                 vocab = words.distinct()
-            } catch (e: Exception) { /* keep empty; suggestions just stop */ }
+                return true
+            } catch (_: Exception) {
+                // Try the next candidate (bundled data after an invalid update).
+            }
         }
-        readSettings(ctx)
-        readLearned(ctx)
+        return false
     }
 
     fun readSettings(ctx: Context) {
