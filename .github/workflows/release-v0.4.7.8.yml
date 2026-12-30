@@ -48,7 +48,8 @@ jobs:
         run: flutter pub get
 
       - name: Verify package version
-        run: grep -F 'version: 0.4.7+32' pubspec.yaml
+        run: |
+          grep -F 'version: 0.4.7+32' pubspec.yaml
 
       - name: Flutter analysis and tests
         run: |
