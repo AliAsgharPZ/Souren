@@ -76,10 +76,12 @@ class _DeyPageState extends State<DeyPage> {
       if (_installed) {
         final result = await DeyRuntime.run(task);
         if (result != null && result['answer'] is String) {
-          if (mounted) setState(() {
+          if (mounted) {
+            setState(() {
             _answer = result['answer'] as String;
-            _plan = (result['plan'] as List?)?.join('\n');
-          });
+              _plan = (result['plan'] as List?)?.join('\n');
+            });
+          }
           return;
         }
       }
