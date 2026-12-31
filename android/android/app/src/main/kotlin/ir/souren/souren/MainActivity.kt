@@ -28,6 +28,16 @@ import com.github.luben.zstd.Zstd
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
 
+// Keep all Zstandard class resolution in the Android app class loader. Chaquopy's
+// Python-side jclass lookup can fail to resolve app DEX classes on some devices even
+// when those classes and JNI libraries are packaged correctly.
+class DeyZstdBridge {
+    fun decompress(data: ByteArray, rawLength: Long): ByteArray {
+        require(rawLength in 0..Int.MAX_VALUE.toLong()) { "Invalid Zstandard output length" }
+        return Zstd.decompress(data, rawLength.toInt())
+    }
+}
+
 open class MainActivity : FlutterActivity() {
     private var pendingPick: MethodChannel.Result? = null
     private var arioChannel: MethodChannel? = null
@@ -78,7 +88,7 @@ open class MainActivity : FlutterActivity() {
                         try {
                             if (!Python.isStarted()) Python.start(AndroidPlatform(this))
                             val output = Python.getInstance().getModule("dey_bridge").callAttr(
-                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache
+                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache, DeyZstdBridge()
                             ).toString()
                             runOnUiThread { result.success(output) }
                         } catch (error: Exception) {
