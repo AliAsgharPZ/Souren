@@ -64,7 +64,11 @@ jobs:
       - name: Ario portal navigation and daily learning regression tests
         run: python3 -m unittest discover -s tools -p 'test_ario_portal.py'
       - name: Compile embedded Dey Python bridge
-        run: python3 -m py_compile android/app/src/main/python/dey_bridge.py
+        run: |
+          python3 -m py_compile android/app/src/main/python/dey_bridge.py
+          ! grep -q 'jclass("com.github.luben.zstd.Zstd")' android/app/src/main/python/dey_bridge.py
+          grep -Fq 'DeyZstdBridge()' android/app/src/main/kotlin/ir/souren/souren/MainActivity.kt
+          grep -Fq 'zstd_bridge.decompress(comp, int(chunk["raw_length"]))' android/app/src/main/python/dey_bridge.py
       - name: Analyze
         run: flutter analyze
       - name: Dart tests (corrector engine + widgets)
