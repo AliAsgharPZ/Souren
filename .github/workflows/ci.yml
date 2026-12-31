@@ -247,14 +247,18 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 6144 -partition-size 8192
           disable-animations: true
           script: |
-            set -euo pipefail
             cd android/android
-            ./gradlew :app:assembleReleaseAndroidTest --stacktrace
-            adb install -r ../Souren-v0.4.7.14.apk
-            adb install -r app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+            ./gradlew :app:assembleReleaseAndroidTest --stacktrace || exit 1
+            adb install -r ../Souren-v0.4.7.14.apk || exit 1
+            adb install -r app/build/outputs/apk/androidTest/release/app-release-androidTest.apk || exit 1
             mkdir -p ../dey-android-evidence
-            adb shell am instrument -w -r ir.souren.souren.test/androidx.test.runner.AndroidJUnitRunner | tee ../dey-android-evidence/instrumentation-run.txt
+            adb shell am instrument -w -r ir.souren.souren.test/androidx.test.runner.AndroidJUnitRunner > ../dey-android-evidence/instrumentation-run.txt 2>&1
+            RC=$?
+            cat ../dey-android-evidence/instrumentation-run.txt
             adb pull /sdcard/Android/data/ir.souren.souren/files/dey-android-evidence ../dey-android-evidence/runtime || true
+            adb logcat -d -s SourenDey > ../dey-android-evidence/logcat-dey-adb.txt || true
+            if grep -q "FAILURES\|INSTRUMENTATION_CODE: -1" ../dey-android-evidence/instrumentation-run.txt; then RC=1; fi
+            exit $RC
       - name: Upload Android emulator proof (screenshots and runtime logs)
         if: always()
         uses: actions/upload-artifact@v4

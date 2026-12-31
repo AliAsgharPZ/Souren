@@ -78,7 +78,9 @@ def _patch_zstd(zstd_bridge):
         return raw
     GanjoorPack._load_chunk = load_chunk
 
-def _cache_ready(path):
+_LIGHT_CACHE_VERSION = "light-v1"
+
+def _cache_ready(path, pack=None):
     if not os.path.isfile(path) or os.path.getsize(path) == 0:
         return False
     try:
@@ -87,6 +89,27 @@ def _cache_ready(path):
         if not {"meta", "poets", "poems", "couplets", "tokens", "postings", "word_keys"}.issubset(tables):
             con.close()
             return False
+        meta = {}
+        for key, value in con.execute("SELECT key, value FROM meta"):
+            try:
+                meta[key] = json.loads(value)
+            except Exception:
+                meta[key] = value
+        if meta.get("dey_cache_version") == _LIGHT_CACHE_VERSION:
+            # Light cache: poets + word keys only. It must match the
+            # currently downloaded Ganjoor pack revision.
+            revision_ok = True
+            if pack is not None:
+                revision_ok = (
+                    meta.get("ganjoor_source_revision") ==
+                    str(pack.index.get("source_revision")))
+            ready = (
+                revision_ok and
+                con.execute("SELECT COUNT(*) FROM poets").fetchone()[0] > 0 and
+                con.execute("SELECT COUNT(*) FROM word_keys").fetchone()[0] > 0
+            )
+            con.close()
+            return ready
         ready = (
             con.execute("SELECT COUNT(*) FROM couplets").fetchone()[0] > 0 and
             con.execute("SELECT COUNT(*) FROM postings").fetchone()[0] > 0 and
@@ -98,6 +121,205 @@ def _cache_ready(path):
     except Exception:
         return False
 
+def _build_light_cache(pack, word_db_path, cache_path):
+    """Build the small derived cache Dey needs on a phone.
+
+    The brain pack's build_index() materialises every couplet text and
+    ~23M token postings (~1.46 GB) before the first answer. That is not
+    acceptable on the user's phone, and meaning/POS/poem-by-poet queries
+    do not need it: they need the poet list and the word loose keys.
+    Verse search scans the app pack directly (see _patch_tools), so no
+    couplet/posting copy is stored at all. All data still comes from
+    the Souren app databases; this cache holds no data of its own.
+    """
+    from dey_persian.normalize import loose_key
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        try:
+            os.remove(cache_path + suffix)
+        except FileNotFoundError:
+            pass
+    con = sqlite3.connect(cache_path)
+    con.executescript("""
+        PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
+        CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
+        CREATE TABLE poets(id INTEGER PRIMARY KEY, slug TEXT, name TEXT,
+                           nickname TEXT);
+        CREATE TABLE poems(id INTEGER PRIMARY KEY, cat_id INTEGER,
+                           poet_id INTEGER, title TEXT, full_title TEXT,
+                           full_url TEXT, path TEXT);
+        CREATE TABLE couplets(id INTEGER PRIMARY KEY, poem_id INTEGER,
+                              couplet_index INTEGER, text TEXT, loose TEXT);
+        CREATE TABLE tokens(token TEXT PRIMARY KEY, df INTEGER,
+                            length INTEGER);
+        CREATE TABLE postings(token TEXT, couplet_id INTEGER);
+        CREATE TABLE word_keys(word_id INTEGER, loose TEXT, length INTEGER);
+    """)
+    poet_rows = []
+    for path in pack.sorted_paths():
+        if path.startswith("poets/") and path.endswith("/poet.json"):
+            d = pack.read_json(path)
+            poet_rows.append((d["Id"], path.split("/")[1],
+                              d.get("Name", ""), d.get("Nickname", "")))
+    con.executemany("INSERT INTO poets VALUES (?,?,?,?)", poet_rows)
+    wcon = sqlite3.connect("file:" + word_db_path + "?mode=ro", uri=True)
+    wk = []
+    for wid, normalized in wcon.execute("SELECT id, normalized FROM words"):
+        lk = loose_key(normalized or "")
+        if lk:
+            wk.append((wid, lk, len(lk)))
+    word_count = wcon.execute("SELECT count(*) FROM words").fetchone()[0]
+    wcon.close()
+    con.executemany("INSERT INTO word_keys VALUES (?,?,?)", wk)
+    con.executescript("""
+        CREATE INDEX word_keys_loose ON word_keys(loose);
+        CREATE INDEX word_keys_length ON word_keys(length);
+    """)
+    meta = {
+        "dey_cache_version": _LIGHT_CACHE_VERSION,
+        "ganjoor_source_revision": str(pack.index.get("source_revision")),
+        "ganjoor_schema_version": str(pack.index.get("schema_version")),
+        "poets": len(poet_rows),
+        "words": word_count,
+        # SourenTools reads meta['couplets'] for IDF; verse search is
+        # patched below and does not use it. Keep a valid placeholder.
+        "couplets": 2,
+    }
+    # SourenTools json-decodes every meta value, like build_index does.
+    con.executemany(
+        "INSERT INTO meta VALUES (?,?)",
+        [(k, json.dumps(v, ensure_ascii=False)) for k, v in meta.items()])
+    con.commit()
+    con.close()
+
+def _poem_dict(pack, path, poet_row):
+    d = pack.read_json(path)
+    groups = {}
+    for v in d.get("Verses") or []:
+        groups.setdefault(v.get("CoupletIndex", 0), []).append(v)
+    couplets = [" / ".join(v["Text"] for v in sorted(
+        groups[ci], key=lambda v: v.get("VOrder", 0)) if v.get("Text"))
+        for ci in sorted(groups)]
+    return {"poet": poet_row[3] or poet_row[2],
+            "poet_name": poet_row[2], "poet_id": poet_row[0],
+            "full_title": d.get("FullTitle", ""), "title": d.get("Title", ""),
+            "full_url": d.get("FullUrl", ""), "path": path,
+            "poem_id": d["Id"], "cat_id": d.get("CatId"),
+            "couplets": [c for c in couplets if c]}
+
+def _patch_tools():
+    """Poem/verse tools over the light cache, reading the app pack.
+
+    poem_by_poet: first poem file of the poet slug in the pack index,
+    read back from the pack itself with its real Ganjoor ids.
+    search_verse: scan the pack on query (no 1.46 GB stored cache);
+    exact-phrase and token-coverage scoring, verse text and ids from
+    the pack records themselves.
+    """
+    from dey_persian.normalize import loose_key
+    from dey_persian.souren_tools import SourenTools, verse_tokens, _is_poem_path
+
+    def poem_by_poet(self, poet):
+        q = loose_key(poet)
+        row = None
+        for r in self.cache.execute(
+                "SELECT id, slug, name, nickname FROM poets"):
+            if q in (loose_key(r["name"] or ""),
+                     loose_key(r["nickname"] or "")):
+                row = (r["id"], r["slug"], r["name"], r["nickname"])
+                break
+        if row is None or not row[1]:
+            return None
+        prefix = "poets/" + row[1] + "/"
+        paths = sorted(
+            p for p in self.pack.index["files"]
+            if p.startswith(prefix) and _is_poem_path(p))
+        # Prefer a real poem inside a category over front matter such
+        # as poets/hafez/dibache.json (the divan introduction).
+        in_category = [p for p in paths if p.count("/") >= 3]
+        if in_category:
+            paths = in_category
+        if not paths:
+            return None
+        return _poem_dict(self.pack, paths[0], row)
+
+    def search_verse(self, phrase, limit=3, min_confidence=0.75):
+        from dey_persian.agent import weighted_edit
+        qtokens = list(dict.fromkeys(verse_tokens(phrase)))
+        if not qtokens:
+            return []
+        qconcat = loose_key(phrase)
+        poets_by_slug = {}
+        for r in self.cache.execute(
+                "SELECT id, slug, name, nickname FROM poets"):
+            poets_by_slug[r["slug"]] = r
+        scored = []
+        for path in self.pack.sorted_paths():
+            if not _is_poem_path(path):
+                continue
+            entry = self.pack.index["files"][path]
+            raw = self.pack._load_chunk(entry["chunk"])
+            d = json.loads(
+                raw[entry["offset"]:entry["offset"] + entry["length"]])
+            groups = {}
+            for v in d.get("Verses") or []:
+                groups.setdefault(v.get("CoupletIndex", 0), []).append(v)
+            for ci in sorted(groups):
+                parts = [v["Text"] for v in sorted(
+                    groups[ci], key=lambda v: v.get("VOrder", 0))
+                    if v.get("Text")]
+                if not parts:
+                    continue
+                text = " / ".join(parts)
+                loose = loose_key(text)
+                if not any(q in loose or q[:3] in loose for q in qtokens):
+                    continue
+                if qconcat and len(qconcat) >= 6 and qconcat in loose:
+                    conf = 1.0
+                else:
+                    vset = set(verse_tokens(text))
+                    conf = 0.0
+                    for qt in qtokens:
+                        if qt in vset:
+                            conf += 1.0
+                            continue
+                        quality = 0.0
+                        for vt in vset:
+                            if abs(len(vt) - len(qt)) <= 1:
+                                quality = max(
+                                    quality,
+                                    1.0 - weighted_edit(qt, vt, cap=1.0))
+                            if len(qt) >= 3 and len(vt) >= 3 and (
+                                    qt in vt or vt in qt):
+                                quality = max(
+                                    quality,
+                                    min(len(qt), len(vt)) /
+                                    max(len(qt), len(vt)))
+                        conf += quality
+                    conf /= len(qtokens)
+                if conf >= min_confidence and conf > 0:
+                    slug = path.split("/")[1]
+                    prow = poets_by_slug.get(slug)
+                    scored.append((conf, {
+                        "text": text,
+                        "poet": (prow["nickname"] or prow["name"])
+                                if prow else slug,
+                        "poet_name": prow["name"] if prow else slug,
+                        "poet_id": prow["id"] if prow else None,
+                        "full_title": d.get("FullTitle", ""),
+                        "title": d.get("Title", ""),
+                        "full_url": d.get("FullUrl", ""),
+                        "path": path,
+                        "poem_id": d["Id"], "cat_id": d.get("CatId"),
+                        "couplet_index": ci,
+                        "confidence": round(conf, 4),
+                    }))
+        scored.sort(key=lambda x: (-x[0], x[1]["poet_name"] or "",
+                                   x[1]["text"]))
+        return [hit for _conf, hit in scored[:limit]]
+
+    SourenTools.poem_by_poet = poem_by_poet
+    SourenTools.search_verse = search_verse
+
 def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge):
     global _BRAIN
     if not os.path.isfile(ganjoor_index) or not os.path.isfile(ganjoor_pack):
@@ -106,15 +328,11 @@ def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, ca
         sys.path.insert(0, model_root)
         _build_word_db(dataset_path, word_db, model_root)
         _patch_zstd(zstd_bridge)
-        from dey_persian.souren_tools import GanjoorPack, build_index
+        _patch_tools()
+        from dey_persian.souren_tools import GanjoorPack
         pack = GanjoorPack(ganjoor_index, ganjoor_pack)
-        if not _cache_ready(cache):
-            for suffix in ("", "-journal", "-wal", "-shm"):
-                try:
-                    os.remove(cache + suffix)
-                except FileNotFoundError:
-                    pass
-            build_index(pack, word_db, cache)
+        if not _cache_ready(cache, pack):
+            _build_light_cache(pack, word_db, cache)
         from dey_brain import load_brain
         _BRAIN = load_brain(ganjoor_index, ganjoor_pack, word_db, cache)
     return json.dumps(_BRAIN.run(task), ensure_ascii=False)

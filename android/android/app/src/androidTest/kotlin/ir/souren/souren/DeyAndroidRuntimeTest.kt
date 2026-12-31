@@ -68,15 +68,29 @@ class DeyAndroidRuntimeTest {
 
             askAndVerify(
                 query = "معنی صنعت چیست؟",
+                expectedIntent = "meaning",
                 expectedSlot = "صنعت",
+                expectedTool = "souren_words.search_word",
                 expectedAnswer = "پیشه‌وری",
                 screenshotName = "05-industry-answer.png"
             )
             askAndVerify(
                 query = "معنی علم چیست؟",
+                expectedIntent = "meaning",
                 expectedSlot = "علم",
+                expectedTool = "souren_words.search_word",
                 expectedAnswer = "دانش",
                 screenshotName = "06-science-answer.png"
+            )
+            // A different intent that must read the downloaded Ganjoor
+            // pack itself on Android, not only the word database.
+            askAndVerify(
+                query = "شعری از حافظ بخوان",
+                expectedIntent = "poem_by_poet",
+                expectedSlot = "حافظ",
+                expectedTool = "souren_ganjoor.poem_by_poet",
+                expectedAnswer = "از حافظ",
+                screenshotName = "07-hafez-poem-answer.png"
             )
 
             val logs = device.executeShellCommand("logcat -d -v time -s SourenDey")
@@ -87,6 +101,12 @@ class DeyAndroidRuntimeTest {
             assertTrue("Ganjoor data was not present in app storage", logs.contains("ganjoor_pack_bytes="))
             assertTrue("The Souren word database was not created", logs.contains("word_db_bytes="))
             assertTrue("The derived app search index was not built", logs.contains("search_cache_bytes="))
+            val cacheBytes = Regex("search_cache_bytes=(\\d+)").findAll(logs)
+                .map { it.groupValues[1].toLong() }.maxOrNull() ?: Long.MAX_VALUE
+            assertTrue(
+                "Dey built a huge search cache on device: $cacheBytes bytes",
+                cacheBytes < 10_000_000
+            )
             evidenceDir.resolve("logcat-dey.txt").writeText(logs)
             evidenceDir.resolve("logcat-full.txt").writeText(allLogs)
             evidenceDir.resolve("device.txt").writeText(
@@ -103,7 +123,7 @@ class DeyAndroidRuntimeTest {
         }
     }
 
-    private fun askAndVerify(query: String, expectedSlot: String, expectedAnswer: String, screenshotName: String) {
+    private fun askAndVerify(query: String, expectedIntent: String, expectedSlot: String, expectedTool: String, expectedAnswer: String, screenshotName: String) {
         val editor = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 30_000)
         assertNotNull("Dey query field is not available", editor)
         editor!!.click()
@@ -118,8 +138,8 @@ class DeyAndroidRuntimeTest {
             SystemClock.sleep(1_000)
         }
         assertTrue("Dey model did not execute the Android query: $query\n$logs", logs.contains("MODEL_EXECUTED task=$query"))
-        assertTrue("Unexpected Dey intent/slot for $query\n$logs", logs.contains("intent=meaning slot=$expectedSlot"))
-        assertTrue("Dey did not call the Souren word data tool for $query\n$logs", logs.contains("souren_words.search_word"))
+        assertTrue("Unexpected Dey intent/slot for $query\n$logs", logs.contains("intent=$expectedIntent slot=$expectedSlot"))
+        assertTrue("Dey did not call the expected Souren data tool for $query\n$logs", logs.contains(expectedTool))
         assertTrue("Dey did not return its model answer for $query\n$logs", logs.contains("MODEL_ANSWER=") && logs.contains(expectedAnswer))
         assertFalse("Fallback/local-search output was logged for $query", logs.contains("fallbackLookup") || logs.contains("جست‌وجوی محلی"))
         assertNotNull("The model answer is not visible in Dey UI for $query", waitForTextContains(expectedAnswer, 30_000))

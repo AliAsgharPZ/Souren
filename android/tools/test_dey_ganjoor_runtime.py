@@ -125,6 +125,44 @@ def main() -> None:
     assert row is not None, "Expected headword is absent from the app word database"
     assert str(row[0]) in answer, (row[0], answer)
 
+    # Second phase: no prebuilt cache. The bridge must build its light
+    # cache (poets + word keys, not the ~1.46 GB couplet/postings cache)
+    # and a poem-by-poet query must read the real Ganjoor pack.
+    import subprocess
+
+    class ZstdCliBridge:
+        def decompress(self, data, raw_length):
+            return subprocess.run(
+                ["zstd", "-d", "-q", "-c"], input=bytes(data),
+                capture_output=True, check=True).stdout
+
+    bridge._BRAIN = None
+    cache.unlink(missing_ok=True)
+    encoded = bridge.run(
+        "شعری از حافظ بخوان",
+        str(args.model_root),
+        str(args.index),
+        str(args.pack),
+        str(args.dataset),
+        str(word_db),
+        str(cache),
+        ZstdCliBridge(),
+    )
+    poem = json.loads(encoded)
+    assert poem.get("intent") == "poem_by_poet", poem
+    assert poem.get("slot") == "حافظ", poem.get("slot")
+    poem_calls = poem.get("tool_calls") or []
+    assert any("souren_ganjoor.poem_by_poet" in str(call)
+               for call in poem_calls), poem_calls
+    poem_answer = str(poem.get("answer") or "")
+    assert "از حافظ" in poem_answer, poem_answer
+    cache_bytes = cache.stat().st_size
+    assert cache_bytes < 10_000_000, cache_bytes
+    print(f"DEY_LIGHT_CACHE_BYTES={cache_bytes}")
+    print(f"DEY_POEM_INTENT={poem['intent']}")
+    print(f"DEY_POEM_TOOL_CALLS={json.dumps(poem_calls, ensure_ascii=False)}")
+    print(f"DEY_POEM_ANSWER={poem_answer[:400]}")
+
     print("DEY_GANJOOR_REGRESSION=PASS")
     print(f"GANJOOR_INDEX_FORMAT={index['format']}")
     print(f"GANJOOR_SCHEMA_VERSION={index['schema_version']}")
