@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'data/dey_installer.dart';
 import 'data/dey_runtime.dart';
@@ -47,10 +47,12 @@ class _DeyPageState extends State<DeyPage> {
     });
     try {
       await DeyInstaller.downloadAndInstall(onProgress: (received, total) {
-        if (mounted) setState(() {
-          _received = received;
-          _total = total;
-        });
+        if (mounted) {
+          setState(() {
+            _received = received;
+            _total = total;
+          });
+        }
       });
       if (mounted) setState(() => _installed = true);
     } catch (e) {
@@ -82,17 +84,21 @@ class _DeyPageState extends State<DeyPage> {
         }
       }
       final fallback = await DeyRuntime.fallbackLookup(task);
-      if (mounted) setState(() {
-        _answer = fallback ?? 'در دیتابیس فعلی سورن پاسخی برای این درخواست پیدا نشد.';
-        _usedFallback = true;
-      });
+      if (mounted) {
+        setState(() {
+          _answer = fallback ?? 'در دیتابیس فعلی سورن پاسخی برای این درخواست پیدا نشد.';
+          _usedFallback = true;
+        });
+      }
     } catch (e) {
       final fallback = await DeyRuntime.fallbackLookup(task);
-      if (mounted) setState(() {
-        _answer = fallback ?? 'اجرای دی ناموفق بود و نتیجه‌ای در داده‌های محلی پیدا نشد.';
-        _usedFallback = true;
-        _error = e.toString();
-      });
+      if (mounted) {
+        setState(() {
+          _answer = fallback ?? 'اجرای دی ناموفق بود و نتیجه‌ای در داده‌های محلی پیدا نشد.';
+          _usedFallback = true;
+          _error = e.toString();
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -133,7 +139,7 @@ class _DeyPageState extends State<DeyPage> {
                     Expanded(child: Text(_installed ? 'مدل نصب شده · نسخهٔ ۱.۰.۰' : 'مدل هنوز نصب نشده')),
                   ]),
                   const SizedBox(height: 10),
-                  Text('حجم دانلود: ۶٬۵۹۰٬۳۱۹ بایت'),
+                  const Text('حجم دانلود: ۶٬۵۹۰٬۳۱۹ بایت'),
                   if (_busy && _total > 0) ...[
                     const SizedBox(height: 12),
                     LinearProgressIndicator(value: progress),
