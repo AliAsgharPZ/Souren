@@ -13,7 +13,7 @@ mkdir -p "$EVIDENCE"
   echo "RELEASE_APK=$APP_APK"
   stat -c 'RELEASE_APK_BYTES=%s' "$APP_APK" || echo "RELEASE_APK_MISSING"
   ls -la .. || true
-  ls -la app/build/outputs/apk/androidTest/release/ || echo "NO_ANDROIDTEST_OUTPUT_DIR"
+  ls -la ../build/app/outputs/apk/androidTest/release/ || echo "NO_ANDROIDTEST_OUTPUT_DIR"
   adb devices -l || true
 } 2>&1 | tee "$EVIDENCE/preflight.txt" || true
 
@@ -34,11 +34,11 @@ test "$(adb get-state)" = "device"
 } 2>&1 | tee -a "$EVIDENCE/preflight.txt"
 
 echo "=== Generated AndroidTest APK outputs ===" | tee "$EVIDENCE/test-apk-paths.txt"
-find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | tee -a "$EVIDENCE/test-apk-paths.txt"
-TEST_APK="$(find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | sed -n '1p')"
+find ../build/app/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | tee -a "$EVIDENCE/test-apk-paths.txt"
+TEST_APK="$(find ../build/app/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | sed -n '1p')"
 if [[ -z "$TEST_APK" ]]; then
-  echo "No release AndroidTest APK was generated under app/build/outputs." >&2
-  find app/build/outputs -maxdepth 6 -type f -print | sort > "$EVIDENCE/all-build-outputs.txt"
+  echo "No release AndroidTest APK was generated under ../build/app/outputs." >&2
+  find ../build/app/outputs -maxdepth 6 -type f -print | sort > "$EVIDENCE/all-build-outputs.txt"
   exit 2
 fi
 echo "TEST_APK=$TEST_APK" | tee -a "$EVIDENCE/test-apk-paths.txt"
