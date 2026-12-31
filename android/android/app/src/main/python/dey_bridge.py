@@ -62,10 +62,8 @@ def _build_word_db(dataset_path, word_db_path, model_root):
     con.commit()
     con.close()
 
-def _patch_zstd(model_root):
-    from java import jclass
+def _patch_zstd(zstd_bridge):
     from dey_persian.souren_tools import GanjoorPack
-    Zstd = jclass("com.github.luben.zstd.Zstd")
     def load_chunk(self, cid):
         if self._chunk_id == cid:
             return self._chunk
@@ -73,7 +71,7 @@ def _patch_zstd(model_root):
         with open(self.pack_path, "rb") as f:
             f.seek(chunk["compressed_offset"])
             comp = f.read(chunk["compressed_length"])
-        raw = bytes(Zstd.decompress(comp, int(chunk["raw_length"])))
+        raw = bytes(zstd_bridge.decompress(comp, int(chunk["raw_length"])))
         if len(raw) != chunk["raw_length"] or hashlib.sha256(raw).hexdigest() != chunk["sha256"]:
             raise ValueError("Ganjoor chunk integrity check failed: %s" % cid)
         self._chunk_id, self._chunk = cid, raw
@@ -100,14 +98,14 @@ def _cache_ready(path):
     except Exception:
         return False
 
-def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache):
+def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge):
     global _BRAIN
     if not os.path.isfile(ganjoor_index) or not os.path.isfile(ganjoor_pack):
         raise RuntimeError("Ganjoor app database is missing")
     if _BRAIN is None:
         sys.path.insert(0, model_root)
         _build_word_db(dataset_path, word_db, model_root)
-        _patch_zstd(model_root)
+        _patch_zstd(zstd_bridge)
         from dey_persian.souren_tools import GanjoorPack, build_index
         pack = GanjoorPack(ganjoor_index, ganjoor_pack)
         if not _cache_ready(cache):
