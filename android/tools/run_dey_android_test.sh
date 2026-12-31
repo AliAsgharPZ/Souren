@@ -10,15 +10,27 @@ mkdir -p "$EVIDENCE"
 {
   echo "WORKING_DIRECTORY=$(pwd)"
   echo "RELEASE_APK=$APP_APK"
-  stat -c 'RELEASE_APK_BYTES=%s' "$APP_APK"
-  adb devices -l
-  adb shell getprop ro.build.version.release
-  adb shell getprop ro.build.version.sdk
-  adb shell getprop ro.product.model
-} 2>&1 | tee "$EVIDENCE/preflight.txt"
+  stat -c 'RELEASE_APK_BYTES=%s' "$APP_APK" || echo "RELEASE_APK_MISSING"
+  ls -la .. || true
+  ls -la app/build/outputs/apk/androidTest/release/ || echo "NO_ANDROIDTEST_OUTPUT_DIR"
+  adb devices -l || true
+} 2>&1 | tee "$EVIDENCE/preflight.txt" || true
 
 test -s "$APP_APK"
 adb wait-for-device
+for i in $(seq 1 60); do
+  STATE="$(adb get-state 2>/dev/null || echo none)"
+  echo "ADB_STATE_ATTEMPT=$i STATE=$STATE" | tee -a "$EVIDENCE/preflight.txt"
+  if [[ "$STATE" == "device" ]]; then break; fi
+  sleep 2
+done
+test "$(adb get-state)" = "device"
+{
+  adb shell getprop ro.build.version.release
+  adb shell getprop ro.build.version.sdk
+  adb shell getprop ro.product.model
+  adb shell getprop sys.boot_completed
+} 2>&1 | tee -a "$EVIDENCE/preflight.txt"
 
 echo "=== Generated AndroidTest APK outputs ===" | tee "$EVIDENCE/test-apk-paths.txt"
 find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | tee -a "$EVIDENCE/test-apk-paths.txt"
