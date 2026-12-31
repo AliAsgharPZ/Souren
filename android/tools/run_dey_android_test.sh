@@ -74,4 +74,9 @@ if grep -q 'DEY_RUNTIME_FAILURE' "$EVIDENCE/logcat-dey-adb.txt"; then
   TEST_RC=1
 fi
 
+if [[ "$TEST_RC" != "0" ]]; then
+  echo "::error::DEY_INSTRUMENTATION_TAIL $(tail -c 1200 "$EVIDENCE/instrumentation-run.txt" | tr '\n' '|' | tr -d '\r')"
+  echo "::error::DEY_LOGCAT_TAIL $(tail -c 1200 "$EVIDENCE/logcat-dey-adb.txt" | tr '\n' '|' | tr -d '\r')"
+fi
+
 exit "$TEST_RC"
