@@ -109,7 +109,7 @@ class _DeyPageState extends State<DeyPage> {
             ),
             const SizedBox(height: 20),
             Text(
-              'آماده‌سازی اولیهٔ شاخص گنجور ممکن است چند دقیقه طول بکشد و در نسخهٔ مرجع حدود ۱٫۴۶ گیگابایت فضای ذخیره‌سازی لازم دارد.',
+              'آماده‌سازی اولیهٔ دِی ممکن است کمی طول بکشد؛ شاخص سبک آن حدود ۱۰۰ کیلوبایت است و دیتابیس جداگانه‌ای داخل مدل نیست.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
