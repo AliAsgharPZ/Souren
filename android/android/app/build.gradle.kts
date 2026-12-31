@@ -81,6 +81,6 @@ chaquopy {
 
 dependencies {
     implementation(project(":ario"))
-    implementation("com.github.luben:zstd-jni:1.5.7-9")
+    implementation("com.github.luben:zstd-jni:1.5.7-9@aar")
     testImplementation("junit:junit:4.13.2")
 }
