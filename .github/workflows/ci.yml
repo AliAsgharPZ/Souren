@@ -56,7 +56,7 @@ jobs:
         run: flutter pub get
       - name: Verify Souren package version
         run: |
-          grep -F 'version: 0.4.7+37' pubspec.yaml
+          grep -F 'version: 0.4.7+38' pubspec.yaml
       - name: Account and session security regression tests
         run: |
           python3 -m py_compile tools/generate_admin_credentials.py
@@ -77,7 +77,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && { [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/tags/v0.4.7.13" ]; }; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && { [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/tags/v0.4.7.14" ]; }; then
             test -n "$KS_B64" && test -n "$KS_PW" && test -n "$KEY_PW" && test -n "$KEY_ALIAS"
           fi
           if [ -n "$KS_B64" ] && [ -n "$KS_PW" ] && [ -n "$KEY_PW" ] && [ -n "$KEY_ALIAS" ]; then
@@ -118,7 +118,7 @@ jobs:
       - name: Build release APK
         run: |
           set -euo pipefail
-          flutter build apk --release --target-platform android-arm64,android-x64 --build-name=0.4.7.13 --build-number=37
+          flutter build apk --release --target-platform android-arm64,android-x64 --build-name=0.4.7.14 --build-number=37
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
           echo "APK_BYTES=$(stat -c%s "$APK")"
@@ -126,9 +126,11 @@ jobs:
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" > /tmp/souren-apksigner.txt
           grep -q "Signer" /tmp/souren-apksigner.txt
-          "$ANDROID_HOME/build-tools/$BT/aapt" dump badging "$APK" | grep -F "package: name='ir.souren.souren' versionCode='37' versionName='0.4.7.13'"
-          for ABI in arm64-v8a x86_64; do unzip -l "$APK" | grep -q "lib/$ABI/"; done
-          cp "$APK" Souren-v0.4.7.13.apk
+          "$ANDROID_HOME/build-tools/$BT/aapt" dump badging "$APK" | grep -F "package: name='ir.souren.souren' versionCode='38' versionName='0.4.7.14'"
+          for ABI in arm64-v8a x86_64; do
+            unzip -l "$APK" | grep -Fq "lib/$ABI/libzstd-jni-1.5.7-9.so"
+          done
+          DEX_LIST=$(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?\\.dex
       - name: Kotlin unit tests (IME corrector)
         working-directory: android/android
         run: ./gradlew :app:testDebugUnitTest --stacktrace
@@ -169,19 +171,199 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Souren-v0.4.7.13-Universal-APK
-          path: android/Souren-v0.4.7.13.apk
+          name: Souren-v0.4.7.14-Universal-APK
+          path: android/Souren-v0.4.7.14.apk
       - name: Publish versioned Android release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v0.4.7.13 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload v0.4.7.13 Souren-v0.4.7.13.apk \
+          if gh release view v0.4.7.14 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload v0.4.7.14 Souren-v0.4.7.14.apk \
               --clobber --repo "${GITHUB_REPOSITORY}"
           else
-            gh release create v0.4.7.13 Souren-v0.4.7.13.apk \
-              --title "Souren v0.4.7.13" \
+            gh release create v0.4.7.14 Souren-v0.4.7.14.apk \
+              --title "Souren v0.4.7.14" \
+              --notes "Souren Android update with the latest Ganjoor schema-v4 offline corpus, literary annotations, people, places, and historical context." \
+              --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
+          fi
+)
+          test -n "$DEX_LIST"
+          if ! while IFS= read -r DEX; do unzip -p "$APK" "$DEX"; done <<< "$DEX_LIST" | strings | grep -Fq 'Lcom/github/luben/zstd/Zstd;'; then
+            echo "Zstd class is missing from APK DEX files" >&2
+            exit 1
+          fi
+          echo "ZSTD_CLASS=Lcom/github/luben/zstd/Zstd;"
+          echo "ZSTD_NATIVE_LIBS=$(unzip -Z1 "$APK" | grep -E '^lib/(arm64-v8a|x86_64)/libzstd-jni-1\\.5\\.7-9\\.so
+      - name: Kotlin unit tests (IME corrector)
+        working-directory: android/android
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+      - name: Verify live Worker OTP and password-reset routes
+        run: |
+          set -euo pipefail
+          BASE=https://souren.aliasgharpanahizare.workers.dev
+          probe() {
+            local path="$1" payload="$2" label="$3" output="/tmp/souren-${3}-probe.json"
+            local status
+            status=$(curl --silent --show-error --max-redirs 0 -o "$output" -w '%{http_code}' \
+              -X POST "$BASE$path" -H 'Content-Type: application/json' --data "$payload")
+            echo "$label route returned HTTP $status"
+            node - "$output" "$status" "$label" <<'NODE'
+          const fs = require('node:fs');
+          const [file, statusText, label] = process.argv.slice(2);
+          const status = Number(statusText);
+          const raw = fs.readFileSync(file, 'utf8');
+          let body;
+          try { body = JSON.parse(raw); }
+          catch {
+            console.error(label + ' route did not return JSON:', raw.slice(0, 500));
+            process.exit(1);
+          }
+          if (status < 400 || status >= 500 || !body || typeof body !== 'object' || typeof body.error !== 'string') {
+            console.error(label + ' route returned an unexpected response:', status, body);
+            process.exit(1);
+          }
+          NODE
+          }
+          HEALTH_STATUS=$(curl --silent --show-error --max-redirs 0 -o /tmp/souren-health.json -w '%{http_code}' "$BASE/api/health")
+          test "$HEALTH_STATUS" = "200"
+          node -e "const fs=require('node:fs');const x=JSON.parse(fs.readFileSync('/tmp/souren-health.json','utf8'));if(x.service!=='souren-worker'||x.status!=='ok')process.exit(1)"
+          probe /api/auth/request-otp '{"email":"invalid-email","purpose":"register"}' otp
+          probe /api/auth/request-otp '{"email":"probe@example.invalid","purpose":"invalid"}' otp-purpose
+          probe /api/auth/login '{}' login
+          probe /api/auth/reset-password '{}' reset
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souren-v0.4.7.14-Universal-APK
+          path: android/Souren-v0.4.7.14.apk
+      - name: Publish versioned Android release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v0.4.7.14 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload v0.4.7.14 Souren-v0.4.7.14.apk \
+              --clobber --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create v0.4.7.14 Souren-v0.4.7.14.apk \
+              --title "Souren v0.4.7.14" \
+              --notes "Souren Android update with the latest Ganjoor schema-v4 offline corpus, literary annotations, people, places, and historical context." \
+              --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
+          fi
+ | tr '\\n' ' ')"
+          test "$(unzip -Z1 "$APK" | grep -Ec '^lib/(arm64-v8a|x86_64)/libzstd-jni-1\\.5\\.7-9\\.so
+      - name: Kotlin unit tests (IME corrector)
+        working-directory: android/android
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+      - name: Verify live Worker OTP and password-reset routes
+        run: |
+          set -euo pipefail
+          BASE=https://souren.aliasgharpanahizare.workers.dev
+          probe() {
+            local path="$1" payload="$2" label="$3" output="/tmp/souren-${3}-probe.json"
+            local status
+            status=$(curl --silent --show-error --max-redirs 0 -o "$output" -w '%{http_code}' \
+              -X POST "$BASE$path" -H 'Content-Type: application/json' --data "$payload")
+            echo "$label route returned HTTP $status"
+            node - "$output" "$status" "$label" <<'NODE'
+          const fs = require('node:fs');
+          const [file, statusText, label] = process.argv.slice(2);
+          const status = Number(statusText);
+          const raw = fs.readFileSync(file, 'utf8');
+          let body;
+          try { body = JSON.parse(raw); }
+          catch {
+            console.error(label + ' route did not return JSON:', raw.slice(0, 500));
+            process.exit(1);
+          }
+          if (status < 400 || status >= 500 || !body || typeof body !== 'object' || typeof body.error !== 'string') {
+            console.error(label + ' route returned an unexpected response:', status, body);
+            process.exit(1);
+          }
+          NODE
+          }
+          HEALTH_STATUS=$(curl --silent --show-error --max-redirs 0 -o /tmp/souren-health.json -w '%{http_code}' "$BASE/api/health")
+          test "$HEALTH_STATUS" = "200"
+          node -e "const fs=require('node:fs');const x=JSON.parse(fs.readFileSync('/tmp/souren-health.json','utf8'));if(x.service!=='souren-worker'||x.status!=='ok')process.exit(1)"
+          probe /api/auth/request-otp '{"email":"invalid-email","purpose":"register"}' otp
+          probe /api/auth/request-otp '{"email":"probe@example.invalid","purpose":"invalid"}' otp-purpose
+          probe /api/auth/login '{}' login
+          probe /api/auth/reset-password '{}' reset
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souren-v0.4.7.14-Universal-APK
+          path: android/Souren-v0.4.7.14.apk
+      - name: Publish versioned Android release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v0.4.7.14 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload v0.4.7.14 Souren-v0.4.7.14.apk \
+              --clobber --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create v0.4.7.14 Souren-v0.4.7.14.apk \
+              --title "Souren v0.4.7.14" \
+              --notes "Souren Android update with the latest Ganjoor schema-v4 offline corpus, literary annotations, people, places, and historical context." \
+              --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
+          fi
+)" -eq 2
+          cp "$APK" Souren-v0.4.7.14.apk
+      - name: Kotlin unit tests (IME corrector)
+        working-directory: android/android
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+      - name: Verify live Worker OTP and password-reset routes
+        run: |
+          set -euo pipefail
+          BASE=https://souren.aliasgharpanahizare.workers.dev
+          probe() {
+            local path="$1" payload="$2" label="$3" output="/tmp/souren-${3}-probe.json"
+            local status
+            status=$(curl --silent --show-error --max-redirs 0 -o "$output" -w '%{http_code}' \
+              -X POST "$BASE$path" -H 'Content-Type: application/json' --data "$payload")
+            echo "$label route returned HTTP $status"
+            node - "$output" "$status" "$label" <<'NODE'
+          const fs = require('node:fs');
+          const [file, statusText, label] = process.argv.slice(2);
+          const status = Number(statusText);
+          const raw = fs.readFileSync(file, 'utf8');
+          let body;
+          try { body = JSON.parse(raw); }
+          catch {
+            console.error(label + ' route did not return JSON:', raw.slice(0, 500));
+            process.exit(1);
+          }
+          if (status < 400 || status >= 500 || !body || typeof body !== 'object' || typeof body.error !== 'string') {
+            console.error(label + ' route returned an unexpected response:', status, body);
+            process.exit(1);
+          }
+          NODE
+          }
+          HEALTH_STATUS=$(curl --silent --show-error --max-redirs 0 -o /tmp/souren-health.json -w '%{http_code}' "$BASE/api/health")
+          test "$HEALTH_STATUS" = "200"
+          node -e "const fs=require('node:fs');const x=JSON.parse(fs.readFileSync('/tmp/souren-health.json','utf8'));if(x.service!=='souren-worker'||x.status!=='ok')process.exit(1)"
+          probe /api/auth/request-otp '{"email":"invalid-email","purpose":"register"}' otp
+          probe /api/auth/request-otp '{"email":"probe@example.invalid","purpose":"invalid"}' otp-purpose
+          probe /api/auth/login '{}' login
+          probe /api/auth/reset-password '{}' reset
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souren-v0.4.7.14-Universal-APK
+          path: android/Souren-v0.4.7.14.apk
+      - name: Publish versioned Android release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v0.4.7.14 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload v0.4.7.14 Souren-v0.4.7.14.apk \
+              --clobber --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create v0.4.7.14 Souren-v0.4.7.14.apk \
+              --title "Souren v0.4.7.14" \
               --notes "Souren Android update with the latest Ganjoor schema-v4 offline corpus, literary annotations, people, places, and historical context." \
               --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
           fi
