@@ -127,6 +127,37 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" > /tmp/souren-apksigner.txt
           grep -q "Signer" /tmp/souren-apksigner.txt
           "$ANDROID_HOME/build-tools/$BT/aapt" dump badging "$APK" | grep -F "package: name='ir.souren.souren' versionCode='38' versionName='0.4.7.14'"
+          cp "$APK" Souren-v0.4.7.14.apk
+      - name: Inspect resolved zstd Android AAR and APK DEX
+        run: |
+          set -euo pipefail
+          AAR=$(find "$HOME/.gradle/caches/modules-2/files-2.1/com.github.luben/zstd-jni/1.5.7-9" -type f -name '*.aar' -print -quit)
+          test -n "$AAR"
+          echo "ZSTD_AAR=$AAR"
+          unzip -l "$AAR" | grep -E 'classes.jar|jni/.*/libzstd-jni'
+          unzip -p "$AAR" classes.jar > /tmp/zstd-classes.jar
+          echo "ZSTD_AAR_CLASS_ENTRIES:"
+          jar tf /tmp/zstd-classes.jar | grep -E '(^|/)zstd/.*Zstd|com/github/luben/zstd' | head -80 || true
+          APK=Souren-v0.4.7.14.apk
+          DEX_LIST=$(unzip -Z1 "$APK" | grep -E 'classes([0-9]+)?[.]dex')
+          echo "APK_DEX_FILES=$DEX_LIST"
+          while IFS= read -r DEX; do
+            echo "DEX=$DEX"
+            unzip -p "$APK" "$DEX" | strings | grep -i -E 'zstd|luben' | head -80 || true
+          done <<< "$DEX_LIST"
+          echo "ZSTD_NATIVE_LIB_PATHS:"
+          unzip -Z1 "$APK" | grep -E '^lib/(arm64-v8a|x86_64)/libzstd-jni' || true
+      - name: Upload APK for zstd inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souren-v0.4.7.14-Universal-APK
+          path: android/Souren-v0.4.7.14.apk
+          if-no-files-found: error
+      - name: Verify Zstd Java class and native libraries in APK
+        run: |
+          set -euo pipefail
+          APK=Souren-v0.4.7.14.apk
           for ABI in arm64-v8a x86_64; do
             LIB="lib/$ABI/libzstd-jni-1.5.7-9.so"
             unzip -l "$APK" | grep -Fq "$LIB"
@@ -139,7 +170,6 @@ jobs:
             exit 1
           fi
           echo "ZSTD_CLASS=Lcom/github/luben/zstd/Zstd;"
-          cp "$APK" Souren-v0.4.7.14.apk
       - name: Kotlin unit tests (IME corrector)
         working-directory: android/android
         run: ./gradlew :app:testDebugUnitTest --stacktrace
