@@ -16,7 +16,7 @@
 
 پک فقط مدل و کد است؛ دیتابیس ندارد. Runtime آن Python 3 + NumPy است و ورودی `dey_brain.load_brain(ganjoor_index, ganjoor_pack, word_db, cache)` می‌گیرد.
 
-- Chaquopy، Python 3.13 و NumPy در APK جاسازی می‌شوند.
+- Chaquopy، Python 3.11 و NumPy در APK جاسازی می‌شوند.
 - SQLite واژه‌ها از `dataset.json` فعلی اپ ساخته می‌شود.
 - Ganjoor index فشردهٔ اپ با Zstandard باز می‌شود؛ chunkها با zstd-jni و hashهای خود index کنترل می‌شوند.
 - جست‌وجوی Dey از SQLite cache مشتق‌شده استفاده می‌کند؛ متن بیت هنگام پاسخ دوباره از pack اصلی گنجور خوانده می‌شود.
