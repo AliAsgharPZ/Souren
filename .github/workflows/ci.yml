@@ -201,7 +201,7 @@ jobs:
           echo "ZSTD_CLASS=Lcom/github/luben/zstd/Zstd;"
       - name: Kotlin unit tests (IME corrector)
         working-directory: android/android
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testReleaseUnitTest --stacktrace
       - name: Verify live Worker OTP and password-reset routes
         run: |
           set -euo pipefail
