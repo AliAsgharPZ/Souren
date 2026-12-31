@@ -66,14 +66,12 @@ jobs:
       - name: Inspect installed Dey Ganjoor index contract
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 2 \\
-            https://github.com/AliAsgharPZ/Souren/releases/download/dey-brain-v1.0.0/dey-brain-souren-1.0.0.zip \\
-            -o /tmp/dey-brain-souren.zip
-          echo "DEY_ZIP_BYTES=$(stat -c%s /tmp/dey-brain-souren.zip)"
-          echo "DEY_ZIP_SHA256=$(sha256sum /tmp/dey-brain-souren.zip | cut -d' ' -f1)"
+          curl --fail --location --retry 3 --retry-delay 2 "https://github.com/AliAsgharPZ/Souren/releases/download/dey-brain-v1.0.0/dey-brain-souren-1.0.0.zip" --output /tmp/dey-brain.zip
+          echo "DEY_ZIP_BYTES=$(stat -c%s /tmp/dey-brain.zip)"
+          echo "DEY_ZIP_SHA256=$(sha256sum /tmp/dey-brain.zip | cut -d' ' -f1)"
           mkdir -p /tmp/dey-pack
-          unzip -q /tmp/dey-brain-souren.zip -d /tmp/dey-pack
-          SOURCE=$(find /tmp/dey-pack -type f -path '*/dey_persian/souren_tools.py' -print -quit)
+          unzip -q /tmp/dey-brain.zip -d /tmp/dey-pack
+          SOURCE=$(find /tmp/dey-pack -type f -name souren_tools.py -print -quit)
           test -n "$SOURCE"
           echo "DEY_GANJOOR_TOOLS=$SOURCE"
           grep -n -A115 -B8 'class GanjoorPack' "$SOURCE" | head -145
