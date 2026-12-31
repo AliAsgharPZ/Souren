@@ -77,6 +77,8 @@ fi
 if [[ "$TEST_RC" != "0" ]]; then
   echo "::error::DEY_INSTRUMENTATION_TAIL $(tail -c 1200 "$EVIDENCE/instrumentation-run.txt" | tr '\n' '|' | tr -d '\r')"
   echo "::error::DEY_LOGCAT_TAIL $(tail -c 1200 "$EVIDENCE/logcat-dey-adb.txt" | tr '\n' '|' | tr -d '\r')"
+  echo "::error::DEY_FATAL_TAIL $(grep -E 'FATAL EXCEPTION|AndroidRuntime|ir.souren|Flutter' "$EVIDENCE/logcat-full-adb.txt" | tail -c 1200 | tr '\n' '|' | tr -d '\r')"
+  echo "::error::DEY_HIERARCHY_TAIL $(tail -c 1200 "$EVIDENCE/runtime/dey-android-evidence/window-hierarchy-finally.xml" 2>/dev/null | tr '\n' '|' | tr -d '\r')"
 fi
 
 exit "$TEST_RC"

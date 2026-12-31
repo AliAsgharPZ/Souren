@@ -117,6 +117,10 @@ class DeyAndroidRuntimeTest {
             try {
                 val logs = device.executeShellCommand("logcat -d -v time -s SourenDey")
                 evidenceDir.resolve("logcat-dey-finally.txt").writeText(logs)
+                evidenceDir.resolve("logcat-full-finally.txt")
+                    .writeText(device.executeShellCommand("logcat -d -v time"))
+                device.dumpWindowHierarchy(evidenceDir.resolve("window-hierarchy-finally.xml"))
+                screenshot("99-finally.png")
             } catch (_: Exception) {
                 // Keep the original UI/instrumentation failure as the test result.
             }
