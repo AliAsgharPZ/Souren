@@ -31,7 +31,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        ndk { abiFilters += setOf("arm64-v8a", "x86_64") }
+        ndk { abiFilters += setOf("armeabi-v7a", "arm64-v8a", "x86_64") }
     }
 
     signingConfigs {
@@ -68,7 +68,8 @@ flutter {
 
 chaquopy {
     defaultConfig {
-        version = "3.13"
+        version = "3.11"
+        buildPython("python3.11")
         pip { install("numpy") }
     }
 }
