@@ -35,6 +35,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Dataset integrity, 1-100 difficulty and content-scaled Ario curriculum
         shell: bash
         run: |
