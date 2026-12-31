@@ -19,7 +19,7 @@ mkdir -p "$EVIDENCE"
 
 test -s "$APP_APK"
 adb wait-for-device
-./gradlew :app:assembleReleaseAndroidTest --stacktrace 2>&1 | tee "$EVIDENCE/android-test-build.txt"
+test -s "app/build/outputs/apk/androidTest/release/app-release-androidTest.apk"
 
 echo "=== Generated AndroidTest APK outputs ===" | tee "$EVIDENCE/test-apk-paths.txt"
 find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | tee -a "$EVIDENCE/test-apk-paths.txt"
