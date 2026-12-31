@@ -3,9 +3,10 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("com.chaquo.python")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // Flutter configures the target ABIs; Chaquopy must be applied afterward to
+    // validate Python wheels against the final 64-bit-only ABI set.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.chaquo.python")
 }
 
 val keystoreProperties = Properties()
