@@ -38,22 +38,47 @@ open class MainActivity : FlutterActivity() {
                 if (call.method != "run") {
                     result.notImplemented()
                 } else {
-                    try {
-                        val task = call.argument<String>("task") ?: error("Missing task")
-                        val modelRoot = call.argument<String>("modelRoot") ?: error("Missing modelRoot")
-                        val ganjoorIndex = call.argument<String>("ganjoorIndex") ?: error("Missing ganjoorIndex")
-                        val ganjoorPack = call.argument<String>("ganjoorPack") ?: error("Missing ganjoorPack")
-                        val dataset = call.argument<String>("dataset") ?: error("Missing dataset")
-                        val wordDb = call.argument<String>("wordDb") ?: error("Missing wordDb")
-                        val cache = call.argument<String>("cache") ?: error("Missing cache")
-                        if (!Python.isStarted()) Python.start(AndroidPlatform(this))
-                        val output = Python.getInstance().getModule("dey_bridge").callAttr(
-                            "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache
-                        ).toString()
-                        result.success(output)
-                    } catch (error: Exception) {
-                        result.error("DEY_RUNTIME", error.message ?: "Dey Python runtime failed", null)
+                    val task = call.argument<String>("task") ?: run {
+                        result.error("DEY_INPUT", "Missing task", null)
+                        return@setMethodCallHandler
                     }
+                    val modelRoot = call.argument<String>("modelRoot") ?: run {
+                        result.error("DEY_INPUT", "Missing modelRoot", null)
+                        return@setMethodCallHandler
+                    }
+                    val ganjoorIndex = call.argument<String>("ganjoorIndex") ?: run {
+                        result.error("DEY_INPUT", "Missing ganjoorIndex", null)
+                        return@setMethodCallHandler
+                    }
+                    val ganjoorPack = call.argument<String>("ganjoorPack") ?: run {
+                        result.error("DEY_INPUT", "Missing ganjoorPack", null)
+                        return@setMethodCallHandler
+                    }
+                    val dataset = call.argument<String>("dataset") ?: run {
+                        result.error("DEY_INPUT", "Missing dataset", null)
+                        return@setMethodCallHandler
+                    }
+                    val wordDb = call.argument<String>("wordDb") ?: run {
+                        result.error("DEY_INPUT", "Missing wordDb", null)
+                        return@setMethodCallHandler
+                    }
+                    val cache = call.argument<String>("cache") ?: run {
+                        result.error("DEY_INPUT", "Missing cache", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            if (!Python.isStarted()) Python.start(AndroidPlatform(this))
+                            val output = Python.getInstance().getModule("dey_bridge").callAttr(
+                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache
+                            ).toString()
+                            runOnUiThread { result.success(output) }
+                        } catch (error: Exception) {
+                            runOnUiThread {
+                                result.error("DEY_RUNTIME", error.message ?: "Dey Python runtime failed", null)
+                            }
+                        }
+                    }.start()
                 }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
