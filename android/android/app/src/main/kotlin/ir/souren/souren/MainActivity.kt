@@ -23,6 +23,8 @@ import javax.crypto.spec.GCMParameterSpec
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import com.chaquo.python.Python
+import com.chaquo.python.android.AndroidPlatform
 import java.io.File
 
 open class MainActivity : FlutterActivity() {
@@ -31,6 +33,29 @@ open class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/dey")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "run") {
+                    result.notImplemented()
+                } else {
+                    try {
+                        val task = call.argument<String>("task") ?: error("Missing task")
+                        val modelRoot = call.argument<String>("modelRoot") ?: error("Missing modelRoot")
+                        val ganjoorIndex = call.argument<String>("ganjoorIndex") ?: error("Missing ganjoorIndex")
+                        val ganjoorPack = call.argument<String>("ganjoorPack") ?: error("Missing ganjoorPack")
+                        val dataset = call.argument<String>("dataset") ?: error("Missing dataset")
+                        val wordDb = call.argument<String>("wordDb") ?: error("Missing wordDb")
+                        val cache = call.argument<String>("cache") ?: error("Missing cache")
+                        if (!Python.isStarted()) Python.start(AndroidPlatform(this))
+                        val output = Python.getInstance().getModule("dey_bridge").callAttr(
+                            "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache
+                        ).toString()
+                        result.success(output)
+                    } catch (error: Exception) {
+                        result.error("DEY_RUNTIME", error.message ?: "Dey Python runtime failed", null)
+                    }
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

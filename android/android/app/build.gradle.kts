@@ -3,6 +3,7 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
+    id("com.chaquo.python")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -30,6 +31,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        ndk { abiFilters += setOf("armeabi-v7a", "arm64-v8a", "x86_64") }
     }
 
     signingConfigs {
@@ -64,7 +66,15 @@ flutter {
     source = "../.."
 }
 
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        pip { install("numpy") }
+    }
+}
+
 dependencies {
     implementation(project(":ario"))
+    implementation("com.github.luben:zstd-jni:1.5.7-9")
     testImplementation("junit:junit:4.13.2")
 }

@@ -24,6 +24,7 @@ import 'data/ganjoor_pack.dart';
 import 'data/ganjoor_metadata.dart';
 import 'data/persian_roots.dart';
 import 'data/widget_snapshot.dart';
+import 'dey_page.dart';
 import 'engine/corrector.dart';
 
 /// App palette — pal.bg light theme, warm dark theme. `pal` is set from
@@ -2785,6 +2786,37 @@ class _ShellState extends State<Shell> {
               ),
               child: pages[tab],
             ),
+            if (!_searchFocused && MediaQuery.of(context).viewInsets.bottom == 0)
+              Positioned(
+                right: 16,
+                bottom: 92,
+                child: SafeArea(
+                  child: Material(
+                    color: pal.cardC,
+                    elevation: 5,
+                    shape: const StadiumBorder(),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DeyPage(),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.psychology_alt_rounded, color: pal.sel, size: 20),
+                            const SizedBox(width: 7),
+                            Text('دی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
