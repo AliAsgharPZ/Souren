@@ -19,7 +19,6 @@ class _DeyPageState extends State<DeyPage> {
   String? _error;
   String? _answer;
   String? _plan;
-  bool _usedFallback = false;
 
   @override
   void initState() {
@@ -70,37 +69,20 @@ class _DeyPageState extends State<DeyPage> {
       _answer = null;
       _plan = null;
       _error = null;
-      _usedFallback = false;
     });
     try {
-      if (_installed) {
-        final result = await DeyRuntime.run(task);
-        if (result != null && result['answer'] is String) {
-          if (mounted) {
-            setState(() {
-            _answer = result['answer'] as String;
-              _plan = (result['plan'] as List?)?.join('\n');
-            });
-          }
-          return;
-        }
-      }
-      final fallback = await DeyRuntime.fallbackLookup(task);
+      final result = await DeyRuntime.run(task);
       if (mounted) {
+        final plan = result['plan'];
         setState(() {
-          _answer = fallback ?? 'در دیتابیس فعلی سورن پاسخی برای این درخواست پیدا نشد.';
-          _usedFallback = true;
+          _answer = result['answer'] as String;
+          _plan = plan is List ? plan.map((e) => e.toString()).join('\\n') : null;
         });
       }
     } catch (e) {
-      final fallback = await DeyRuntime.fallbackLookup(task);
-      if (mounted) {
-        setState(() {
-          _answer = fallback ?? 'اجرای دی ناموفق بود و نتیجه‌ای در داده‌های محلی پیدا نشد.';
-          _usedFallback = true;
-          _error = e.toString();
-        });
-      }
+      // Runtime failures must remain visible; never replace them with a local
+      // dictionary hit that falsely suggests the model answered.
+      if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -182,9 +164,6 @@ class _DeyPageState extends State<DeyPage> {
                   child: SelectableText(_answer!, style: theme.textTheme.bodyLarge),
                 ),
               ),
-              if (_usedFallback)
-                Text('پاسخ جایگزین از جستجوی محلی سورن است؛ مدل اجرا نشد.',
-                    style: theme.textTheme.bodySmall),
               if (_plan != null) ...[
                 const SizedBox(height: 8),
                 ExpansionTile(title: const Text('مسیر پردازش'), children: [
