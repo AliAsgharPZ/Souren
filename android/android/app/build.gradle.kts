@@ -32,12 +32,16 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters.clear()
             abiFilters.add("arm64-v8a")
             abiFilters.add("x86_64")
         }
     }
+
+    // Instrument the exact release variant installed by the CI emulator test.
+    testBuildType = "release"
 
     signingConfigs {
         if (hasReleaseKey) {
@@ -85,4 +89,7 @@ dependencies {
     implementation(project(":ario"))
     implementation("com.github.luben:zstd-jni:1.5.7-9@aar")
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }

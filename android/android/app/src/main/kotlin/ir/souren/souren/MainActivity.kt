@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import android.util.Log
 import android.view.inputmethod.InputMethodManager
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -27,6 +28,7 @@ import com.chaquo.python.Python
 import com.github.luben.zstd.Zstd
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
+import org.json.JSONObject
 
 // Keep all Zstandard class resolution in the Android app class loader. Chaquopy's
 // Python-side jclass lookup can fail to resolve app DEX classes on some devices even
@@ -87,11 +89,32 @@ open class MainActivity : FlutterActivity() {
                     Thread {
                         try {
                             if (!Python.isStarted()) Python.start(AndroidPlatform(this))
+                            val modelManifestFile = File(modelRoot, "manifest.json")
+                            check(modelManifestFile.isFile) { "Dey model manifest is missing" }
+                            val modelManifest = JSONObject(modelManifestFile.readText())
+                            val databaseInsidePack = modelManifest.optInt("database_inside_pack", -1)
+                            check(databaseInsidePack == 0) { "Dey model pack must not contain a database" }
+                            Log.i("SourenDey", "MODEL_PACK version=${modelManifest.optString("version")} database_inside_pack=$databaseInsidePack")
+                            Log.i("SourenDey", "MODEL_RUNTIME=dey_bridge.run model_root=$modelRoot")
                             val output = Python.getInstance().getModule("dey_bridge").callAttr(
                                 "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache, DeyZstdBridge()
                             ).toString()
+                            val payload = JSONObject(output)
+                            val modelIntent = payload.optString("intent", "")
+                            val modelSlot = payload.optString("slot", "")
+                            val toolCalls = payload.optJSONArray("tool_calls")?.toString() ?: "[]"
+                            val answer = payload.optString("answer", "")
+                            val indexFile = File(ganjoorIndex)
+                            val packFile = File(ganjoorPack)
+                            val wordFile = File(wordDb)
+                            val cacheFile = File(cache)
+                            Log.i("SourenDey", "DATABASES ganjoor_index_bytes=${indexFile.length()} ganjoor_pack_bytes=${packFile.length()} word_db_bytes=${wordFile.length()} search_cache_bytes=${cacheFile.length()}")
+                            Log.i("SourenDey", "MODEL_EXECUTED task=$task intent=$modelIntent slot=$modelSlot")
+                            Log.i("SourenDey", "TOOLS_CALLED=$toolCalls")
+                            Log.i("SourenDey", "MODEL_ANSWER=$answer")
                             runOnUiThread { result.success(output) }
-                        } catch (error: Exception) {
+                        } catch (error: Throwable) {
+                            Log.e("SourenDey", "DEY_RUNTIME_FAILURE task=$task", error)
                             runOnUiThread {
                                 result.error("DEY_RUNTIME", error.message ?: "Dey Python runtime failed", null)
                             }

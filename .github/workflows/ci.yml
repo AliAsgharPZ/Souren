@@ -236,6 +236,32 @@ jobs:
           probe /api/auth/request-otp '{"email":"probe@example.invalid","purpose":"invalid"}' otp-purpose
           probe /api/auth/login '{}' login
           probe /api/auth/reset-password '{}' reset
+
+      - name: Install, launch and execute Dey on a real Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 6144 -partition-size 8192
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            cd android/android
+            ./gradlew :app:assembleReleaseAndroidTest --stacktrace
+            adb install -r ../Souren-v0.4.7.14.apk
+            adb install -r app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+            mkdir -p ../dey-android-evidence
+            adb shell am instrument -w -r ir.souren.souren.test/androidx.test.runner.AndroidJUnitRunner | tee ../dey-android-evidence/instrumentation-run.txt
+            adb pull /sdcard/Android/data/ir.souren.souren/files/dey-android-evidence ../dey-android-evidence/runtime || true
+      - name: Upload Android emulator proof (screenshots and runtime logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dey-Android-Emulator-Evidence
+          path: android/dey-android-evidence/
+          if-no-files-found: warn
       - name: Publish versioned Android release
         if: github.ref == 'refs/heads/main'
         env:

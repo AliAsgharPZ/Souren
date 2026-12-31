@@ -1,0 +1,158 @@
+package ir.souren.souren
+
+import android.content.Intent
+import android.os.Build
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class DeyAndroidRuntimeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private val evidenceDir: File by lazy {
+        File(context.getExternalFilesDir(null), "dey-android-evidence").apply { mkdirs() }
+    }
+
+    @Test
+    fun installAndRunDeyThroughRealSourenUi() {
+        device.executeShellCommand("logcat -c")
+        try {
+            val launchIntent = context.packageManager.getLaunchIntentForPackage("ir.souren.souren")
+            assertNotNull("The final Souren APK is not installed", launchIntent)
+            launchIntent!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(launchIntent)
+
+            assertNotNull("Souren home did not load", waitForText("پیشگاه", 180_000))
+            screenshot("01-souren-home.png")
+
+            // Download the real app Ganjoor corpus through Souren's own settings UI.
+            tapText("پیکربندی", 30_000)
+            assertNotNull("Settings page did not open", scrollToText("پایگاه آفلاین گنجور"))
+            val download = waitForText("دانلود", 20_000)
+            assertNotNull("Ganjoor download action is missing", download)
+            download!!.click()
+            assertNotNull(
+                "The app's real Ganjoor pack did not finish installing",
+                waitForText("حذف", 12 * 60_000)
+            )
+            screenshot("02-ganjoor-installed.png")
+
+            // Open Dey from the temporary floating button, not by starting DeyPage directly.
+            tapText("پیشگاه", 20_000)
+            val deyButton = waitForText("دی", 30_000)
+            assertNotNull("The floating Dey button is not visible on Souren home", deyButton)
+            deyButton!!.click()
+            assertNotNull("Dey page did not open from the floating button", waitForText("مغز فارسی دِی", 30_000))
+            screenshot("03-dey-page.png")
+
+            val installButton = waitForText("دانلود و نصب مدل", 30_000)
+            assertNotNull("Dey model install button is missing", installButton)
+            installButton!!.click()
+            assertNotNull(
+                "Dey brain pack v1.0.0 did not install through the Dey page",
+                waitForTextContains("مدل نصب شده", 6 * 60_000)
+            )
+            screenshot("04-dey-model-installed.png")
+
+            askAndVerify(
+                query = "معنی صنعت چیست؟",
+                expectedSlot = "صنعت",
+                expectedAnswer = "پیشه‌وری",
+                screenshotName = "05-industry-answer.png"
+            )
+            askAndVerify(
+                query = "معنی علم چیست؟",
+                expectedSlot = "علم",
+                expectedAnswer = "دانش",
+                screenshotName = "06-science-answer.png"
+            )
+
+            val logs = device.executeShellCommand("logcat -d -v time -s SourenDey")
+            val allLogs = device.executeShellCommand("logcat -d -v time")
+            assertFalse("A PlatformException appeared in Android logcat", allLogs.contains("PlatformException"))
+            assertFalse("A Dey runtime error was logged", logs.contains("DEY_RUNTIME_FAILURE"))
+            assertTrue("The model/database separation check was not logged", logs.contains("database_inside_pack=0"))
+            assertTrue("Ganjoor data was not present in app storage", logs.contains("ganjoor_pack_bytes="))
+            assertTrue("The Souren word database was not created", logs.contains("word_db_bytes="))
+            assertTrue("The derived app search index was not built", logs.contains("search_cache_bytes="))
+            evidenceDir.resolve("logcat-dey.txt").writeText(logs)
+            evidenceDir.resolve("logcat-full.txt").writeText(allLogs)
+            evidenceDir.resolve("device.txt").writeText(
+                "DEVICE_MODEL=${Build.MODEL}\nANDROID_API=${Build.VERSION.SDK_INT}\n" +
+                    "APP_ID=ir.souren.souren\nTEST=installAndRunDeyThroughRealSourenUi\n"
+            )
+        } finally {
+            try {
+                val logs = device.executeShellCommand("logcat -d -v time -s SourenDey")
+                evidenceDir.resolve("logcat-dey-finally.txt").writeText(logs)
+            } catch (_: Exception) {
+                // Keep the original UI/instrumentation failure as the test result.
+            }
+        }
+    }
+
+    private fun askAndVerify(query: String, expectedSlot: String, expectedAnswer: String, screenshotName: String) {
+        val editor = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 30_000)
+        assertNotNull("Dey query field is not available", editor)
+        editor!!.click()
+        editor.setText(query)
+        tapText("پرسیدن از دی", 30_000)
+
+        val deadline = SystemClock.elapsedRealtime() + 18 * 60_000
+        var logs = ""
+        while (SystemClock.elapsedRealtime() < deadline) {
+            logs = device.executeShellCommand("logcat -d -s SourenDey")
+            if (logs.contains("MODEL_EXECUTED task=$query")) break
+            SystemClock.sleep(1_000)
+        }
+        assertTrue("Dey model did not execute the Android query: $query\n$logs", logs.contains("MODEL_EXECUTED task=$query"))
+        assertTrue("Unexpected Dey intent/slot for $query\n$logs", logs.contains("intent=meaning slot=$expectedSlot"))
+        assertTrue("Dey did not call the Souren word data tool for $query\n$logs", logs.contains("souren_words.search_word"))
+        assertTrue("Dey did not return its model answer for $query\n$logs", logs.contains("MODEL_ANSWER=") && logs.contains(expectedAnswer))
+        assertFalse("Fallback/local-search output was logged for $query", logs.contains("fallbackLookup") || logs.contains("جست‌وجوی محلی"))
+        assertNotNull("The model answer is not visible in Dey UI for $query", waitForTextContains(expectedAnswer, 30_000))
+        screenshot(screenshotName)
+    }
+
+    private fun tapText(text: String, timeout: Long) {
+        val item = waitForText(text, timeout)
+        assertNotNull("UI element not found: $text", item)
+        item!!.click()
+    }
+
+    private fun waitForText(text: String, timeout: Long): UiObject2? =
+        device.wait(Until.findObject(By.text(text)), timeout)
+
+    private fun waitForTextContains(text: String, timeout: Long): UiObject2? =
+        device.wait(Until.findObject(By.textContains(text)), timeout)
+
+    private fun scrollToText(text: String): UiObject2? {
+        repeat(14) {
+            val item = device.findObject(By.text(text))
+            if (item != null) return item
+            val width = device.displayWidth
+            val height = device.displayHeight
+            device.swipe(width / 2, height * 4 / 5, width / 2, height / 3, 35)
+            SystemClock.sleep(350)
+        }
+        return device.findObject(By.text(text))
+    }
+
+    private fun screenshot(name: String) {
+        val file = evidenceDir.resolve(name)
+        file.parentFile?.mkdirs()
+        assertTrue("Could not capture emulator screenshot: $name", device.takeScreenshot(file))
+    }
+}
