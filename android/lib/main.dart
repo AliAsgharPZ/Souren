@@ -1493,7 +1493,13 @@ String faNum(Object n) {
   }).join();
 }
 
-void main() => runApp(const SourenApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Keep the semantics tree on so accessibility services (and the Android
+  // emulator proof test) can see the real UI text.
+  SemanticsBinding.instance.ensureSemantics();
+  runApp(const SourenApp());
+}
 
 /// Independent Ario application entrypoint. Android launches this in a
 /// dedicated FlutterActivity/FlutterEngine and task, not inside Souren.
