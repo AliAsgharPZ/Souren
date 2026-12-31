@@ -34,8 +34,13 @@ open class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Keep the Java entry point in the release DEX: the Dey Python bridge loads it reflectively.
-        check(Zstd::class.java.name == "com.github.luben.zstd.Zstd")
+        // Exercise the actual JNI API from app bytecode. A class-literal/name check alone
+        // can be optimized without retaining the implementation needed by Chaquopy's
+        // reflective jclass() lookup in dey_bridge.py.
+        val zstdProbe = Zstd.compress(byteArrayOf())
+        check(Zstd.decompress(zstdProbe, 0L).isEmpty()) {
+            "Zstandard JNI runtime is unavailable"
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/dey")
             .setMethodCallHandler { call, result ->
                 if (call.method != "run") {
