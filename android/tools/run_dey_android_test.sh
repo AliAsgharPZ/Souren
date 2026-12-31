@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'echo "::error::DEY_SCRIPT_FAILED line=$LINENO cmd=$BASH_COMMAND"' ERR
 
 APP_APK="../Souren-v0.4.7.14.apk"
 EVIDENCE="../dey-android-evidence"
