@@ -24,6 +24,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import com.chaquo.python.Python
+import com.github.luben.zstd.Zstd
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
 
@@ -33,6 +34,8 @@ open class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Keep the Java entry point in the release DEX: the Dey Python bridge loads it reflectively.
+        check(Zstd::class.java.name == "com.github.luben.zstd.Zstd")
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/dey")
             .setMethodCallHandler { call, result ->
                 if (call.method != "run") {
