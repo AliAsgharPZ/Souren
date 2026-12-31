@@ -14,6 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 @RunWith(AndroidJUnit4::class)
@@ -34,7 +35,13 @@ class DeyAndroidRuntimeTest {
             launchIntent!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(launchIntent)
 
-            assertNotNull("Souren home did not load", waitForText("پیشگاه", 180_000))
+            val home = waitForText("پیشگاه", 180_000)
+            if (home == null) {
+                screenshot("00-home-not-loaded.png")
+                val texts = hierarchyTexts()
+                evidenceDir.resolve("hierarchy-texts.txt").writeText(texts)
+                assertNotNull("Souren home did not load; visible texts: $texts", home)
+            }
             screenshot("01-souren-home.png")
 
             // Download the real app Ganjoor corpus through Souren's own settings UI.
@@ -172,6 +179,20 @@ class DeyAndroidRuntimeTest {
             SystemClock.sleep(350)
         }
         return device.findObject(By.text(text))
+    }
+
+    private fun hierarchyTexts(): String {
+        return try {
+            val out = ByteArrayOutputStream()
+            device.dumpWindowHierarchy(out)
+            val xml = out.toString("UTF-8")
+            evidenceDir.resolve("window-hierarchy.xml").writeText(xml)
+            Regex("""(?:text|content-desc)="([^"]+)"""").findAll(xml)
+                .map { it.groupValues[1] }.filter { it.isNotBlank() }
+                .distinct().joinToString(" | ").take(900)
+        } catch (e: Exception) {
+            "hierarchy dump failed: ${e.javaClass.simpleName}: ${e.message}"
+        }
     }
 
     private fun screenshot(name: String) {
