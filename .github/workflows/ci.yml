@@ -38,6 +38,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install Python image dependency for SVG verification
+        run: python -m pip install Pillow
       - name: Dataset integrity, 1-100 difficulty and content-scaled Ario curriculum
         shell: bash
         run: |
@@ -119,11 +121,13 @@ jobs:
           flutter build apk --release --target-platform android-arm64,android-x64 --build-name=0.4.7.13 --build-number=37
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
+          echo "APK_BYTES=$(stat -c%s "$APK")"
+          sha256sum "$APK"
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" > /tmp/souren-apksigner.txt
           grep -q "Signer" /tmp/souren-apksigner.txt
           "$ANDROID_HOME/build-tools/$BT/aapt" dump badging "$APK" | grep -F "package: name='ir.souren.souren' versionCode='37' versionName='0.4.7.13'"
-          for ABI in armeabi-v7a arm64-v8a x86_64; do unzip -l "$APK" | grep -q "lib/$ABI/"; done
+          for ABI in arm64-v8a x86_64; do unzip -l "$APK" | grep -q "lib/$ABI/"; done
           cp "$APK" Souren-v0.4.7.13.apk
       - name: Kotlin unit tests (IME corrector)
         working-directory: android/android
