@@ -56,7 +56,7 @@ class DeyInstaller {
         await archiveFile.writeAsBytes(const [], flush: true);
         offset = 0;
       }
-      final total = expectedBytes;
+      const total = expectedBytes;
       var received = offset;
       final sink = archiveFile.openWrite(mode: offset > 0 ? FileMode.append : FileMode.write);
       try {
