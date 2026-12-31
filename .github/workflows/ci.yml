@@ -132,65 +132,7 @@ jobs:
             unzip -l "$APK" | grep -Fq "$LIB"
             echo "ZSTD_NATIVE_LIB=$LIB"
           done
-          DEX_LIST=$(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?\.dex
-          cp "$APK" Souren-v0.4.7.14.apk
-      - name: Kotlin unit tests (IME corrector)
-        working-directory: android/android
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
-      - name: Verify live Worker OTP and password-reset routes
-        run: |
-          set -euo pipefail
-          BASE=https://souren.aliasgharpanahizare.workers.dev
-          probe() {
-            local path="$1" payload="$2" label="$3" output="/tmp/souren-${3}-probe.json"
-            local status
-            status=$(curl --silent --show-error --max-redirs 0 -o "$output" -w '%{http_code}' \
-              -X POST "$BASE$path" -H 'Content-Type: application/json' --data "$payload")
-            echo "$label route returned HTTP $status"
-            node - "$output" "$status" "$label" <<'NODE'
-          const fs = require('node:fs');
-          const [file, statusText, label] = process.argv.slice(2);
-          const status = Number(statusText);
-          const raw = fs.readFileSync(file, 'utf8');
-          let body;
-          try { body = JSON.parse(raw); }
-          catch {
-            console.error(label + ' route did not return JSON:', raw.slice(0, 500));
-            process.exit(1);
-          }
-          if (status < 400 || status >= 500 || !body || typeof body !== 'object' || typeof body.error !== 'string') {
-            console.error(label + ' route returned an unexpected response:', status, body);
-            process.exit(1);
-          }
-          NODE
-          }
-          HEALTH_STATUS=$(curl --silent --show-error --max-redirs 0 -o /tmp/souren-health.json -w '%{http_code}' "$BASE/api/health")
-          test "$HEALTH_STATUS" = "200"
-          node -e "const fs=require('node:fs');const x=JSON.parse(fs.readFileSync('/tmp/souren-health.json','utf8'));if(x.service!=='souren-worker'||x.status!=='ok')process.exit(1)"
-          probe /api/auth/request-otp '{"email":"invalid-email","purpose":"register"}' otp
-          probe /api/auth/request-otp '{"email":"probe@example.invalid","purpose":"invalid"}' otp-purpose
-          probe /api/auth/login '{}' login
-          probe /api/auth/reset-password '{}' reset
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Souren-v0.4.7.14-Universal-APK
-          path: android/Souren-v0.4.7.14.apk
-      - name: Publish versioned Android release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view v0.4.7.14 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload v0.4.7.14 Souren-v0.4.7.14.apk \
-              --clobber --repo "${GITHUB_REPOSITORY}"
-          else
-            gh release create v0.4.7.14 Souren-v0.4.7.14.apk \
-              --title "Souren v0.4.7.14" \
-              --notes "Souren Android update with the latest Ganjoor schema-v4 offline corpus, literary annotations, people, places, and historical context." \
-              --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
-          fi
-)
+          DEX_LIST=$(unzip -Z1 "$APK" | grep -E 'classes([0-9]+)?[.]dex')
           test -n "$DEX_LIST"
           if ! while IFS= read -r DEX; do unzip -p "$APK" "$DEX"; done <<< "$DEX_LIST" | strings | grep -Fq 'Lcom/github/luben/zstd/Zstd;'; then
             echo "Zstd class is missing from APK DEX files" >&2
