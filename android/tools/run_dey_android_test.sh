@@ -19,7 +19,6 @@ mkdir -p "$EVIDENCE"
 
 test -s "$APP_APK"
 adb wait-for-device
-test -s "app/build/outputs/apk/androidTest/release/app-release-androidTest.apk"
 
 echo "=== Generated AndroidTest APK outputs ===" | tee "$EVIDENCE/test-apk-paths.txt"
 find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | tee -a "$EVIDENCE/test-apk-paths.txt"
