@@ -2,18 +2,38 @@
 set -euo pipefail
 
 APP_APK="../Souren-v0.4.7.14.apk"
-TEST_APK="app/build/outputs/apk/androidTest/release/app-release-androidTest.apk"
 EVIDENCE="../dey-android-evidence"
 APP_ID="ir.souren.souren"
 TEST_RUNNER="ir.souren.souren.test/androidx.test.runner.AndroidJUnitRunner"
 
 mkdir -p "$EVIDENCE"
-test -s "$APP_APK"
-./gradlew :app:assembleReleaseAndroidTest --stacktrace
-test -s "$TEST_APK"
+{
+  echo "WORKING_DIRECTORY=$(pwd)"
+  echo "RELEASE_APK=$APP_APK"
+  stat -c 'RELEASE_APK_BYTES=%s' "$APP_APK"
+  adb devices -l
+  adb shell getprop ro.build.version.release
+  adb shell getprop ro.build.version.sdk
+  adb shell getprop ro.product.model
+} 2>&1 | tee "$EVIDENCE/preflight.txt"
 
-adb install -r "$APP_APK"
-adb install -r "$TEST_APK"
+test -s "$APP_APK"
+adb wait-for-device
+./gradlew :app:assembleReleaseAndroidTest --stacktrace 2>&1 | tee "$EVIDENCE/android-test-build.txt"
+
+echo "=== Generated AndroidTest APK outputs ===" | tee "$EVIDENCE/test-apk-paths.txt"
+find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | tee -a "$EVIDENCE/test-apk-paths.txt"
+TEST_APK="$(find app/build/outputs -type f -name '*.apk' -path '*androidTest*' -size +0c -print | sort | sed -n '1p')"
+if [[ -z "$TEST_APK" ]]; then
+  echo "No release AndroidTest APK was generated under app/build/outputs." >&2
+  find app/build/outputs -maxdepth 6 -type f -print | sort > "$EVIDENCE/all-build-outputs.txt"
+  exit 2
+fi
+echo "TEST_APK=$TEST_APK" | tee -a "$EVIDENCE/test-apk-paths.txt"
+stat -c 'TEST_APK_BYTES=%s' "$TEST_APK" | tee -a "$EVIDENCE/test-apk-paths.txt"
+
+adb install -r "$APP_APK" 2>&1 | tee "$EVIDENCE/install-release-apk.txt"
+adb install -r "$TEST_APK" 2>&1 | tee "$EVIDENCE/install-androidtest-apk.txt"
 
 set +e
 adb shell am instrument -w -r "$TEST_RUNNER" > "$EVIDENCE/instrumentation-run.txt" 2>&1
@@ -24,12 +44,13 @@ cat "$EVIDENCE/instrumentation-run.txt"
 adb pull "/sdcard/Android/data/$APP_ID/files/dey-android-evidence" "$EVIDENCE/runtime" || true
 adb logcat -d -v time -s SourenDey > "$EVIDENCE/logcat-dey-adb.txt" || true
 adb logcat -d -v time > "$EVIDENCE/logcat-full-adb.txt" || true
-adb shell getprop ro.build.version.release > "$EVIDENCE/android-release.txt" || true
-adb shell getprop ro.build.version.sdk > "$EVIDENCE/android-api.txt" || true
-adb shell getprop ro.product.model > "$EVIDENCE/device-model.txt" || true
 
 if grep -Eq 'FAILURES|INSTRUMENTATION_CODE: -1|INSTRUMENTATION_FAILED' "$EVIDENCE/instrumentation-run.txt"; then
   echo "Android instrumentation reported test failures." >&2
+  TEST_RC=1
+fi
+if ! grep -q 'OK (1 test)' "$EVIDENCE/instrumentation-run.txt"; then
+  echo "Android UI instrumentation did not report one passing test." >&2
   TEST_RC=1
 fi
 if grep -q 'PlatformException' "$EVIDENCE/logcat-full-adb.txt"; then
@@ -38,10 +59,6 @@ if grep -q 'PlatformException' "$EVIDENCE/logcat-full-adb.txt"; then
 fi
 if grep -q 'DEY_RUNTIME_FAILURE' "$EVIDENCE/logcat-dey-adb.txt"; then
   echo "Dey runtime failure appeared in Android logcat." >&2
-  TEST_RC=1
-fi
-if ! grep -q 'OK (1 test)' "$EVIDENCE/instrumentation-run.txt"; then
-  echo "Android UI instrumentation did not report one passing test." >&2
   TEST_RC=1
 fi
 
