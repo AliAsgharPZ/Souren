@@ -1,0 +1,39 @@
+name: Dey brain pack verification and publication
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble, verify and inspect Dey archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/dey
+          cat brain-pack/base64/part-*.txt | base64 -d > /tmp/dey/dey-brain-souren-1.0.0.zip
+          ZIP=/tmp/dey/dey-brain-souren-1.0.0.zip
+          test "$(stat -c%s "$ZIP")" = "6590319"
+          echo "823cf33b00a186e0d299a2cec31733df6dd9155cb85d7a4114921a6042d22938  $ZIP" | sha256sum -c -
+          unzip -l "$ZIP"
+          mkdir -p /tmp/dey/unpacked
+          unzip -q "$ZIP" -d /tmp/dey/unpacked
+          echo "=== MANIFEST ==="
+          cat /tmp/dey/unpacked/dey_brain_pack/manifest.json
+          echo "=== SOURen TOOLS ==="
+          sed -n '1,320p' /tmp/dey/unpacked/dey_brain_pack/dey_persian/souren_tools.py
+          echo "=== BRAIN API ==="
+          sed -n '1,260p' /tmp/dey/unpacked/dey_brain_pack/dey_persian/brain.py
+          echo "=== AGENT API ==="
+          sed -n '1,220p' /tmp/dey/unpacked/dey_brain_pack/dey_persian/agent.py
+          echo "=== INTENT / SLOT ==="
+          sed -n '1,200p' /tmp/dey/unpacked/dey_brain_pack/dey_persian/intent.py
+          sed -n '1,200p' /tmp/dey/unpacked/dey_brain_pack/dey_persian/slot.py
+          echo "=== PYTHON DEPENDENCIES ==="
+          find /tmp/dey/unpacked/dey_brain_pack -maxdepth 3 -type f -printf '%P %s bytes\n' | sort
+          gh release create dey-brain-v1.0.0 "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Dey Brain 1.0.0 for Souren" --notes "Verified Dey brain pack. SHA256: 823cf33b00a186e0d299a2cec31733df6dd9155cb85d7a4114921a6042d22938"
