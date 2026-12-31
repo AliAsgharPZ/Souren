@@ -84,12 +84,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$BASE/souren-ganjoor-index.json.zst" --output /tmp/souren-ganjoor-index.json.zst
           curl --fail --location --retry 3 --retry-delay 2 "$BASE/souren-ganjoor-pack.bin" --output /tmp/souren-ganjoor-pack.bin
           zstd -d -q -c /tmp/souren-ganjoor-index.json.zst > /tmp/souren-ganjoor-index.json
-          python3 tools/test_dey_ganjoor_runtime.py \\
-            --model-root /tmp/dey-pack/dey_brain_pack \\
-            --index /tmp/souren-ganjoor-index.json \\
-            --pack /tmp/souren-ganjoor-pack.bin \\
-            --dataset assets/db/dataset.json \\
-            --bridge android/app/src/main/python/dey_bridge.py
+          python3 tools/test_dey_ganjoor_runtime.py --model-root /tmp/dey-pack/dey_brain_pack --index /tmp/souren-ganjoor-index.json --pack /tmp/souren-ganjoor-pack.bin --dataset assets/db/dataset.json --bridge android/app/src/main/python/dey_bridge.py
           ! grep -Fq 'DeyRuntime.fallbackLookup' lib/dey_page.dart
           ! grep -Fq 'fallbackLookup' lib/data/dey_runtime.dart
           ! grep -Fq 'if (!await indexFile.exists())' lib/data/dey_runtime.dart
