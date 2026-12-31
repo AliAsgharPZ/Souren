@@ -118,6 +118,11 @@ class _DeyPageState extends State<DeyPage> {
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
+            Text(
+              'آماده‌سازی اولیهٔ شاخص گنجور ممکن است چند دقیقه طول بکشد و در نسخهٔ مرجع حدود ۱٫۴۶ گیگابایت فضای ذخیره‌سازی لازم دارد.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
