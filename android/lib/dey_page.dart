@@ -76,7 +76,7 @@ class _DeyPageState extends State<DeyPage> {
         final plan = result['plan'];
         setState(() {
           _answer = result['answer'] as String;
-          _plan = plan is List ? plan.map((e) => e.toString()).join('\\n') : null;
+          _plan = plan is List ? plan.map((e) => e.toString()).join('\n') : null;
         });
       }
     } catch (e) {
