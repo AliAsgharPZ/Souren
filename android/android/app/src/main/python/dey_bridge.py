@@ -9,8 +9,10 @@ _BRAIN = None
 def _build_word_db(dataset_path, word_db_path, model_root):
     sys.path.insert(0, model_root)
     from dey_persian.normalize import loose_key
-    with open(dataset_path, encoding="utf-8") as f:
-        data = json.load(f)
+    with open(dataset_path, "rb") as f:
+        raw = f.read()
+    dataset_hash = hashlib.sha256(raw).hexdigest()
+    data = json.loads(raw.decode("utf-8"))
     con = sqlite3.connect(word_db_path)
     con.executescript("""
       CREATE TABLE IF NOT EXISTS words(
@@ -21,8 +23,15 @@ def _build_word_db(dataset_path, word_db_path, model_root):
         id INTEGER PRIMARY KEY AUTOINCREMENT, word_id INTEGER NOT NULL,
         source TEXT NOT NULL, meaning TEXT NOT NULL, example TEXT,
         license TEXT, cc_by_sa INTEGER);
+      CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
     """)
+    old = con.execute("SELECT value FROM meta WHERE key='souren_dataset_sha256'").fetchone()
+    if old and old[0] == dataset_hash:
+        con.close()
+        return
     origin = "souren_dataset_v4"
+    con.execute("DELETE FROM meanings WHERE word_id IN (SELECT id FROM words WHERE origin=?)", (origin,))
+    con.execute("DELETE FROM words WHERE origin=?", (origin,))
     used_ids = {int(r[0]): str(r[1]) for r in con.execute("SELECT id, normalized FROM words")}
     rows = sorted(data.get("entries", []), key=lambda r: loose_key(str(r.get("ar") or "")))
     for row in rows:
@@ -41,12 +50,15 @@ def _build_word_db(dataset_path, word_db_path, model_root):
         actual_id = con.execute(
             "SELECT id FROM words WHERE origin=? AND normalized=?",
             (origin, normalized)).fetchone()[0]
+        seen = set()
         for meaning in row.get("fa") or []:
             value = str(meaning).strip()
-            if value:
+            if value and value not in seen:
+                seen.add(value)
                 con.execute(
                     "INSERT INTO meanings(word_id,source,meaning,example,license,cc_by_sa) VALUES(?,?,?,?,?,?)",
                     (actual_id, "souren_dataset_v4", value, None, None, None))
+    con.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('souren_dataset_sha256',?)", (dataset_hash,))
     con.commit()
     con.close()
 
@@ -68,6 +80,26 @@ def _patch_zstd(model_root):
         return raw
     GanjoorPack._load_chunk = load_chunk
 
+def _cache_ready(path):
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        return False
+    try:
+        con = sqlite3.connect("file:" + path + "?mode=ro", uri=True)
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if not {"meta", "poets", "poems", "couplets", "tokens", "postings", "word_keys"}.issubset(tables):
+            con.close()
+            return False
+        ready = (
+            con.execute("SELECT COUNT(*) FROM couplets").fetchone()[0] > 0 and
+            con.execute("SELECT COUNT(*) FROM postings").fetchone()[0] > 0 and
+            con.execute("SELECT COUNT(*) FROM word_keys").fetchone()[0] > 0 and
+            con.execute("SELECT COUNT(*) FROM meta").fetchone()[0] > 0
+        )
+        con.close()
+        return ready
+    except Exception:
+        return False
+
 def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache):
     global _BRAIN
     if not os.path.isfile(ganjoor_index) or not os.path.isfile(ganjoor_pack):
@@ -78,7 +110,12 @@ def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, ca
         _patch_zstd(model_root)
         from dey_persian.souren_tools import GanjoorPack, build_index
         pack = GanjoorPack(ganjoor_index, ganjoor_pack)
-        if not os.path.isfile(cache) or os.path.getsize(cache) == 0:
+        if not _cache_ready(cache):
+            for suffix in ("", "-journal", "-wal", "-shm"):
+                try:
+                    os.remove(cache + suffix)
+                except FileNotFoundError:
+                    pass
             build_index(pack, word_db, cache)
         from dey_brain import load_brain
         _BRAIN = load_brain(ganjoor_index, ganjoor_pack, word_db, cache)
