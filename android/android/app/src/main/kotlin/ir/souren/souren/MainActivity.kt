@@ -38,7 +38,7 @@ open class MainActivity : FlutterActivity() {
         // can be optimized without retaining the implementation needed by Chaquopy's
         // reflective jclass() lookup in dey_bridge.py.
         val zstdProbe = Zstd.compress(byteArrayOf())
-        check(Zstd.decompress(zstdProbe, 0L).isEmpty()) {
+        check(Zstd.decompress(zstdProbe, 0).isEmpty()) {
             "Zstandard JNI runtime is unavailable"
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/dey")
