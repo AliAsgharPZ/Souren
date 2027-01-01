@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart' show MethodChannel, rootBundle;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:zstandard/zstandard.dart';
 
 import 'dey_installer.dart';
 import 'ganjoor_pack.dart';
 import 'store.dart';
+import 'word_pack.dart';
 
 class _GanjoorIndexState {
   const _GanjoorIndexState({
@@ -29,7 +30,7 @@ class DeyRuntime {
 
   /// Reads and validates the installed Ganjoor index. Never throws for a
   /// missing/corrupt/old-format index: the caller decides whether to
-  /// refresh it or to run Dey in explicit word-database-only mode.
+  /// refresh it; Dey never answers without the whole Ganjoor database.
   static Future<_GanjoorIndexState> _readIndex() async {
     final compressedIndex =
         await SharedFiles.file('souren-ganjoor-index.json.zst');
@@ -222,22 +223,32 @@ class DeyRuntime {
     }
     if (await backup.exists()) await backup.delete();
 
-    final datasetFile = await SharedFiles.file('dey-word-dataset.json');
-    if (!await datasetFile.exists()) {
-      final dataset = await rootBundle.loadString('assets/db/dataset.json');
-      await datasetFile.writeAsString(dataset, flush: true);
+    // The word side must be the whole downloaded Souren word database
+    // (1,117,282 words), exactly like the Ganjoor side is the whole
+    // downloaded pack. An upgraded install that only has the old
+    // bundled-dataset database downloads the full database here, on
+    // first use; if that fails the query fails explicitly. Dey never
+    // answers from the bundled 552-entry dataset.
+    if (!await WordPack.isInstalled()) {
+      try {
+        await WordPack.downloadAndInstall();
+      } catch (e) {
+        throw StateError(
+          'دانلود دیتابیس کامل لغت سورن ناموفق بود: $e. '
+          'دِی بدون پایگاه کامل لغت پاسخ نمی‌دهد.',
+        );
+      }
     }
+    final wordDbFile = await WordPack.installedFile;
 
     final modelRoot = '$dir/dey-brain/1.0.0/dey_brain_pack';
-    final wordDb = '$dir/dey-words.sqlite';
     final cache = '$dir/dey-search-index.sqlite';
     final encoded = await _channel.invokeMethod<String>('run', {
       'task': task,
       'modelRoot': modelRoot,
       'ganjoorIndex': indexFile.path,
       'ganjoorPack': pack.path,
-      'dataset': datasetFile.path,
-      'wordDb': wordDb,
+      'wordDb': wordDbFile.path,
       'cache': cache,
       'ganjoorStatus': ganjoorStatus,
       'ganjoorDetail': ganjoorDetail,

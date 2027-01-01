@@ -76,7 +76,7 @@ jobs:
           echo "DEY_GANJOOR_TOOLS=$SOURCE"
           grep -n -A115 -B8 'class GanjoorPack' "$SOURCE" | head -145
           grep -n -A100 -B8 'unsupported Ganjoor pack index' "$SOURCE" || true
-      - name: Dey runtime regression using downloaded Ganjoor format 1 schema v4
+      - name: Dey runtime regression using downloaded Ganjoor format 1 schema v4 and full word database
         run: |
           set -euo pipefail
           python3 -m pip install numpy
@@ -84,10 +84,30 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$BASE/souren-ganjoor-index.json.zst" --output /tmp/souren-ganjoor-index.json.zst
           curl --fail --location --retry 3 --retry-delay 2 "$BASE/souren-ganjoor-pack.bin" --output /tmp/souren-ganjoor-pack.bin
           zstd -d -q -c /tmp/souren-ganjoor-index.json.zst > /tmp/souren-ganjoor-index.json
-          python3 tools/test_dey_ganjoor_runtime.py --model-root /tmp/dey-pack/dey_brain_pack --index /tmp/souren-ganjoor-index.json --pack /tmp/souren-ganjoor-pack.bin --dataset assets/db/dataset.json --bridge android/app/src/main/python/dey_bridge.py
+          # The whole downloaded Souren word database, from the same
+          # pinned snapshot and three SHA-256-verified parts the app
+          # itself downloads (lib/data/word_pack.dart).
+          WORD_BASE=https://raw.githubusercontent.com/AliAsgharPZ/Souren/87905642e5f4de61748d2dd15e2b19934d22a82e/data/word-db
+          for PART in 00 01 02; do
+            curl --fail --location --retry 3 --retry-delay 2 "$WORD_BASE/souren-merged.sqlite.zst.part-$PART" --output "/tmp/souren-merged.sqlite.zst.part-$PART"
+          done
+          echo "3bbe3e280208741cc822f1ba06db1f606b28868d653bb2b859621f03afdff486  /tmp/souren-merged.sqlite.zst.part-00" | sha256sum -c -
+          echo "270638188ca1893ec994c2d544b5f58274f8c1de9847cfa75b81e7a51b69784c  /tmp/souren-merged.sqlite.zst.part-01" | sha256sum -c -
+          echo "4b0a5cbc69bd24ce125fa0e9391168bb2e70fe9f39b0a9d65b72f598c28aaa87  /tmp/souren-merged.sqlite.zst.part-02" | sha256sum -c -
+          cat /tmp/souren-merged.sqlite.zst.part-00 /tmp/souren-merged.sqlite.zst.part-01 /tmp/souren-merged.sqlite.zst.part-02 > /tmp/souren-merged.sqlite.zst
+          echo "WORD_ZST_BYTES=$(stat -c%s /tmp/souren-merged.sqlite.zst)"
+          echo "f77fb8000bb59684c8b565833ee801c729a4c618d76bd6dc46bd3683f969c6a5  /tmp/souren-merged.sqlite.zst" | sha256sum -c -
+          zstd -d -q -f /tmp/souren-merged.sqlite.zst -o /tmp/souren-words-full.sqlite
+          echo "WORD_DB_BYTES=$(stat -c%s /tmp/souren-words-full.sqlite)"
+          echo "65f718eb96633378263ee729acc00d8e1916fa029d8b5109e1f22ea85c41aeac  /tmp/souren-words-full.sqlite" | sha256sum -c -
+          python3 tools/test_dey_ganjoor_runtime.py --model-root /tmp/dey-pack/dey_brain_pack --index /tmp/souren-ganjoor-index.json --pack /tmp/souren-ganjoor-pack.bin --word-db /tmp/souren-words-full.sqlite --bridge android/app/src/main/python/dey_bridge.py
           ! grep -Fq 'DeyRuntime.fallbackLookup' lib/dey_page.dart
           ! grep -Fq 'fallbackLookup' lib/data/dey_runtime.dart
           ! grep -Fq 'if (!await indexFile.exists())' lib/data/dey_runtime.dart
+          ! grep -Fq 'assets/db/dataset.json' lib/data/dey_runtime.dart
+          ! grep -Fq '_build_word_db' android/app/src/main/python/dey_bridge.py
+          grep -Fq 'WordPack.downloadAndInstall' lib/data/dey_runtime.dart
+          grep -Fq '1117282' lib/data/word_pack.dart
       - name: Compile embedded Dey Python bridge
         run: |
           python3 -m py_compile android/app/src/main/python/dey_bridge.py

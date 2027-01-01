@@ -9,61 +9,48 @@ _BRAIN = None
 _BRAIN_KEY = None
 _LOCK = threading.Lock()
 
-def _build_word_db(dataset_path, word_db_path, model_root):
-    sys.path.insert(0, model_root)
-    from dey_persian.normalize import loose_key
-    with open(dataset_path, "rb") as f:
-        raw = f.read()
-    dataset_hash = hashlib.sha256(raw).hexdigest()
-    data = json.loads(raw.decode("utf-8"))
-    con = sqlite3.connect(word_db_path)
-    con.executescript("""
-      CREATE TABLE IF NOT EXISTS words(
-        id INTEGER PRIMARY KEY, origin TEXT NOT NULL, normalized TEXT NOT NULL,
-        display TEXT NOT NULL, pronunciation TEXT, tags TEXT, category TEXT,
-        UNIQUE(origin, normalized));
-      CREATE TABLE IF NOT EXISTS meanings(
-        id INTEGER PRIMARY KEY AUTOINCREMENT, word_id INTEGER NOT NULL,
-        source TEXT NOT NULL, meaning TEXT NOT NULL, example TEXT,
-        license TEXT, cc_by_sa INTEGER);
-      CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
-    """)
-    old = con.execute("SELECT value FROM meta WHERE key='souren_dataset_sha256'").fetchone()
-    if old and old[0] == dataset_hash:
+# The full downloaded Souren word database snapshot (see
+# android/lib/data/word_pack.dart, which downloads it in three
+# SHA-256-verified parts and stream-decompresses it). Dey answers only
+# from this database; the old bundled 552-entry dataset is never used.
+_WORD_DB_BYTES = 768765952
+_WORD_DB_WORDS = 1117282
+_WORD_DB_MEANINGS = 627234
+
+def _validate_word_db(word_db_path):
+    """Fail explicitly unless the whole downloaded word database is here.
+
+    Size + exact word count + schema pin the verified snapshot, so the
+    meaning count of that same snapshot can be reported without a
+    full meanings-table scan on the phone. No fallback database is
+    built or used.
+    """
+    try:
+        size = os.path.getsize(word_db_path)
+    except OSError:
+        raise RuntimeError(
+            "دیتابیس کامل لغت سورن دانلود نشده است؛ "
+            "دِی بدون پایگاه کامل لغت پاسخ نمی‌دهد")
+    if size != _WORD_DB_BYTES:
+        raise RuntimeError(
+            "دیتابیس لغت سورن کامل نیست (bytes %s، مورد انتظار %s)؛ "
+            "دِی بدون پایگاه کامل لغت پاسخ نمی‌دهد" % (size, _WORD_DB_BYTES))
+    con = sqlite3.connect("file:" + word_db_path + "?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        if not {"words", "meanings"}.issubset(tables):
+            raise RuntimeError(
+                "ساختار دیتابیس کامل لغت سورن معتبر نیست؛ "
+                "دِی بدون پایگاه کامل لغت پاسخ نمی‌دهد")
+        words = con.execute("SELECT count(*) FROM words").fetchone()[0]
+    finally:
         con.close()
-        return
-    origin = "souren_dataset_v4"
-    con.execute("DELETE FROM meanings WHERE word_id IN (SELECT id FROM words WHERE origin=?)", (origin,))
-    con.execute("DELETE FROM words WHERE origin=?", (origin,))
-    used_ids = {int(r[0]): str(r[1]) for r in con.execute("SELECT id, normalized FROM words")}
-    rows = sorted(data.get("entries", []), key=lambda r: loose_key(str(r.get("ar") or "")))
-    for row in rows:
-        display = str(row.get("ar") or "").strip()
-        normalized = loose_key(display)
-        if not normalized:
-            continue
-        digest = hashlib.sha256((origin + "\0" + normalized).encode("utf-8")).digest()
-        word_id = -(int.from_bytes(digest[:8], "big") & ((1 << 63) - 1) or 1)
-        while word_id in used_ids and used_ids[word_id] != normalized:
-            word_id -= 1
-        used_ids[word_id] = normalized
-        con.execute(
-            "INSERT OR IGNORE INTO words(id,origin,normalized,display,pronunciation,tags,category) VALUES(?,?,?,?,?,?,?)",
-            (word_id, origin, normalized, display, None, None, "general"))
-        actual_id = con.execute(
-            "SELECT id FROM words WHERE origin=? AND normalized=?",
-            (origin, normalized)).fetchone()[0]
-        seen = set()
-        for meaning in row.get("fa") or []:
-            value = str(meaning).strip()
-            if value and value not in seen:
-                seen.add(value)
-                con.execute(
-                    "INSERT INTO meanings(word_id,source,meaning,example,license,cc_by_sa) VALUES(?,?,?,?,?,?)",
-                    (actual_id, "souren_dataset_v4", value, None, None, None))
-    con.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('souren_dataset_sha256',?)", (dataset_hash,))
-    con.commit()
-    con.close()
+    if words != _WORD_DB_WORDS:
+        raise RuntimeError(
+            "دیتابیس لغت سورن کامل نیست (words %s، مورد انتظار %s)؛ "
+            "دِی بدون پایگاه کامل لغت پاسخ نمی‌دهد" % (words, _WORD_DB_WORDS))
+    return words, _WORD_DB_MEANINGS
 
 def _patch_zstd(zstd_bridge):
     from dey_persian.souren_tools import GanjoorPack
@@ -100,7 +87,10 @@ def _cache_ready(path, pack=None):
                 meta[key] = value
         if meta.get("dey_cache_version") == _LIGHT_CACHE_VERSION:
             # Light cache: poets + word keys only. It must match the
-            # currently downloaded Ganjoor pack revision.
+            # currently downloaded Ganjoor pack revision and the whole
+            # downloaded word database: a cache left by an older app
+            # version over the bundled 552-entry dataset (meta words
+            # != 1,117,282) is rebuilt, never reused.
             revision_ok = True
             if pack is not None:
                 revision_ok = (
@@ -108,12 +98,14 @@ def _cache_ready(path, pack=None):
                     str(pack.index.get("source_revision")))
             ready = (
                 revision_ok and
+                meta.get("words") == _WORD_DB_WORDS and
                 con.execute("SELECT COUNT(*) FROM poets").fetchone()[0] > 0 and
                 con.execute("SELECT COUNT(*) FROM word_keys").fetchone()[0] > 0
             )
             con.close()
             return ready
         ready = (
+            meta.get("words") == _WORD_DB_WORDS and
             con.execute("SELECT COUNT(*) FROM couplets").fetchone()[0] > 0 and
             con.execute("SELECT COUNT(*) FROM postings").fetchone()[0] > 0 and
             con.execute("SELECT COUNT(*) FROM word_keys").fetchone()[0] > 0 and
@@ -399,13 +391,13 @@ def _make_tools_thread_safe(tools, word_db_path, cache_path):
         con.row_factory = sqlite3.Row
         setattr(tools, attr, con)
 
-def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge, ganjoor_status="ok", ganjoor_detail=""):
+def run(task, model_root, ganjoor_index, ganjoor_pack, word_db, cache, zstd_bridge, ganjoor_status="ok", ganjoor_detail=""):
     with _LOCK:
         return _run_locked(task, model_root, ganjoor_index, ganjoor_pack,
-                           dataset_path, word_db, cache, zstd_bridge,
+                           word_db, cache, zstd_bridge,
                            ganjoor_status, ganjoor_detail)
 
-def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge, ganjoor_status="ok", ganjoor_detail=""):
+def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, word_db, cache, zstd_bridge, ganjoor_status="ok", ganjoor_detail=""):
     global _BRAIN, _BRAIN_KEY
     sys.path.insert(0, model_root)
     # The bridge migrates an old index header itself from the same
@@ -418,14 +410,21 @@ def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, wor
         ganjoor_status, ganjoor_detail = status, detail
     elif not ganjoor_detail:
         ganjoor_detail = detail
+    # The word side is validated on every call: the whole downloaded
+    # word database or an explicit failure, never a partial dataset.
+    word_count, meaning_count = _validate_word_db(word_db)
     try:
         st = os.stat(ganjoor_index)
         fingerprint = (st.st_size, st.st_mtime_ns)
     except OSError:
         fingerprint = (0, 0)
-    key = (ganjoor_status, fingerprint, model_root)
+    try:
+        wst = os.stat(word_db)
+        word_fingerprint = (wst.st_size, wst.st_mtime_ns)
+    except OSError:
+        word_fingerprint = (0, 0)
+    key = (ganjoor_status, fingerprint, word_fingerprint, model_root)
     if _BRAIN is None or _BRAIN_KEY != key:
-        _build_word_db(dataset_path, word_db, model_root)
         _patch_zstd(zstd_bridge)
         _patch_tools()
         from dey_persian.souren_tools import GanjoorPack
@@ -439,4 +438,7 @@ def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, wor
     result = _BRAIN.run(task)
     result["ganjoor_status"] = ganjoor_status
     result["ganjoor_detail"] = ganjoor_detail
+    result["word_db_words"] = word_count
+    result["word_db_meanings"] = meaning_count
+    result["word_db_bytes"] = _WORD_DB_BYTES
     return json.dumps(result, ensure_ascii=False)

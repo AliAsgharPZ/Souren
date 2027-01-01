@@ -75,9 +75,12 @@ class DeyAndroidRuntimeTest {
             val installButton = waitForText("دانلود و نصب مدل", 30_000)
             assertNotNull("Dey model install button is missing", installButton)
             installButton!!.click()
+            // Installing Dey downloads the brain pack and the whole
+            // Souren word database (1,117,282 words, 137,626,228
+            // compressed bytes in three verified parts).
             assertNotNull(
-                "Dey brain pack v1.0.0 did not install through the Dey page",
-                waitForTextContains("مدل نصب شده", 6 * 60_000)
+                "Dey brain pack + full word database did not install through the Dey page",
+                waitForTextContains("مدل نصب شده", 12 * 60_000)
             )
             screenshot("04-dey-model-installed.png")
 
@@ -86,7 +89,7 @@ class DeyAndroidRuntimeTest {
                 expectedIntent = "meaning",
                 expectedSlot = "صنعت",
                 expectedTool = "souren_words.search_word",
-                expectedAnswer = "پیشه‌وری",
+                expectedAnswer = "116436",
                 screenshotName = "05-industry-answer.png"
             )
             askAndVerify(
@@ -94,7 +97,7 @@ class DeyAndroidRuntimeTest {
                 expectedIntent = "meaning",
                 expectedSlot = "علم",
                 expectedTool = "souren_words.search_word",
-                expectedAnswer = "دانش",
+                expectedAnswer = "123855",
                 screenshotName = "06-science-answer.png"
             )
             // A different intent that must read the downloaded Ganjoor
@@ -136,7 +139,7 @@ class DeyAndroidRuntimeTest {
                     expectedIntent = "meaning",
                     expectedSlot = "صنعت",
                     expectedTool = "souren_words.search_word",
-                    expectedAnswer = "پیشه‌وری",
+                    expectedAnswer = "116436",
                     screenshotName = "08-old-ganjoor-index-meaning.png",
                     occurrence = 2,
                     expectedGanjoorStatus = true
@@ -162,13 +165,21 @@ class DeyAndroidRuntimeTest {
             assertFalse("A Dey runtime error was logged", logs.contains("DEY_RUNTIME_FAILURE"))
             assertTrue("The model/database separation check was not logged", logs.contains("database_inside_pack=0"))
             assertTrue("Ganjoor data was not present in app storage", logs.contains("ganjoor_pack_bytes="))
-            assertTrue("The Souren word database was not created", logs.contains("word_db_bytes="))
+            assertTrue("The Souren word database was not created", logs.contains("word_db_bytes=768765952"))
+            assertTrue(
+                "Dey did not run over the whole downloaded word database",
+                logs.contains("WORD_DATABASE words=1117282 meanings=627234 bytes=768765952")
+            )
+            assertTrue(
+                "The real Souren word id for صنعت was not in the model answer",
+                logs.contains("آی‌دی واژه در دیتابیس سورن: 116436")
+            )
             assertTrue("The derived app search index was not built", logs.contains("search_cache_bytes="))
             val cacheBytes = Regex("search_cache_bytes=(\\d+)").findAll(logs)
                 .map { it.groupValues[1].toLong() }.maxOrNull() ?: Long.MAX_VALUE
             assertTrue(
                 "Dey built a huge search cache on device: $cacheBytes bytes",
-                cacheBytes < 10_000_000
+                cacheBytes < 120_000_000
             )
             evidenceDir.resolve("logcat-dey.txt").writeText(logs)
             evidenceDir.resolve("logcat-full.txt").writeText(allLogs)

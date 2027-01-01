@@ -26,8 +26,12 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import com.chaquo.python.Python
 import com.github.luben.zstd.Zstd
+import com.github.luben.zstd.ZstdInputStream
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.security.MessageDigest
 import org.json.JSONObject
 
 // Keep all Zstandard class resolution in the Android app class loader. Chaquopy's
@@ -55,7 +59,51 @@ open class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/dey")
             .setMethodCallHandler { call, result ->
-                if (call.method != "run") {
+                if (call.method == "decompressZstdFile") {
+                    // Stream-decompress a downloaded .zst file (the full
+                    // Souren word database) without ever holding the
+                    // archive or the decompressed SQLite file in memory.
+                    // The output is hashed while it is written so Dart can
+                    // verify size and SHA-256 before swapping it in.
+                    val input = call.argument<String>("input")
+                    val output = call.argument<String>("output")
+                    if (input.isNullOrBlank() || output.isNullOrBlank()) {
+                        result.error("DEY_INPUT", "Missing input/output", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            val digest = MessageDigest.getInstance("SHA-256")
+                            var bytes = 0L
+                            ZstdInputStream(FileInputStream(File(input))).use { stream ->
+                                FileOutputStream(File(output)).use { sink ->
+                                    val buffer = ByteArray(1024 * 1024)
+                                    while (true) {
+                                        val read = stream.read(buffer)
+                                        if (read < 0) break
+                                        if (read == 0) continue
+                                        sink.write(buffer, 0, read)
+                                        digest.update(buffer, 0, read)
+                                        bytes += read
+                                    }
+                                    sink.flush()
+                                }
+                            }
+                            val sha256 = digest.digest().joinToString("") {
+                                "%02x".format(it.toInt() and 0xff)
+                            }
+                            Log.i("SourenDey", "WORD_DATABASE_DECOMPRESSED bytes=$bytes sha256=$sha256")
+                            runOnUiThread {
+                                result.success(mapOf("bytes" to bytes, "sha256" to sha256))
+                            }
+                        } catch (error: Throwable) {
+                            Log.e("SourenDey", "WORD_DATABASE_DECOMPRESS_FAILURE", error)
+                            runOnUiThread {
+                                result.error("DEY_WORD_DB", error.message ?: "Word database decompression failed", null)
+                            }
+                        }
+                    }.start()
+                } else if (call.method != "run") {
                     result.notImplemented()
                 } else {
                     val task = call.argument<String>("task") ?: run {
@@ -72,10 +120,6 @@ open class MainActivity : FlutterActivity() {
                     }
                     val ganjoorPack = call.argument<String>("ganjoorPack") ?: run {
                         result.error("DEY_INPUT", "Missing ganjoorPack", null)
-                        return@setMethodCallHandler
-                    }
-                    val dataset = call.argument<String>("dataset") ?: run {
-                        result.error("DEY_INPUT", "Missing dataset", null)
                         return@setMethodCallHandler
                     }
                     val wordDb = call.argument<String>("wordDb") ?: run {
@@ -99,7 +143,7 @@ open class MainActivity : FlutterActivity() {
                             Log.i("SourenDey", "MODEL_PACK version=${modelManifest.optString("version")} database_inside_pack=$databaseInsidePack")
                             Log.i("SourenDey", "MODEL_RUNTIME=dey_bridge.run model_root=$modelRoot")
                             val output = Python.getInstance().getModule("dey_bridge").callAttr(
-                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache, DeyZstdBridge(), ganjoorStatus, ganjoorDetail
+                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, wordDb, cache, DeyZstdBridge(), ganjoorStatus, ganjoorDetail
                             ).toString()
                             val payload = JSONObject(output)
                             val modelIntent = payload.optString("intent", "")
@@ -111,6 +155,7 @@ open class MainActivity : FlutterActivity() {
                             val wordFile = File(wordDb)
                             val cacheFile = File(cache)
                             Log.i("SourenDey", "DATABASES ganjoor_index_bytes=${indexFile.length()} ganjoor_pack_bytes=${packFile.length()} word_db_bytes=${wordFile.length()} search_cache_bytes=${cacheFile.length()}")
+                            Log.i("SourenDey", "WORD_DATABASE words=${payload.optLong("word_db_words", -1)} meanings=${payload.optLong("word_db_meanings", -1)} bytes=${wordFile.length()}")
                             Log.i("SourenDey", "GANJOOR_STATUS=${payload.optString("ganjoor_status", ganjoorStatus)} detail=${payload.optString("ganjoor_detail", ganjoorDetail)}")
                             Log.i("SourenDey", "MODEL_EXECUTED task=$task intent=$modelIntent slot=$modelSlot")
                             Log.i("SourenDey", "TOOLS_CALLED=$toolCalls")

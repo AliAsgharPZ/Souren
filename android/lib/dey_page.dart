@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/dey_installer.dart';
 import 'data/dey_runtime.dart';
+import 'data/word_pack.dart';
 
 class DeyPage extends StatefulWidget {
   const DeyPage({super.key});
@@ -16,7 +17,7 @@ class _DeyPageState extends State<DeyPage> {
   bool _installed = false;
   bool _busy = false;
   int _received = 0;
-  int _total = DeyInstaller.expectedBytes;
+  int _total = DeyInstaller.expectedBytes + WordPack.compressedBytes;
   String? _error;
   String? _answer;
   String? _plan;
@@ -35,22 +36,36 @@ class _DeyPageState extends State<DeyPage> {
   }
 
   Future<void> _refresh() async {
-    final value = await DeyInstaller.isInstalled();
+    final value =
+        await DeyInstaller.isInstalled() && await WordPack.isInstalled();
     if (mounted) setState(() => _installed = value);
   }
 
   Future<void> _install() async {
+    const total = DeyInstaller.expectedBytes + WordPack.compressedBytes;
     setState(() {
       _busy = true;
       _error = null;
       _received = 0;
-      _total = DeyInstaller.expectedBytes;
+      _total = total;
     });
     try {
-      await DeyInstaller.downloadAndInstall(onProgress: (received, total) {
+      // The brain pack contains no database; Dey answers only from the
+      // app's own databases, so installing Dey also downloads the whole
+      // Souren word database (1,117,282 words). The Ganjoor pack is
+      // downloaded separately from settings / on first use.
+      await DeyInstaller.downloadAndInstall(onProgress: (received, _) {
         if (mounted) {
           setState(() {
             _received = received;
+            _total = total;
+          });
+        }
+      });
+      await WordPack.downloadAndInstall(onProgress: (received, _) {
+        if (mounted) {
+          setState(() {
+            _received = DeyInstaller.expectedBytes + received;
             _total = total;
           });
         }
@@ -125,7 +140,7 @@ class _DeyPageState extends State<DeyPage> {
             ),
             const SizedBox(height: 20),
             Text(
-              'آماده‌سازی اولیهٔ دِی ممکن است کمی طول بکشد؛ شاخص سبک آن حدود ۱۰۰ کیلوبایت است و دیتابیس جداگانه‌ای داخل مدل نیست.',
+              'آماده‌سازی اولیهٔ دِی ممکن است کمی طول بکشد؛ داخل مدل دیتابیس جداگانه‌ای نیست و پاسخ‌ها از دیتابیس کامل لغت و گنجور خود سورن خوانده می‌شود.',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -139,7 +154,8 @@ class _DeyPageState extends State<DeyPage> {
                     Expanded(child: Text(_installed ? 'مدل نصب شده · نسخهٔ ۱.۰.۰' : 'مدل هنوز نصب نشده')),
                   ]),
                   const SizedBox(height: 10),
-                  const Text('حجم دانلود: ۶٬۵۹۰٬۳۱۹ بایت'),
+                  const Text(
+                      'حجم دانلود: مدل ۶٬۵۹۰٬۳۱۹ بایت + دیتابیس کامل لغت ۱۳۷٬۶۲۶٬۲۲۸ بایت (۱٬۱۱۷٬۲۸۲ واژه)'),
                   if (_busy && _total > 0) ...[
                     const SizedBox(height: 12),
                     LinearProgressIndicator(value: progress),
