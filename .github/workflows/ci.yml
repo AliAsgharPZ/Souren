@@ -35,6 +35,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Python image dependency for SVG verification
+        run: python -m pip install Pillow
       - name: Dataset integrity, 1-100 difficulty and content-scaled Ario curriculum
         shell: bash
         run: |
@@ -51,13 +56,64 @@ jobs:
         run: flutter pub get
       - name: Verify Souren package version
         run: |
-          grep -F 'version: 0.4.7+36' pubspec.yaml
+          grep -F 'version: 0.4.7+38' pubspec.yaml
       - name: Account and session security regression tests
         run: |
           python3 -m py_compile tools/generate_admin_credentials.py
           python3 -m unittest discover -s tools -p 'test_auth_security.py'
       - name: Ario portal navigation and daily learning regression tests
         run: python3 -m unittest discover -s tools -p 'test_ario_portal.py'
+      - name: Inspect installed Dey Ganjoor index contract
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 "https://github.com/AliAsgharPZ/Souren/releases/download/dey-brain-v1.0.0/dey-brain-souren-1.0.0.zip" --output /tmp/dey-brain.zip
+          echo "DEY_ZIP_BYTES=$(stat -c%s /tmp/dey-brain.zip)"
+          echo "DEY_ZIP_SHA256=$(sha256sum /tmp/dey-brain.zip | cut -d' ' -f1)"
+          mkdir -p /tmp/dey-pack
+          unzip -q /tmp/dey-brain.zip -d /tmp/dey-pack
+          SOURCE=$(find /tmp/dey-pack -type f -name souren_tools.py -print -quit)
+          test -n "$SOURCE"
+          echo "DEY_GANJOOR_TOOLS=$SOURCE"
+          grep -n -A115 -B8 'class GanjoorPack' "$SOURCE" | head -145
+          grep -n -A100 -B8 'unsupported Ganjoor pack index' "$SOURCE" || true
+      - name: Dey runtime regression using downloaded Ganjoor format 1 schema v4 and full word database
+        run: |
+          set -euo pipefail
+          python3 -m pip install numpy
+          BASE=https://github.com/AliAsgharPZ/Souren/releases/download/ganjoor-pack-latest
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/souren-ganjoor-index.json.zst" --output /tmp/souren-ganjoor-index.json.zst
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/souren-ganjoor-pack.bin" --output /tmp/souren-ganjoor-pack.bin
+          zstd -d -q -c /tmp/souren-ganjoor-index.json.zst > /tmp/souren-ganjoor-index.json
+          # The whole downloaded Souren word database, from the same
+          # pinned snapshot and three SHA-256-verified parts the app
+          # itself downloads (lib/data/word_pack.dart).
+          WORD_BASE=https://raw.githubusercontent.com/AliAsgharPZ/Souren/87905642e5f4de61748d2dd15e2b19934d22a82e/data/word-db
+          for PART in 00 01 02; do
+            curl --fail --location --retry 3 --retry-delay 2 "$WORD_BASE/souren-merged.sqlite.zst.part-$PART" --output "/tmp/souren-merged.sqlite.zst.part-$PART"
+          done
+          echo "3bbe3e280208741cc822f1ba06db1f606b28868d653bb2b859621f03afdff486  /tmp/souren-merged.sqlite.zst.part-00" | sha256sum -c -
+          echo "270638188ca1893ec994c2d544b5f58274f8c1de9847cfa75b81e7a51b69784c  /tmp/souren-merged.sqlite.zst.part-01" | sha256sum -c -
+          echo "4b0a5cbc69bd24ce125fa0e9391168bb2e70fe9f39b0a9d65b72f598c28aaa87  /tmp/souren-merged.sqlite.zst.part-02" | sha256sum -c -
+          cat /tmp/souren-merged.sqlite.zst.part-00 /tmp/souren-merged.sqlite.zst.part-01 /tmp/souren-merged.sqlite.zst.part-02 > /tmp/souren-merged.sqlite.zst
+          echo "WORD_ZST_BYTES=$(stat -c%s /tmp/souren-merged.sqlite.zst)"
+          echo "f77fb8000bb59684c8b565833ee801c729a4c618d76bd6dc46bd3683f969c6a5  /tmp/souren-merged.sqlite.zst" | sha256sum -c -
+          zstd -d -q -f /tmp/souren-merged.sqlite.zst -o /tmp/souren-words-full.sqlite
+          echo "WORD_DB_BYTES=$(stat -c%s /tmp/souren-words-full.sqlite)"
+          echo "65f718eb96633378263ee729acc00d8e1916fa029d8b5109e1f22ea85c41aeac  /tmp/souren-words-full.sqlite" | sha256sum -c -
+          python3 tools/test_dey_ganjoor_runtime.py --model-root /tmp/dey-pack/dey_brain_pack --index /tmp/souren-ganjoor-index.json --pack /tmp/souren-ganjoor-pack.bin --word-db /tmp/souren-words-full.sqlite --bridge android/app/src/main/python/dey_bridge.py
+          ! grep -Fq 'DeyRuntime.fallbackLookup' lib/dey_page.dart
+          ! grep -Fq 'fallbackLookup' lib/data/dey_runtime.dart
+          ! grep -Fq 'if (!await indexFile.exists())' lib/data/dey_runtime.dart
+          ! grep -Fq 'assets/db/dataset.json' lib/data/dey_runtime.dart
+          ! grep -Fq '_build_word_db' android/app/src/main/python/dey_bridge.py
+          grep -Fq 'WordPack.downloadAndInstall' lib/data/dey_runtime.dart
+          grep -Fq '1117282' lib/data/word_pack.dart
+      - name: Compile embedded Dey Python bridge
+        run: |
+          python3 -m py_compile android/app/src/main/python/dey_bridge.py
+          ! grep -q 'jclass("com.github.luben.zstd.Zstd")' android/app/src/main/python/dey_bridge.py
+          grep -Fq 'DeyZstdBridge()' android/app/src/main/kotlin/ir/souren/souren/MainActivity.kt
+          grep -Fq 'zstd_bridge.decompress(comp, int(chunk["raw_length"]))' android/app/src/main/python/dey_bridge.py
       - name: Analyze
         run: flutter analyze
       - name: Dart tests (corrector engine + widgets)
@@ -70,7 +126,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && { [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/tags/v0.4.7.12" ]; }; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && { [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/tags/v0.4.7.14" ]; }; then
             test -n "$KS_B64" && test -n "$KS_PW" && test -n "$KEY_PW" && test -n "$KEY_ALIAS"
           fi
           if [ -n "$KS_B64" ] && [ -n "$KS_PW" ] && [ -n "$KEY_PW" ] && [ -n "$KEY_ALIAS" ]; then
@@ -111,18 +167,61 @@ jobs:
       - name: Build release APK
         run: |
           set -euo pipefail
-          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 --build-name=0.4.7.12 --build-number=36
+          flutter build apk --release --target-platform android-arm64,android-x64 --build-name=0.4.7.14 --build-number=38
           APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
+          echo "APK_BYTES=$(stat -c%s "$APK")"
+          sha256sum "$APK"
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" > /tmp/souren-apksigner.txt
           grep -q "Signer" /tmp/souren-apksigner.txt
-          "$ANDROID_HOME/build-tools/$BT/aapt" dump badging "$APK" | grep -F "package: name='ir.souren.souren' versionCode='36' versionName='0.4.7.12'"
-          for ABI in armeabi-v7a arm64-v8a x86_64; do unzip -l "$APK" | grep -q "lib/$ABI/"; done
-          cp "$APK" Souren-v0.4.7.12.apk
+          "$ANDROID_HOME/build-tools/$BT/aapt" dump badging "$APK" | grep -F "package: name='ir.souren.souren' versionCode='38' versionName='0.4.7.14'"
+          cp "$APK" Souren-v0.4.7.14.apk
+      - name: Inspect resolved zstd Android AAR and APK DEX
+        run: |
+          set -euo pipefail
+          AAR=$(find "$HOME/.gradle/caches/modules-2/files-2.1/com.github.luben/zstd-jni/1.5.7-9" -type f -name '*.aar' -print -quit)
+          test -n "$AAR"
+          echo "ZSTD_AAR=$AAR"
+          unzip -l "$AAR" | grep -E 'classes.jar|jni/.*/libzstd-jni'
+          unzip -p "$AAR" classes.jar > /tmp/zstd-classes.jar
+          echo "ZSTD_AAR_CLASS_ENTRIES:"
+          jar tf /tmp/zstd-classes.jar | grep -E '(^|/)zstd/.*Zstd|com/github/luben/zstd' | head -80 || true
+          APK=Souren-v0.4.7.14.apk
+          DEX_LIST=$(unzip -Z1 "$APK" | grep -E 'classes([0-9]+)?[.]dex')
+          echo "APK_DEX_FILES=$DEX_LIST"
+          while IFS= read -r DEX; do
+            echo "DEX=$DEX"
+            unzip -p "$APK" "$DEX" | strings | grep -i -E 'zstd|luben' | head -80 || true
+          done <<< "$DEX_LIST"
+          echo "ZSTD_NATIVE_LIB_PATHS:"
+          unzip -Z1 "$APK" | grep -E '^lib/(arm64-v8a|x86_64)/libzstd-jni' || true
+      - name: Upload APK for zstd inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souren-v0.4.7.14-Universal-APK
+          path: android/Souren-v0.4.7.14.apk
+          if-no-files-found: error
+      - name: Verify Zstd Java class and native libraries in APK
+        run: |
+          set -euo pipefail
+          APK=Souren-v0.4.7.14.apk
+          for ABI in arm64-v8a x86_64; do
+            LIB="lib/$ABI/libzstd-jni-1.5.7-9.so"
+            unzip -l "$APK" | grep -Fq "$LIB"
+            echo "ZSTD_NATIVE_LIB=$LIB"
+          done
+          DEX_LIST=$(unzip -Z1 "$APK" | grep -E 'classes([0-9]+)?[.]dex')
+          test -n "$DEX_LIST"
+          if ! while IFS= read -r DEX; do unzip -p "$APK" "$DEX"; done <<< "$DEX_LIST" | strings | grep -Fq 'Lcom/github/luben/zstd/Zstd;'; then
+            echo "Zstd class is missing from APK DEX files" >&2
+            exit 1
+          fi
+          echo "ZSTD_CLASS=Lcom/github/luben/zstd/Zstd;"
       - name: Kotlin unit tests (IME corrector)
         working-directory: android/android
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testReleaseUnitTest --stacktrace
       - name: Verify live Worker OTP and password-reset routes
         run: |
           set -euo pipefail
@@ -157,22 +256,51 @@ jobs:
           probe /api/auth/request-otp '{"email":"probe@example.invalid","purpose":"invalid"}' otp-purpose
           probe /api/auth/login '{}' login
           probe /api/auth/reset-password '{}' reset
-      - name: Upload APK
+
+      - name: Build Dey Android instrumentation APK
+        working-directory: android/android
+        run: ./gradlew :app:assembleReleaseAndroidTest --stacktrace --no-watch-fs
+
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+
+      - name: Install, launch and execute Dey on a real Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -cores 2 -partition-size 8192
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          working-directory: android/android
+          script: |
+            bash ../tools/run_dey_android_test.sh
+      - name: Upload Android emulator proof (screenshots and runtime logs)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Souren-v0.4.7.12-Universal-APK
-          path: android/Souren-v0.4.7.12.apk
+          name: Dey-Android-Emulator-Evidence
+          path: android/dey-android-evidence/
+          if-no-files-found: warn
       - name: Publish versioned Android release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v0.4.7.12 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload v0.4.7.12 Souren-v0.4.7.12.apk \
+          if gh release view v0.4.7.14 --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload v0.4.7.14 Souren-v0.4.7.14.apk \
               --clobber --repo "${GITHUB_REPOSITORY}"
           else
-            gh release create v0.4.7.12 Souren-v0.4.7.12.apk \
-              --title "Souren v0.4.7.12" \
+            gh release create v0.4.7.14 Souren-v0.4.7.14.apk \
+              --title "Souren v0.4.7.14" \
               --notes "Souren Android update with the latest Ganjoor schema-v4 offline corpus, literary annotations, people, places, and historical context." \
               --target "${GITHUB_SHA}" --repo "${GITHUB_REPOSITORY}"
           fi

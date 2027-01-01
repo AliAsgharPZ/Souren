@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import android.util.Log
 import android.view.inputmethod.InputMethodManager
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -23,7 +24,25 @@ import javax.crypto.spec.GCMParameterSpec
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import com.chaquo.python.Python
+import com.github.luben.zstd.Zstd
+import com.github.luben.zstd.ZstdInputStream
+import com.chaquo.python.android.AndroidPlatform
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.security.MessageDigest
+import org.json.JSONObject
+
+// Keep all Zstandard class resolution in the Android app class loader. Chaquopy's
+// Python-side jclass lookup can fail to resolve app DEX classes on some devices even
+// when those classes and JNI libraries are packaged correctly.
+class DeyZstdBridge {
+    fun decompress(data: ByteArray, rawLength: Long): ByteArray {
+        require(rawLength in 0..Int.MAX_VALUE.toLong()) { "Invalid Zstandard output length" }
+        return Zstd.decompress(data, rawLength.toInt())
+    }
+}
 
 open class MainActivity : FlutterActivity() {
     private var pendingPick: MethodChannel.Result? = null
@@ -31,6 +50,126 @@ open class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Exercise the actual JNI API from app bytecode. A class-literal/name check alone
+        // can be optimized without retaining the implementation needed by Chaquopy's
+        // reflective jclass() lookup in dey_bridge.py.
+        val zstdProbe = Zstd.compress(byteArrayOf())
+        check(Zstd.decompress(zstdProbe, 0).isEmpty()) {
+            "Zstandard JNI runtime is unavailable"
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/dey")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "decompressZstdFile") {
+                    // Stream-decompress a downloaded .zst file (the full
+                    // Souren word database) without ever holding the
+                    // archive or the decompressed SQLite file in memory.
+                    // The output is hashed while it is written so Dart can
+                    // verify size and SHA-256 before swapping it in.
+                    val input = call.argument<String>("input")
+                    val output = call.argument<String>("output")
+                    if (input.isNullOrBlank() || output.isNullOrBlank()) {
+                        result.error("DEY_INPUT", "Missing input/output", null)
+                        return@setMethodCallHandler
+                    }
+                    Thread {
+                        try {
+                            val digest = MessageDigest.getInstance("SHA-256")
+                            var bytes = 0L
+                            ZstdInputStream(FileInputStream(File(input))).use { stream ->
+                                FileOutputStream(File(output)).use { sink ->
+                                    val buffer = ByteArray(1024 * 1024)
+                                    while (true) {
+                                        val read = stream.read(buffer)
+                                        if (read < 0) break
+                                        if (read == 0) continue
+                                        sink.write(buffer, 0, read)
+                                        digest.update(buffer, 0, read)
+                                        bytes += read
+                                    }
+                                    sink.flush()
+                                }
+                            }
+                            val sha256 = digest.digest().joinToString("") {
+                                "%02x".format(it.toInt() and 0xff)
+                            }
+                            Log.i("SourenDey", "WORD_DATABASE_DECOMPRESSED bytes=$bytes sha256=$sha256")
+                            runOnUiThread {
+                                result.success(mapOf("bytes" to bytes, "sha256" to sha256))
+                            }
+                        } catch (error: Throwable) {
+                            Log.e("SourenDey", "WORD_DATABASE_DECOMPRESS_FAILURE", error)
+                            runOnUiThread {
+                                result.error("DEY_WORD_DB", error.message ?: "Word database decompression failed", null)
+                            }
+                        }
+                    }.start()
+                } else if (call.method != "run") {
+                    result.notImplemented()
+                } else {
+                    val task = call.argument<String>("task") ?: run {
+                        result.error("DEY_INPUT", "Missing task", null)
+                        return@setMethodCallHandler
+                    }
+                    val modelRoot = call.argument<String>("modelRoot") ?: run {
+                        result.error("DEY_INPUT", "Missing modelRoot", null)
+                        return@setMethodCallHandler
+                    }
+                    val ganjoorIndex = call.argument<String>("ganjoorIndex") ?: run {
+                        result.error("DEY_INPUT", "Missing ganjoorIndex", null)
+                        return@setMethodCallHandler
+                    }
+                    val ganjoorPack = call.argument<String>("ganjoorPack") ?: run {
+                        result.error("DEY_INPUT", "Missing ganjoorPack", null)
+                        return@setMethodCallHandler
+                    }
+                    val wordDb = call.argument<String>("wordDb") ?: run {
+                        result.error("DEY_INPUT", "Missing wordDb", null)
+                        return@setMethodCallHandler
+                    }
+                    val cache = call.argument<String>("cache") ?: run {
+                        result.error("DEY_INPUT", "Missing cache", null)
+                        return@setMethodCallHandler
+                    }
+                    val ganjoorStatus = call.argument<String>("ganjoorStatus") ?: "ok"
+                    val ganjoorDetail = call.argument<String>("ganjoorDetail") ?: ""
+                    Thread {
+                        try {
+                            if (!Python.isStarted()) Python.start(AndroidPlatform(this))
+                            val modelManifestFile = File(modelRoot, "manifest.json")
+                            check(modelManifestFile.isFile) { "Dey model manifest is missing" }
+                            val modelManifest = JSONObject(modelManifestFile.readText())
+                            val databaseInsidePack = modelManifest.optInt("database_inside_pack", -1)
+                            check(databaseInsidePack == 0) { "Dey model pack must not contain a database" }
+                            Log.i("SourenDey", "MODEL_PACK version=${modelManifest.optString("version")} database_inside_pack=$databaseInsidePack")
+                            Log.i("SourenDey", "MODEL_RUNTIME=dey_bridge.run model_root=$modelRoot")
+                            val output = Python.getInstance().getModule("dey_bridge").callAttr(
+                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, wordDb, cache, DeyZstdBridge(), ganjoorStatus, ganjoorDetail
+                            ).toString()
+                            val payload = JSONObject(output)
+                            val modelIntent = payload.optString("intent", "")
+                            val modelSlot = payload.optString("slot", "")
+                            val toolCalls = payload.optJSONArray("tool_calls")?.toString() ?: "[]"
+                            val answer = payload.optString("answer", "")
+                            val indexFile = File(ganjoorIndex)
+                            val packFile = File(ganjoorPack)
+                            val wordFile = File(wordDb)
+                            val cacheFile = File(cache)
+                            Log.i("SourenDey", "DATABASES ganjoor_index_bytes=${indexFile.length()} ganjoor_pack_bytes=${packFile.length()} word_db_bytes=${wordFile.length()} search_cache_bytes=${cacheFile.length()}")
+                            Log.i("SourenDey", "WORD_DATABASE words=${payload.optLong("word_db_words", -1)} meanings=${payload.optLong("word_db_meanings", -1)} bytes=${wordFile.length()}")
+                            Log.i("SourenDey", "GANJOOR_STATUS=${payload.optString("ganjoor_status", ganjoorStatus)} detail=${payload.optString("ganjoor_detail", ganjoorDetail)}")
+                            Log.i("SourenDey", "MODEL_EXECUTED task=$task intent=$modelIntent slot=$modelSlot")
+                            Log.i("SourenDey", "TOOLS_CALLED=$toolCalls")
+                            Log.i("SourenDey", "MODEL_ANSWER=$answer")
+                            runOnUiThread { result.success(output) }
+                        } catch (error: Throwable) {
+                            Log.e("SourenDey", "DEY_RUNTIME_FAILURE task=$task", error)
+                            runOnUiThread {
+                                result.error("DEY_RUNTIME", error.message ?: "Dey Python runtime failed", null)
+                            }
+                        }
+                    }.start()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "souren/files")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

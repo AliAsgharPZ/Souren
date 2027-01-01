@@ -24,6 +24,7 @@ import 'data/ganjoor_pack.dart';
 import 'data/ganjoor_metadata.dart';
 import 'data/persian_roots.dart';
 import 'data/widget_snapshot.dart';
+import 'dey_page.dart';
 import 'engine/corrector.dart';
 
 /// App palette — pal.bg light theme, warm dark theme. `pal` is set from
@@ -1492,7 +1493,13 @@ String faNum(Object n) {
   }).join();
 }
 
-void main() => runApp(const SourenApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Keep the semantics tree on so accessibility services (and the Android
+  // emulator proof test) can see the real UI text.
+  SemanticsBinding.instance.ensureSemantics();
+  runApp(const SourenApp());
+}
 
 /// Independent Ario application entrypoint. Android launches this in a
 /// dedicated FlutterActivity/FlutterEngine and task, not inside Souren.
@@ -2785,6 +2792,37 @@ class _ShellState extends State<Shell> {
               ),
               child: pages[tab],
             ),
+            if (!_searchFocused && MediaQuery.of(context).viewInsets.bottom == 0)
+              Positioned(
+                right: 16,
+                bottom: 92,
+                child: SafeArea(
+                  child: Material(
+                    color: pal.cardC,
+                    elevation: 5,
+                    shape: const StadiumBorder(),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DeyPage(),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.psychology_alt_rounded, color: pal.sel, size: 20),
+                            const SizedBox(width: 7),
+                            Text('دی', style: TextStyle(color: pal.ink, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -2847,71 +2885,82 @@ class _ShellState extends State<Shell> {
             (Symbols.settings_rounded, 'پیکربندی'),
           ];
 
-    Widget navItem(int i) => GestureDetector(
-      key: _tabKeys[i],
-      behavior: HitTestBehavior.opaque,
+    // Inactive tabs render only an icon, so expose every tab label as
+    // semantics; otherwise screen readers (and UI automation) cannot
+    // identify or activate an inactive tab such as settings.
+    Widget navItem(int i) => Semantics(
+      label: items[i].$2,
+      button: true,
+      selected: tab == i,
       onTap: () => _go(i),
-      child: AnimatedContainer(
-        duration: Motion.base,
-        curve: Motion.curve,
-        padding: EdgeInsets.symmetric(
-          horizontal: tab == i ? 17 : 12,
-          vertical: 14,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(capR(45)),
-        ),
-        child: AnimatedSize(
-          duration: Motion.base,
-          curve: Motion.curve,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSwitcher(
-                duration: Motion.fast,
-                switchInCurve: Motion.curve,
-                switchOutCurve: Motion.curve,
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.8, end: 1).animate(anim),
-                    child: child,
-                  ),
-                ),
-                child: Icon(
-                  key: ValueKey<bool>(tab == i),
-                  items[i].$1,
-                  size: 23,
-                  fill: tab == i ? 1 : 0,
-                  weight: tab == i ? 600 : 400,
-                  color: tab == i
-                      ? pal.bg
-                      : pal.ink.withValues(alpha: .72),
-                ),
-              ),
-              if (tab == i)
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: Motion.base,
-                  curve: Motion.curve,
-                  builder: (_, v, c) => Opacity(opacity: v, child: c),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(width: 7),
-                      Text(
-                        items[i].$2,
-                        style: TextStyle(
-                          color: pal.bg,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14.5,
-                        ),
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          key: _tabKeys[i],
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _go(i),
+          child: AnimatedContainer(
+            duration: Motion.base,
+            curve: Motion.curve,
+            padding: EdgeInsets.symmetric(
+              horizontal: tab == i ? 17 : 12,
+              vertical: 14,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(capR(45)),
+            ),
+            child: AnimatedSize(
+              duration: Motion.base,
+              curve: Motion.curve,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: Motion.fast,
+                    switchInCurve: Motion.curve,
+                    switchOutCurve: Motion.curve,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.8, end: 1).animate(anim),
+                        child: child,
                       ),
-                    ],
+                    ),
+                    child: Icon(
+                      key: ValueKey<bool>(tab == i),
+                      items[i].$1,
+                      size: 23,
+                      fill: tab == i ? 1 : 0,
+                      weight: tab == i ? 600 : 400,
+                      color: tab == i
+                          ? pal.bg
+                          : pal.ink.withValues(alpha: .72),
+                    ),
                   ),
-                ),
-            ],
+                  if (tab == i)
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: Motion.base,
+                      curve: Motion.curve,
+                      builder: (_, v, c) => Opacity(opacity: v, child: c),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(width: 7),
+                          Text(
+                            items[i].$2,
+                            style: TextStyle(
+                              color: pal.bg,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
