@@ -57,7 +57,9 @@ adb pull "/sdcard/Android/data/$APP_ID/files/dey-android-evidence" "$EVIDENCE/ru
 adb logcat -d -v time -s SourenDey > "$EVIDENCE/logcat-dey-adb.txt" || true
 adb logcat -d -v time > "$EVIDENCE/logcat-full-adb.txt" || true
 
-if grep -Eq 'FAILURES|INSTRUMENTATION_CODE: -1|INSTRUMENTATION_FAILED' "$EVIDENCE/instrumentation-run.txt"; then
+# INSTRUMENTATION_CODE: -1 is Activity.RESULT_OK from am instrument,
+# not a failure; run 891 reported OK (1 test) with code -1.
+if grep -Eq 'FAILURES|INSTRUMENTATION_FAILED' "$EVIDENCE/instrumentation-run.txt"; then
   echo "Android instrumentation reported test failures." >&2
   TEST_RC=1
 fi
@@ -78,6 +80,7 @@ if [[ "$TEST_RC" != "0" ]]; then
   echo "::error::DEY_INSTRUMENTATION_TAIL $(tail -c 1200 "$EVIDENCE/instrumentation-run.txt" | tr '\n' '|' | tr -d '\r')"
   echo "::error::DEY_LOGCAT_TAIL $(tail -c 1200 "$EVIDENCE/logcat-dey-adb.txt" | tr '\n' '|' | tr -d '\r')"
   echo "::error::DEY_FAILURE_HEAD $(grep -A 12 'DEY_RUNTIME_FAILURE' "$EVIDENCE/logcat-dey-adb.txt" | head -c 1200 | tr '\n' '|' | tr -d '\r')"
+  echo "::error::DEY_PLATFORM_HEAD $(grep -m 3 -B 2 -A 2 'PlatformException' "$EVIDENCE/logcat-full-adb.txt" | head -c 1200 | tr '\n' '|' | tr -d '\r')"
   echo "::error::DEY_FATAL_TAIL $(grep -E 'FATAL EXCEPTION|AndroidRuntime|ir.souren|Flutter' "$EVIDENCE/logcat-full-adb.txt" | tail -c 1200 | tr '\n' '|' | tr -d '\r')"
   echo "::error::DEY_HIERARCHY_TAIL $(tail -c 1200 "$EVIDENCE/runtime/dey-android-evidence/window-hierarchy-finally.xml" 2>/dev/null | tr '\n' '|' | tr -d '\r')"
 fi
