@@ -34,7 +34,19 @@ class GanjoorPack {
       throw const FormatException('Ganjoor index decompression failed');
     }
     final index = jsonDecode(utf8.decode(decoded)) as Map<String, dynamic>;
-    if (index['format'] != 1) return null;
+    // An index left by an older app version (pre format 1 / schema v4)
+    // is not an installed pack: report it as absent so the settings UI
+    // offers a fresh download instead of treating it as usable.
+    if (index['format'] != 1 ||
+        index['schema_version'] is! num ||
+        (index['schema_version'] as num).toInt() < 4 ||
+        index['pack_bytes'] is! num ||
+        index['files'] is! Map ||
+        (index['files'] as Map).isEmpty ||
+        index['chunks'] is! List ||
+        (index['chunks'] as List).isEmpty) {
+      return null;
+    }
     _index = index;
     return index;
   }

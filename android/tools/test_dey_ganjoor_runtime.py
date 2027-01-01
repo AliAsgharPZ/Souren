@@ -98,6 +98,7 @@ def main() -> None:
 
     bridge = load_bridge(args.bridge)
     bridge._BRAIN = None
+    bridge._BRAIN_KEY = None
     bridge._build_word_db(str(args.dataset), str(word_db), str(args.model_root))
     build_ready_cache(cache, word_db, args.model_root)
 
@@ -137,6 +138,7 @@ def main() -> None:
                 capture_output=True, check=True).stdout
 
     bridge._BRAIN = None
+    bridge._BRAIN_KEY = None
     cache.unlink(missing_ok=True)
     encoded = bridge.run(
         "شعری از حافظ بخوان",
@@ -162,6 +164,48 @@ def main() -> None:
     print(f"DEY_POEM_INTENT={poem['intent']}")
     print(f"DEY_POEM_TOOL_CALLS={json.dumps(poem_calls, ensure_ascii=False)}")
     print(f"DEY_POEM_ANSWER={poem_answer[:400]}")
+
+
+    # Third phase: old/incompatible Ganjoor index fixture (pre format 1 /
+    # schema v4, as left on a phone by an older app version). The query
+    # must not die: the brain still executes, the meaning answer comes
+    # from the Souren word database, and the Ganjoor status is stated
+    # explicitly in the answer (no hidden fallback).
+    old_index = tmp / "old-ganjoor-index.json"
+    old_index.write_text(json.dumps({
+        "format": 0, "schema_version": 3, "pack_bytes": 123,
+        "files": {}, "chunks": [],
+    }), encoding="utf-8")
+    old_pack = tmp / "old-ganjoor-pack.bin"
+    old_pack.write_bytes(b"x" * 123)
+    bridge._BRAIN = None
+    bridge._BRAIN_KEY = None
+    encoded = bridge.run(
+        "معنی صنعت چیست؟",
+        str(args.model_root),
+        str(old_index),
+        str(old_pack),
+        str(args.dataset),
+        str(word_db),
+        str(cache),
+        NoChunkAccessExpected(),
+        "incompatible",
+        "شاخص قدیمی format 0 و schema v3؛ تازه‌سازی خودکار ناموفق بود: fixture",
+    )
+    old = json.loads(encoded)
+    assert old.get("intent") == "meaning", old
+    assert old.get("slot") == "صنعت", old.get("slot")
+    old_calls = old.get("tool_calls") or []
+    assert any("souren_words.search_word" in str(c) for c in old_calls), old_calls
+    old_answer = str(old.get("answer") or "")
+    assert "پیشه‌وری" in old_answer, old_answer
+    assert old.get("ganjoor_status") == "incompatible", old
+    assert "وضعیت گنجور: ناسازگار" in old_answer, old_answer
+    assert "فقط از دیتابیس کلمات سورن" in old_answer, old_answer
+    print("GANJOOR_OLD_INDEX_REGRESSION=PASS")
+    print("GANJOOR_STATUS=incompatible")
+    print(f"MODEL_EXECUTED task=معنی صنعت چیست؟ intent={old['intent']} slot={old['slot']}")
+    print(f"MODEL_ANSWER={old_answer}")
 
     print("DEY_GANJOOR_REGRESSION=PASS")
     print(f"GANJOOR_INDEX_FORMAT={index['format']}")

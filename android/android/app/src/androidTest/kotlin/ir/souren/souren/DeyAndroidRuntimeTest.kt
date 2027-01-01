@@ -16,6 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
+import android.util.Base64
 
 @RunWith(AndroidJUnit4::class)
 class DeyAndroidRuntimeTest {
@@ -107,6 +108,36 @@ class DeyAndroidRuntimeTest {
                 screenshotName = "07-hafez-poem-answer.png"
             )
 
+            // Old/incompatible Ganjoor index regression: replace the
+            // installed index with a pre-format-1/schema-v3 fixture, cut
+            // the network so auto-refresh cannot silently fix it, and ask
+            // the meaning question again. The query must not die: either
+            // the pack is auto-refreshed, or Dey answers from the word
+            // database with the Ganjoor status stated explicitly.
+            val oldIndexZst = Base64.decode(
+                "KLUv/QRYOQIAeyJmb3JtYXQiOjAsInNjaGVtYV92ZXJzaW9uIjozLCJwYWNrX2J5dGVzIjoxMjMsImZpbGVzIjp7fSwiY2h1bmtzIjpbXX05QZZG",
+                Base64.DEFAULT
+            )
+            File(context.filesDir, "souren-ganjoor-index.json.zst")
+                .writeBytes(oldIndexZst)
+            try {
+                device.executeShellCommand("svc wifi disable")
+                device.executeShellCommand("svc data disable")
+                askAndVerify(
+                    query = "معنی صنعت چیست؟",
+                    expectedIntent = "meaning",
+                    expectedSlot = "صنعت",
+                    expectedTool = "souren_words.search_word",
+                    expectedAnswer = "پیشه‌وری",
+                    screenshotName = "08-old-ganjoor-index-answer.png",
+                    occurrence = 2,
+                    expectedGanjoorStatus = true
+                )
+            } finally {
+                device.executeShellCommand("svc wifi enable")
+                device.executeShellCommand("svc data enable")
+            }
+
             val logs = device.executeShellCommand("logcat -d -v time -s SourenDey")
             val allLogs = device.executeShellCommand("logcat -d -v time")
             assertFalse("A PlatformException appeared in Android logcat", allLogs.contains("PlatformException"))
@@ -141,7 +172,7 @@ class DeyAndroidRuntimeTest {
         }
     }
 
-    private fun askAndVerify(query: String, expectedIntent: String, expectedSlot: String, expectedTool: String, expectedAnswer: String, screenshotName: String) {
+    private fun askAndVerify(query: String, expectedIntent: String, expectedSlot: String, expectedTool: String, expectedAnswer: String, screenshotName: String, occurrence: Int = 1, expectedGanjoorStatus: Boolean = false) {
         // A previous answer leaves the list scrolled to the bottom; return
         // to the top so the query field is on screen again.
         repeat(3) { swipe(down = true) }
@@ -155,13 +186,24 @@ class DeyAndroidRuntimeTest {
         var logs = ""
         while (SystemClock.elapsedRealtime() < deadline) {
             logs = device.executeShellCommand("logcat -d -s SourenDey")
-            if (logs.contains("MODEL_EXECUTED task=$query")) break
+            if (logs.split("MODEL_EXECUTED task=$query").size - 1 >= occurrence) break
             // Fail fast on a logged runtime error instead of waiting out
             // the full model-execution deadline.
             if (logs.contains("DEY_RUNTIME_FAILURE task=$query")) break
             SystemClock.sleep(1_000)
         }
-        assertTrue("Dey model did not execute the Android query: $query\n$logs", logs.contains("MODEL_EXECUTED task=$query"))
+        assertTrue("Dey model did not execute the Android query: $query\n$logs", logs.split("MODEL_EXECUTED task=$query").size - 1 >= occurrence)
+        if (expectedGanjoorStatus) {
+            assertTrue(
+                "Ganjoor status was not logged for the old-index query\n$logs",
+                logs.contains("GANJOOR_STATUS=incompatible") ||
+                    logs.contains("GANJOOR_STATUS=refreshed")
+            )
+            assertTrue(
+                "Old-index answer did not state the Ganjoor status\n$logs",
+                logs.contains("وضعیت گنجور")
+            )
+        }
         assertTrue("Unexpected Dey intent/slot for $query\n$logs", logs.contains("intent=$expectedIntent slot=$expectedSlot"))
         assertTrue("Dey did not call the expected Souren data tool for $query\n$logs", logs.contains(expectedTool))
         assertTrue("Dey did not return its model answer for $query\n$logs", logs.contains("MODEL_ANSWER=") && logs.contains(expectedAnswer))

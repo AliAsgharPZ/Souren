@@ -86,6 +86,8 @@ open class MainActivity : FlutterActivity() {
                         result.error("DEY_INPUT", "Missing cache", null)
                         return@setMethodCallHandler
                     }
+                    val ganjoorStatus = call.argument<String>("ganjoorStatus") ?: "ok"
+                    val ganjoorDetail = call.argument<String>("ganjoorDetail") ?: ""
                     Thread {
                         try {
                             if (!Python.isStarted()) Python.start(AndroidPlatform(this))
@@ -97,7 +99,7 @@ open class MainActivity : FlutterActivity() {
                             Log.i("SourenDey", "MODEL_PACK version=${modelManifest.optString("version")} database_inside_pack=$databaseInsidePack")
                             Log.i("SourenDey", "MODEL_RUNTIME=dey_bridge.run model_root=$modelRoot")
                             val output = Python.getInstance().getModule("dey_bridge").callAttr(
-                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache, DeyZstdBridge()
+                                "run", task, modelRoot, ganjoorIndex, ganjoorPack, dataset, wordDb, cache, DeyZstdBridge(), ganjoorStatus, ganjoorDetail
                             ).toString()
                             val payload = JSONObject(output)
                             val modelIntent = payload.optString("intent", "")
@@ -109,6 +111,7 @@ open class MainActivity : FlutterActivity() {
                             val wordFile = File(wordDb)
                             val cacheFile = File(cache)
                             Log.i("SourenDey", "DATABASES ganjoor_index_bytes=${indexFile.length()} ganjoor_pack_bytes=${packFile.length()} word_db_bytes=${wordFile.length()} search_cache_bytes=${cacheFile.length()}")
+                            Log.i("SourenDey", "GANJOOR_STATUS=${payload.optString("ganjoor_status", ganjoorStatus)} detail=${payload.optString("ganjoor_detail", ganjoorDetail)}")
                             Log.i("SourenDey", "MODEL_EXECUTED task=$task intent=$modelIntent slot=$modelSlot")
                             Log.i("SourenDey", "TOOLS_CALLED=$toolCalls")
                             Log.i("SourenDey", "MODEL_ANSWER=$answer")
