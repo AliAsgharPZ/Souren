@@ -156,6 +156,9 @@ class DeyAndroidRuntimeTest {
         while (SystemClock.elapsedRealtime() < deadline) {
             logs = device.executeShellCommand("logcat -d -s SourenDey")
             if (logs.contains("MODEL_EXECUTED task=$query")) break
+            // Fail fast on a logged runtime error instead of waiting out
+            // the full model-execution deadline.
+            if (logs.contains("DEY_RUNTIME_FAILURE task=$query")) break
             SystemClock.sleep(1_000)
         }
         assertTrue("Dey model did not execute the Android query: $query\n$logs", logs.contains("MODEL_EXECUTED task=$query"))
