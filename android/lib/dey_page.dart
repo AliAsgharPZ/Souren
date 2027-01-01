@@ -12,6 +12,7 @@ class DeyPage extends StatefulWidget {
 
 class _DeyPageState extends State<DeyPage> {
   final _task = TextEditingController();
+  final _scroll = ScrollController();
   bool _installed = false;
   bool _busy = false;
   int _received = 0;
@@ -29,6 +30,7 @@ class _DeyPageState extends State<DeyPage> {
   @override
   void dispose() {
     _task.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -64,6 +66,8 @@ class _DeyPageState extends State<DeyPage> {
   Future<void> _ask() async {
     final task = _task.text.trim();
     if (task.isEmpty || _busy) return;
+    // Dismiss the keyboard so the answer card is not hidden behind it.
+    FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
       _answer = null;
@@ -77,6 +81,17 @@ class _DeyPageState extends State<DeyPage> {
         setState(() {
           _answer = result['answer'] as String;
           _plan = plan is List ? plan.map((e) => e.toString()).join('\n') : null;
+        });
+        // The answer is appended below the ask button; scroll it into view
+        // instead of leaving it off-screen at the bottom of the list.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scroll.hasClients) {
+            _scroll.animateTo(
+              _scroll.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOut,
+            );
+          }
         });
       }
     } catch (e) {
@@ -99,6 +114,7 @@ class _DeyPageState extends State<DeyPage> {
       ),
       body: SafeArea(
         child: ListView(
+          controller: _scroll,
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
             Text('مغز فارسی دِی', style: theme.textTheme.headlineSmall),
