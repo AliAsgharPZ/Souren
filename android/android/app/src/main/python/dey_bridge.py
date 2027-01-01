@@ -3,8 +3,10 @@ import json
 import os
 import sqlite3
 import sys
+import threading
 
 _BRAIN = None
+_LOCK = threading.Lock()
 
 def _build_word_db(dataset_path, word_db_path, model_root):
     sys.path.insert(0, model_root)
@@ -320,10 +322,35 @@ def _patch_tools():
     SourenTools.poem_by_poet = poem_by_poet
     SourenTools.search_verse = search_verse
 
+def _make_tools_thread_safe(tools, word_db_path, cache_path):
+    """Reopen the pack tool DB connections for cross-thread use.
+
+    MainActivity runs every query on a fresh Thread, while the brain
+    (and its sqlite3 connections) is cached in _BRAIN. sqlite3
+    connections are thread-bound by default, so the second query died
+    in SourenTools.poets() with a ProgrammingError. Reopen read-only
+    with check_same_thread=False; run() serialises queries with _LOCK.
+    """
+    for attr, path in (("words", word_db_path), ("cache", cache_path)):
+        try:
+            getattr(tools, attr).close()
+        except Exception:
+            pass
+        con = sqlite3.connect(
+            "file:" + path + "?mode=ro", uri=True, check_same_thread=False)
+        con.row_factory = sqlite3.Row
+        setattr(tools, attr, con)
+
 def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge):
     global _BRAIN
     if not os.path.isfile(ganjoor_index) or not os.path.isfile(ganjoor_pack):
         raise RuntimeError("Ganjoor app database is missing")
+    with _LOCK:
+        return _run_locked(task, model_root, ganjoor_index, ganjoor_pack,
+                           dataset_path, word_db, cache, zstd_bridge)
+
+def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge):
+    global _BRAIN
     if _BRAIN is None:
         sys.path.insert(0, model_root)
         _build_word_db(dataset_path, word_db, model_root)
@@ -335,4 +362,5 @@ def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, ca
             _build_light_cache(pack, word_db, cache)
         from dey_brain import load_brain
         _BRAIN = load_brain(ganjoor_index, ganjoor_pack, word_db, cache)
+        _make_tools_thread_safe(_BRAIN.tools, word_db, cache)
     return json.dumps(_BRAIN.run(task), ensure_ascii=False)
