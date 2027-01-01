@@ -163,11 +163,28 @@ class DeyAndroidRuntimeTest {
         item!!.click()
     }
 
-    private fun waitForText(text: String, timeout: Long): UiObject2? =
-        device.wait(Until.findObject(By.text(text)), timeout)
+    // Flutter semantics expose some labels (nav items, floating Dey button)
+    // as content descriptions rather than text; accept either.
+    private fun waitForText(text: String, timeout: Long): UiObject2? {
+        val deadline = SystemClock.elapsedRealtime() + timeout
+        while (SystemClock.elapsedRealtime() < deadline) {
+            device.findObject(By.text(text))?.let { return it }
+            device.findObject(By.desc(text))?.let { return it }
+            SystemClock.sleep(250)
+        }
+        return device.findObject(By.text(text)) ?: device.findObject(By.desc(text))
+    }
 
-    private fun waitForTextContains(text: String, timeout: Long): UiObject2? =
-        device.wait(Until.findObject(By.textContains(text)), timeout)
+    private fun waitForTextContains(text: String, timeout: Long): UiObject2? {
+        val deadline = SystemClock.elapsedRealtime() + timeout
+        while (SystemClock.elapsedRealtime() < deadline) {
+            device.findObject(By.textContains(text))?.let { return it }
+            device.findObject(By.descContains(text))?.let { return it }
+            SystemClock.sleep(250)
+        }
+        return device.findObject(By.textContains(text))
+            ?: device.findObject(By.descContains(text))
+    }
 
     private fun scrollToText(text: String): UiObject2? {
         repeat(14) {
