@@ -46,7 +46,14 @@ class DeyAndroidRuntimeTest {
 
             // Download the real app Ganjoor corpus through Souren's own settings UI.
             tapText("پیکربندی", 30_000)
-            assertNotNull("Settings page did not open", scrollToText("پایگاه آفلاین گنجور"))
+            val ganjoorTile = scrollToText("پایگاه آفلاین گنجور")
+            if (ganjoorTile == null) {
+                screenshot("02-settings-ganjoor-not-found.png")
+                assertNotNull(
+                    "Settings page did not open or Ganjoor tile not reached; visible texts: ${hierarchyTexts()}",
+                    ganjoorTile
+                )
+            }
             val download = waitForText("دانلود", 20_000)
             assertNotNull("Ganjoor download action is missing", download)
             download!!.click()
@@ -187,15 +194,20 @@ class DeyAndroidRuntimeTest {
     }
 
     private fun scrollToText(text: String): UiObject2? {
-        repeat(14) {
-            val item = device.findObject(By.text(text))
-            if (item != null) return item
+        // Flutter ListTile merges title/subtitle/trailing into one semantics
+        // node exposed as a content description, not exact text; accept a
+        // contains match on either text or description, as waitForText does.
+        fun find(): UiObject2? =
+            device.findObject(By.textContains(text))
+                ?: device.findObject(By.descContains(text))
+        repeat(20) {
+            find()?.let { return it }
             val width = device.displayWidth
             val height = device.displayHeight
-            device.swipe(width / 2, height * 4 / 5, width / 2, height / 3, 35)
-            SystemClock.sleep(350)
+            device.swipe(width / 2, height * 4 / 5, width / 2, height / 3, 60)
+            SystemClock.sleep(500)
         }
-        return device.findObject(By.text(text))
+        return find()
     }
 
     private fun hierarchyTexts(): String {
