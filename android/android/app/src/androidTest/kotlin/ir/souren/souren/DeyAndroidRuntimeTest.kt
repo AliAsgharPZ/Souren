@@ -142,6 +142,9 @@ class DeyAndroidRuntimeTest {
     }
 
     private fun askAndVerify(query: String, expectedIntent: String, expectedSlot: String, expectedTool: String, expectedAnswer: String, screenshotName: String) {
+        // A previous answer leaves the list scrolled to the bottom; return
+        // to the top so the query field is on screen again.
+        repeat(3) { swipe(down = true) }
         val editor = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 30_000)
         assertNotNull("Dey query field is not available", editor)
         editor!!.click()
@@ -160,8 +163,24 @@ class DeyAndroidRuntimeTest {
         assertTrue("Dey did not call the expected Souren data tool for $query\n$logs", logs.contains(expectedTool))
         assertTrue("Dey did not return its model answer for $query\n$logs", logs.contains("MODEL_ANSWER=") && logs.contains(expectedAnswer))
         assertFalse("Fallback/local-search output was logged for $query", logs.contains("fallbackLookup") || logs.contains("جست‌وجوی محلی"))
-        assertNotNull("The model answer is not visible in Dey UI for $query", waitForTextContains(expectedAnswer, 30_000))
+        // Reveal the answer card appended below the ask button.
+        repeat(2) { swipe(down = false) }
+        assertNotNull(
+            "The model answer is not visible in Dey UI for $query; visible texts: ${hierarchyTexts()}",
+            waitForTextContains(expectedAnswer, 30_000)
+        )
         screenshot(screenshotName)
+    }
+
+    private fun swipe(down: Boolean) {
+        val width = device.displayWidth
+        val height = device.displayHeight
+        if (down) {
+            device.swipe(width / 2, height / 3, width / 2, height * 4 / 5, 60)
+        } else {
+            device.swipe(width / 2, height * 4 / 5, width / 2, height / 3, 60)
+        }
+        SystemClock.sleep(400)
     }
 
     private fun tapText(text: String, timeout: Long) {
