@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
-import android.util.Base64
+import com.github.luben.zstd.Zstd
 
 @RunWith(AndroidJUnit4::class)
 class DeyAndroidRuntimeTest {
@@ -108,18 +108,26 @@ class DeyAndroidRuntimeTest {
                 screenshotName = "07-hafez-poem-answer.png"
             )
 
-            // Old/incompatible Ganjoor index regression: replace the
-            // installed index with a pre-format-1/schema-v3 fixture, cut
-            // the network so auto-refresh cannot silently fix it, and ask
-            // the meaning question again. The query must not die: either
-            // the pack is auto-refreshed, or Dey answers from the word
-            // database with the Ganjoor status stated explicitly.
-            val oldIndexZst = Base64.decode(
-                "KLUv/QRYOQIAeyJmb3JtYXQiOjAsInNjaGVtYV92ZXJzaW9uIjozLCJwYWNrX2J5dGVzIjoxMjMsImZpbGVzIjp7fSwiY2h1bmtzIjpbXX05QZZG",
-                Base64.DEFAULT
+            // Upgrade scenario: downgrade the real installed Ganjoor
+            // index header to pre-format-1/schema-v3 (files/chunks and
+            // the downloaded pack unchanged, as left by an older app
+            // version), cut the network so no re-download can hide the
+            // migration, and ask both a meaning question and a Ganjoor
+            // poetry question. Dey must migrate the index from the same
+            // downloaded pack and answer both from the full database;
+            // no fallback or degraded answer is accepted.
+            val expandedIndex = File(context.filesDir, "dey-ganjoor-index.json")
+            assertTrue("Expanded Ganjoor index missing", expandedIndex.isFile)
+            val downgraded = expandedIndex.readText()
+                .replace(Regex(""""format"\s*:\s*1"""), "\"format\":0")
+                .replace(Regex(""""schema_version"\s*:\s*\d+"""), "\"schema_version\":3")
+            assertTrue(
+                "Could not downgrade the Ganjoor index fixture",
+                downgraded.contains("\"format\":0") &&
+                    downgraded.contains("\"schema_version\":3")
             )
             File(context.filesDir, "souren-ganjoor-index.json.zst")
-                .writeBytes(oldIndexZst)
+                .writeBytes(Zstd.compress(downgraded.toByteArray(Charsets.UTF_8)))
             try {
                 device.executeShellCommand("svc wifi disable")
                 device.executeShellCommand("svc data disable")
@@ -129,7 +137,17 @@ class DeyAndroidRuntimeTest {
                     expectedSlot = "صنعت",
                     expectedTool = "souren_words.search_word",
                     expectedAnswer = "پیشه‌وری",
-                    screenshotName = "08-old-ganjoor-index-answer.png",
+                    screenshotName = "08-old-ganjoor-index-meaning.png",
+                    occurrence = 2,
+                    expectedGanjoorStatus = true
+                )
+                askAndVerify(
+                    query = "شعری از حافظ بخوان",
+                    expectedIntent = "poem_by_poet",
+                    expectedSlot = "حافظ",
+                    expectedTool = "souren_ganjoor.poem_by_poet",
+                    expectedAnswer = "از حافظ",
+                    screenshotName = "09-old-ganjoor-index-poem.png",
                     occurrence = 2,
                     expectedGanjoorStatus = true
                 )
@@ -196,12 +214,11 @@ class DeyAndroidRuntimeTest {
         if (expectedGanjoorStatus) {
             assertTrue(
                 "Ganjoor status was not logged for the old-index query\n$logs",
-                logs.contains("GANJOOR_STATUS=incompatible") ||
-                    logs.contains("GANJOOR_STATUS=refreshed")
+                logs.contains("GANJOOR_STATUS=migrated")
             )
             assertTrue(
-                "Old-index answer did not state the Ganjoor status\n$logs",
-                logs.contains("وضعیت گنجور")
+                "Old-index migration detail was not logged\n$logs",
+                logs.contains("مهاجرت")
             )
         }
         assertTrue("Unexpected Dey intent/slot for $query\n$logs", logs.contains("intent=$expectedIntent slot=$expectedSlot"))

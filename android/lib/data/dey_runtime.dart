@@ -12,11 +12,13 @@ class _GanjoorIndexState {
   const _GanjoorIndexState({
     required this.compatible,
     required this.detail,
+    this.migrated = false,
     this.raw,
     this.index,
   });
 
   final bool compatible;
+  final bool migrated;
   final String detail;
   final List<int>? raw;
   final Map<String, dynamic>? index;
@@ -77,20 +79,62 @@ class DeyRuntime {
     final format = (index['format'] as num?)?.toInt();
     final schemaVersion = (index['schema_version'] as num?)?.toInt();
     final packBytes = (index['pack_bytes'] as num?)?.toInt();
-    if (format != 1 ||
-        schemaVersion == null ||
-        schemaVersion < 4 ||
-        packBytes == null ||
-        index['files'] is! Map ||
-        (index['files'] as Map).isEmpty ||
-        index['chunks'] is! List ||
-        (index['chunks'] as List).isEmpty) {
+    final filesOk = index['files'] is Map &&
+        (index['files'] as Map).isNotEmpty;
+    final chunksOk = index['chunks'] is List &&
+        (index['chunks'] as List).isNotEmpty;
+    if (format != 1 || schemaVersion == null || schemaVersion < 4) {
+      // Migrate an old index in place from the same downloaded pack:
+      // the seekable files/chunks structure is unchanged, only the
+      // format/schema header predates format 1 / schema v4. Migration
+      // is only accepted when the chunk table exactly covers the pack
+      // file already on the phone, so Dey keeps access to the whole
+      // downloaded Ganjoor database with no re-download and no
+      // degraded answer.
+      if (filesOk && chunksOk) {
+        var chunkEnd = 0;
+        var chunksValid = true;
+        for (final chunk in index['chunks'] as List) {
+          if (chunk is! Map ||
+              chunk['compressed_offset'] is! num ||
+              chunk['compressed_length'] is! num) {
+            chunksValid = false;
+            break;
+          }
+          final end = (chunk['compressed_offset'] as num).toInt() +
+              (chunk['compressed_length'] as num).toInt();
+          if (end > chunkEnd) chunkEnd = end;
+        }
+        if (chunksValid && chunkEnd == await pack.length()) {
+          final migrated = Map<String, dynamic>.from(index)
+            ..['format'] = 1
+            ..['schema_version'] = 4
+            ..['pack_bytes'] = chunkEnd;
+          return _GanjoorIndexState(
+            compatible: true,
+            migrated: true,
+            detail: 'شاخص قدیمی گنجور (format ${format ?? 'نامشخص'}، '
+                'schema v${schemaVersion ?? 'نامشخص'}) از همان پک '
+                'دانلودشده به format 1 و schema v4 مهاجرت داده شد',
+            raw: utf8.encode(jsonEncode(migrated)),
+            index: migrated,
+          );
+        }
+      }
       return _GanjoorIndexState(
         compatible: false,
         detail: 'شاخص گنجور پشتیبانی نمی‌شود؛ قالب موجود '
             'format ${format ?? 'نامشخص'} و schema '
             'v${schemaVersion ?? 'نامشخص'} است و قالب مورد انتظار سورن '
             'format 1 و schema v4 است',
+        raw: raw,
+        index: index,
+      );
+    }
+    if (packBytes == null || !filesOk || !chunksOk) {
+      return _GanjoorIndexState(
+        compatible: false,
+        detail: 'شاخص گنجور ناقص است',
         raw: raw,
         index: index,
       );
@@ -121,13 +165,14 @@ class DeyRuntime {
     final dir = await SharedFiles.dir();
     final pack = await SharedFiles.file('souren-ganjoor-pack.bin');
 
-    // An old/incompatible Ganjoor index (pre format 1 / schema v4, as
-    // left on a phone by an older app version) must not kill the whole
-    // Dey query. First try to refresh the pack automatically; only if
-    // that also fails does Dey run in explicit word-database-only mode,
-    // with the Ganjoor status stated in the answer (see dey_bridge.py).
+    // An old Ganjoor index (pre format 1 / schema v4, as left on a
+    // phone by an older app version) is migrated above from the same
+    // downloaded pack. If it cannot be migrated, the pack is refreshed
+    // automatically. There is no fallback or degraded answer: Dey
+    // either runs with the whole dictionary + Ganjoor database or the
+    // query fails explicitly.
     var state = await _readIndex();
-    var ganjoorStatus = 'ok';
+    var ganjoorStatus = state.migrated ? 'migrated' : 'ok';
     var ganjoorDetail = state.detail;
     if (!state.compatible) {
       try {
@@ -138,30 +183,27 @@ class DeyRuntime {
           ganjoorDetail = 'شاخص قدیمی/ناسازگار گنجور خودکار تازه‌سازی شد '
               '(${state.detail})';
         } else {
-          ganjoorStatus = 'incompatible';
-          ganjoorDetail = '${state.detail}؛ تازه‌سازی خودکار هم شاخص '
-              'سازگار نیاورد';
+          throw StateError(
+            '${state.detail}؛ تازه‌سازی خودکار هم شاخص سازگار نیاورد. '
+            'دِی بدون پایگاه کامل گنجور پاسخ نمی‌دهد.',
+          );
         }
+      } on StateError {
+        rethrow;
       } catch (e) {
-        ganjoorStatus = 'incompatible';
-        ganjoorDetail = '${state.detail}؛ تازه‌سازی خودکار ناموفق بود: $e';
+        throw StateError(
+          '${state.detail}؛ تازه‌سازی خودکار ناموفق بود: $e. '
+          'دِی بدون پایگاه کامل گنجور پاسخ نمی‌دهد.',
+        );
       }
     }
 
-    // Always expand the currently installed index. The previous implementation
-    // only created this file once, leaving stale pre-v1/pre-v4 JSON in filesDir
-    // after the app's compressed index had been updated. In incompatible
-    // mode the old index is written as-is so the bridge can see and report
-    // the real format/schema instead of guessing.
+    // Always expand the currently installed (or migrated) index. The
+    // previous implementation only created this file once, leaving
+    // stale pre-v1/pre-v4 JSON in filesDir after the app's compressed
+    // index had been updated.
     final indexFile = File('$dir/dey-ganjoor-index.json');
-    final raw = state.raw ??
-        utf8.encode(jsonEncode({
-          'format': 0,
-          'schema_version': 0,
-          'pack_bytes': 0,
-          'files': <String, dynamic>{},
-          'chunks': <dynamic>[],
-        }));
+    final raw = state.raw!;
     final temporary = File('${indexFile.path}.tmp');
     final backup = File('${indexFile.path}.previous');
     if (await temporary.exists()) await temporary.delete();

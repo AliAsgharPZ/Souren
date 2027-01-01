@@ -34,19 +34,37 @@ class GanjoorPack {
       throw const FormatException('Ganjoor index decompression failed');
     }
     final index = jsonDecode(utf8.decode(decoded)) as Map<String, dynamic>;
-    // An index left by an older app version (pre format 1 / schema v4)
-    // is not an installed pack: report it as absent so the settings UI
-    // offers a fresh download instead of treating it as usable.
-    if (index['format'] != 1 ||
-        index['schema_version'] is! num ||
-        (index['schema_version'] as num).toInt() < 4 ||
-        index['pack_bytes'] is! num ||
-        index['files'] is! Map ||
+    if (index['files'] is! Map ||
         (index['files'] as Map).isEmpty ||
         index['chunks'] is! List ||
         (index['chunks'] as List).isEmpty) {
       return null;
     }
+    if (index['format'] != 1 ||
+        index['schema_version'] is! num ||
+        (index['schema_version'] as num).toInt() < 4) {
+      // Migrate an old index header in memory from the same downloaded
+      // pack when its chunk table exactly covers the pack file.
+      var chunkEnd = 0;
+      for (final chunk in index['chunks'] as List) {
+        if (chunk is! Map ||
+            chunk['compressed_offset'] is! num ||
+            chunk['compressed_length'] is! num) {
+          return null;
+        }
+        final end = (chunk['compressed_offset'] as num).toInt() +
+            (chunk['compressed_length'] as num).toInt();
+        if (end > chunkEnd) chunkEnd = end;
+      }
+      final pack = await SharedFiles.file(_packName);
+      if (!await pack.exists() || chunkEnd != await pack.length()) {
+        return null;
+      }
+      index['format'] = 1;
+      index['schema_version'] = 4;
+      index['pack_bytes'] = chunkEnd;
+    }
+    if (index['pack_bytes'] is! num) return null;
     _index = index;
     return index;
   }

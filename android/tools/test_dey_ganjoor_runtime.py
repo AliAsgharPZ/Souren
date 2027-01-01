@@ -166,31 +166,28 @@ def main() -> None:
     print(f"DEY_POEM_ANSWER={poem_answer[:400]}")
 
 
-    # Third phase: old/incompatible Ganjoor index fixture (pre format 1 /
-    # schema v4, as left on a phone by an older app version). The query
-    # must not die: the brain still executes, the meaning answer comes
-    # from the Souren word database, and the Ganjoor status is stated
-    # explicitly in the answer (no hidden fallback).
+    # Third phase: upgrade scenario. Downgrade the real downloaded
+    # index header to pre-format-1/schema-v3 (files/chunks unchanged,
+    # as left on a phone by an older app version). The bridge must
+    # migrate it from the same downloaded pack -- no re-download, no
+    # fallback -- and both a meaning question and a Ganjoor poetry
+    # question must be answered by the model from the full database.
     old_index = tmp / "old-ganjoor-index.json"
-    old_index.write_text(json.dumps({
-        "format": 0, "schema_version": 3, "pack_bytes": 123,
-        "files": {}, "chunks": [],
-    }), encoding="utf-8")
-    old_pack = tmp / "old-ganjoor-pack.bin"
-    old_pack.write_bytes(b"x" * 123)
+    downgraded = dict(index)
+    downgraded["format"] = 0
+    downgraded["schema_version"] = 3
+    old_index.write_text(json.dumps(downgraded), encoding="utf-8")
     bridge._BRAIN = None
     bridge._BRAIN_KEY = None
     encoded = bridge.run(
         "معنی صنعت چیست؟",
         str(args.model_root),
         str(old_index),
-        str(old_pack),
+        str(args.pack),
         str(args.dataset),
         str(word_db),
         str(cache),
         NoChunkAccessExpected(),
-        "incompatible",
-        "شاخص قدیمی format 0 و schema v3؛ تازه‌سازی خودکار ناموفق بود: fixture",
     )
     old = json.loads(encoded)
     assert old.get("intent") == "meaning", old
@@ -199,13 +196,36 @@ def main() -> None:
     assert any("souren_words.search_word" in str(c) for c in old_calls), old_calls
     old_answer = str(old.get("answer") or "")
     assert "پیشه‌وری" in old_answer, old_answer
-    assert old.get("ganjoor_status") == "incompatible", old
-    assert "وضعیت گنجور: ناسازگار" in old_answer, old_answer
-    assert "فقط از دیتابیس کلمات سورن" in old_answer, old_answer
-    print("GANJOOR_OLD_INDEX_REGRESSION=PASS")
-    print("GANJOOR_STATUS=incompatible")
+    assert old.get("ganjoor_status") == "migrated", old
+    migrated = json.loads(old_index.read_text(encoding="utf-8"))
+    assert migrated["format"] == 1 and migrated["schema_version"] == 4, migrated
+    print("GANJOOR_OLD_INDEX_MIGRATION=PASS")
+    print("GANJOOR_STATUS=migrated")
     print(f"MODEL_EXECUTED task=معنی صنعت چیست؟ intent={old['intent']} slot={old['slot']}")
     print(f"MODEL_ANSWER={old_answer}")
+
+    bridge._BRAIN = None
+    bridge._BRAIN_KEY = None
+    encoded = bridge.run(
+        "شعری از حافظ بخوان",
+        str(args.model_root),
+        str(old_index),
+        str(args.pack),
+        str(args.dataset),
+        str(word_db),
+        str(cache),
+        ZstdCliBridge(),
+    )
+    old_poem = json.loads(encoded)
+    assert old_poem.get("intent") == "poem_by_poet", old_poem
+    assert old_poem.get("slot") == "حافظ", old_poem.get("slot")
+    old_poem_calls = old_poem.get("tool_calls") or []
+    assert any("souren_ganjoor.poem_by_poet" in str(c)
+               for c in old_poem_calls), old_poem_calls
+    old_poem_answer = str(old_poem.get("answer") or "")
+    assert "از حافظ" in old_poem_answer, old_poem_answer
+    print(f"MODEL_EXECUTED task=شعری از حافظ بخوان intent={old_poem['intent']} slot={old_poem['slot']}")
+    print(f"MODEL_ANSWER={old_poem_answer[:400]}")
 
     print("DEY_GANJOOR_REGRESSION=PASS")
     print(f"GANJOOR_INDEX_FORMAT={index['format']}")

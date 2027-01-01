@@ -324,98 +324,60 @@ def _patch_tools():
     SourenTools.search_verse = search_verse
 
 
-class _IncompatibleGanjoorPack:
-    """Empty pack stand-in used only when the installed Ganjoor index is
-    old/incompatible and auto-refresh already failed in the app layer.
-    It holds no poem data; poem/verse tools find nothing, while the
-    word-database tools keep working. The status is stated explicitly
-    in every answer produced in this mode (no hidden fallback)."""
+def _migrate_ganjoor_index(ganjoor_index, ganjoor_pack):
+    """Validate the installed index, migrating an old header in place.
 
-    def __init__(self, detail):
-        self.detail = detail
-        self.index = {"format": 1, "schema_version": 4, "files": {},
-                      "chunks": [], "source_revision": "incompatible"}
-        self._chunk_id = None
-        self._chunk = None
-
-    def sorted_paths(self):
-        return []
-
-    def paths(self):
-        return []
-
-    def read_json(self, path):
-        raise KeyError(path)
-
-
-def _build_word_only_cache(word_db_path, cache_path):
-    """Light cache with word keys only (no poets) for incompatible mode."""
-    from dey_persian.normalize import loose_key
-    for suffix in ("", "-journal", "-wal", "-shm"):
-        try:
-            os.remove(cache_path + suffix)
-        except FileNotFoundError:
-            pass
-    con = sqlite3.connect(cache_path)
-    con.executescript("""
-        PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
-        CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
-        CREATE TABLE poets(id INTEGER PRIMARY KEY, slug TEXT, name TEXT,
-                           nickname TEXT);
-        CREATE TABLE poems(id INTEGER PRIMARY KEY, cat_id INTEGER,
-                           poet_id INTEGER, title TEXT, full_title TEXT,
-                           full_url TEXT, path TEXT);
-        CREATE TABLE couplets(id INTEGER PRIMARY KEY, poem_id INTEGER,
-                              couplet_index INTEGER, text TEXT, loose TEXT);
-        CREATE TABLE tokens(token TEXT PRIMARY KEY, df INTEGER,
-                            length INTEGER);
-        CREATE TABLE postings(token TEXT, couplet_id INTEGER);
-        CREATE TABLE word_keys(word_id INTEGER, loose TEXT, length INTEGER);
-    """)
-    wcon = sqlite3.connect("file:" + word_db_path + "?mode=ro", uri=True)
-    wk = []
-    for wid, normalized in wcon.execute("SELECT id, normalized FROM words"):
-        lk = loose_key(normalized or "")
-        if lk:
-            wk.append((wid, lk, len(lk)))
-    wcon.close()
-    con.executemany("INSERT INTO word_keys VALUES (?,?,?)", wk)
-    con.executescript("""
-        CREATE INDEX word_keys_loose ON word_keys(loose);
-        CREATE INDEX word_keys_length ON word_keys(length);
-    """)
-    meta = {"dey_cache_version": "word-only-v1", "poets": 0,
-            "words": len(wk), "couplets": 2}
-    con.executemany(
-        "INSERT INTO meta VALUES (?,?)",
-        [(k, json.dumps(v, ensure_ascii=False)) for k, v in meta.items()])
-    con.commit()
-    con.close()
-
-
-def _ganjoor_index_detail(ganjoor_index, ganjoor_pack):
-    """Return (compatible, detail) for the installed index file."""
+    An index left by an older app version (pre format 1 / schema v4)
+    whose seekable files/chunks table exactly covers the downloaded
+    pack file is rewritten as format 1 / schema v4 from that same
+    downloaded data, so Dey keeps access to the whole Ganjoor
+    database. Anything else raises: there is no fallback answer.
+    Returns (status, detail) with status "ok" or "migrated".
+    """
     try:
         with open(ganjoor_index, encoding="utf-8") as f:
             index = json.load(f)
     except Exception as e:
-        return False, "شاخص گنجور خوانا نیست: %s" % e
+        raise RuntimeError("شاخص گنجور خوانا نیست: %s" % e)
     fmt = index.get("format")
     schema = index.get("schema_version")
-    if fmt != 1 or not isinstance(schema, (int, float)) or schema < 4 \
-            or not index.get("files") or not index.get("chunks"):
-        return False, ("شاخص گنجور پشتیبانی نمی‌شود؛ قالب موجود "
-                       "format %s و schema v%s است و قالب مورد انتظار "
-                       "سورن format 1 و schema v4 است" % (fmt, schema))
-    try:
-        pack_bytes = int(index.get("pack_bytes"))
-    except Exception:
-        return False, "شاخص گنجور اندازهٔ پک ندارد"
+    files = index.get("files")
+    chunks = index.get("chunks")
+    if not files or not chunks:
+        raise RuntimeError(
+            "شاخص گنجور ناقص است (format %s, schema v%s)؛ "
+            "دِی بدون پایگاه کامل گنجور پاسخ نمی‌دهد" % (fmt, schema))
     actual = os.path.getsize(ganjoor_pack) if os.path.isfile(ganjoor_pack) else -1
-    if pack_bytes != actual:
-        return False, ("اندازهٔ پک گنجور با شاخص آن یکسان نیست "
-                       "(index: %s، pack: %s بایت)" % (pack_bytes, actual))
-    return True, "format 1 schema v%s" % int(schema)
+    if fmt == 1 and isinstance(schema, (int, float)) and schema >= 4:
+        if int(index.get("pack_bytes") or -1) != actual:
+            raise RuntimeError(
+                "اندازهٔ پک گنجور با شاخص آن یکسان نیست "
+                "(index: %s، pack: %s بایت)" % (index.get("pack_bytes"), actual))
+        return "ok", "format 1 schema v%s" % int(schema)
+    chunk_end = 0
+    for chunk in chunks:
+        try:
+            end = int(chunk["compressed_offset"]) + int(chunk["compressed_length"])
+        except Exception:
+            raise RuntimeError(
+                "جدول قطعه‌های شاخص قدیمی گنجور معتبر نیست؛ "
+                "دِی بدون پایگاه کامل گنجور پاسخ نمی‌دهد")
+        chunk_end = max(chunk_end, end)
+    if chunk_end != actual:
+        raise RuntimeError(
+            "شاخص قدیمی گنجور (format %s, schema v%s) با پک دانلودشده "
+            "نمی‌خواند (chunks: %s، pack: %s بایت)؛ دِی بدون پایگاه "
+            "کامل گنجور پاسخ نمی‌دهد" % (fmt, schema, chunk_end, actual))
+    index["format"] = 1
+    index["schema_version"] = 4
+    index["pack_bytes"] = chunk_end
+    tmp = ganjoor_index + ".migrated.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False)
+    os.replace(tmp, ganjoor_index)
+    return "migrated", ("شاخص قدیمی گنجور (format %s، schema v%s) از همان "
+                        "پک دانلودشده به format 1 و schema v4 مهاجرت "
+                        "داده شد" % (fmt, schema))
 
 
 def _make_tools_thread_safe(tools, word_db_path, cache_path):
@@ -446,15 +408,15 @@ def run(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, ca
 def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, word_db, cache, zstd_bridge, ganjoor_status="ok", ganjoor_detail=""):
     global _BRAIN, _BRAIN_KEY
     sys.path.insert(0, model_root)
-    # The bridge re-checks the index itself: an old/incompatible index
-    # must never kill the whole query, even if the app layer missed it.
-    compatible, detail = _ganjoor_index_detail(ganjoor_index, ganjoor_pack)
-    if not compatible:
-        ganjoor_status = "incompatible"
-        if not ganjoor_detail:
-            ganjoor_detail = detail
-    elif ganjoor_status not in ("ok", "refreshed"):
-        ganjoor_status = "ok"
+    # The bridge migrates an old index header itself from the same
+    # downloaded pack; an unmigratable index raises explicitly.
+    # There is no fallback or degraded answer.
+    status, detail = _migrate_ganjoor_index(ganjoor_index, ganjoor_pack)
+    if status == "migrated":
+        ganjoor_status, ganjoor_detail = status, detail
+    elif ganjoor_status not in ("ok", "refreshed", "migrated"):
+        ganjoor_status, ganjoor_detail = status, detail
+    elif not ganjoor_detail:
         ganjoor_detail = detail
     try:
         st = os.stat(ganjoor_index)
@@ -466,50 +428,15 @@ def _run_locked(task, model_root, ganjoor_index, ganjoor_pack, dataset_path, wor
         _build_word_db(dataset_path, word_db, model_root)
         _patch_zstd(zstd_bridge)
         _patch_tools()
-        if compatible:
-            from dey_persian.souren_tools import GanjoorPack
-            pack = GanjoorPack(ganjoor_index, ganjoor_pack)
-            if not _cache_ready(cache, pack):
-                _build_light_cache(pack, word_db, cache)
-            from dey_brain import load_brain
-            _BRAIN = load_brain(ganjoor_index, ganjoor_pack, word_db, cache)
-            _make_tools_thread_safe(_BRAIN.tools, word_db, cache)
-        else:
-            # Explicit word-database-only mode: the brain still runs
-            # (intent/slot/tools), meaning answers come from the Souren
-            # word database, and the Ganjoor status is appended to the
-            # answer below instead of being hidden.
-            word_cache = cache + ".word-only"
-            _build_word_only_cache(word_db, word_cache)
-            from dey_persian.brain import DeyBrain
-            from dey_persian.intent import IntentClassifier
-            from dey_persian.slot import SlotExtractor
-            from dey_persian.souren_tools import SourenTools
-            tools = SourenTools(_IncompatibleGanjoorPack(ganjoor_detail),
-                                word_db, word_cache)
-            models = os.path.join(model_root, "models")
-            _BRAIN = DeyBrain(
-                tools,
-                intent_model=IntentClassifier.load(
-                    os.path.join(models, "intent_model15.npz")),
-                slot_model=SlotExtractor.load(
-                    os.path.join(models, "slot_model7.npz")))
-            _make_tools_thread_safe(_BRAIN.tools, word_db, word_cache)
+        from dey_persian.souren_tools import GanjoorPack
+        pack = GanjoorPack(ganjoor_index, ganjoor_pack)
+        if not _cache_ready(cache, pack):
+            _build_light_cache(pack, word_db, cache)
+        from dey_brain import load_brain
+        _BRAIN = load_brain(ganjoor_index, ganjoor_pack, word_db, cache)
+        _make_tools_thread_safe(_BRAIN.tools, word_db, cache)
         _BRAIN_KEY = key
     result = _BRAIN.run(task)
     result["ganjoor_status"] = ganjoor_status
     result["ganjoor_detail"] = ganjoor_detail
-    if ganjoor_status == "incompatible":
-        note = ("وضعیت گنجور: ناسازگار — %s. این پاسخ فقط از دیتابیس "
-                "کلمات سورن است و جست‌وجوی شعر گنجور تا تازه‌سازی پک "
-                "در دسترس نیست." % ganjoor_detail)
-        result["answer"] = (str(result.get("answer") or "").rstrip()
-                            + "\n" + note)
-        plan = result.get("plan")
-        if isinstance(plan, list):
-            plan.append("ganjoor_status=incompatible (word-database only)")
-    elif ganjoor_status == "refreshed":
-        note = "وضعیت گنجور: %s." % ganjoor_detail
-        result["answer"] = (str(result.get("answer") or "").rstrip()
-                            + "\n" + note)
     return json.dumps(result, ensure_ascii=False)

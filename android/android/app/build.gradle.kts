@@ -90,6 +90,7 @@ dependencies {
     implementation("com.github.luben:zstd-jni:1.5.7-9@aar")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("com.github.luben:zstd-jni:1.5.7-9@aar")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
